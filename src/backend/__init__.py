@@ -5,8 +5,8 @@ from .dev_log import DevLog
 from .level import Level
 from .tilemap import TileMap
 from .player import Player
-from .enums import PlayerDir, Cheat, LogKind
 from .ghost import Ghost
+from .enums import PlayerDir, Cheat, LogKind, PlayerState
 
 __all__ = [
     "Highscores",
@@ -19,4 +19,5 @@ __all__ = [
     "Player",
     "PlayerDir",
     "Ghost",
+    "PlayerState",
 ]

@@ -68,7 +68,7 @@ class TestChooseDirection:
         for _ in range(TRIES):
             ghost.direction = current
             choice = ghost.choose_direction(level, *CROSS)
-            assert choice is not current.opposite
+            assert choice is not Ghost.OPPOSITES[current]
 
     def test_corridor_keeps_going(self, ghost: Ghost, level: Level) -> None:
         ghost.direction = PlayerDir.RIGHT

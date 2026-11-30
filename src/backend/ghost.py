@@ -26,6 +26,10 @@ class Ghost:
         target: Center ``(x, y)`` in px of the cell the ghost walks to.
     """
     DEFAULT_SPEED = 4
+    OPPOSITES = {PlayerDir.UP: PlayerDir.DOWN,
+                 PlayerDir.DOWN: PlayerDir.UP,
+                 PlayerDir.LEFT: PlayerDir.RIGHT,
+                 PlayerDir.RIGHT: PlayerDir.LEFT}
     OFFSETS: dict[PlayerDir, tuple[int, int]] = {
             PlayerDir.UP: (0, -1),
             PlayerDir.DOWN: (0, 1),
@@ -114,7 +118,7 @@ class Ghost:
         candidates = self.open_directions(level, col, row)
         if not candidates:
             return PlayerDir.NONE
-        back = self.direction.opposite
+        back = self.OPPOSITES.get(self.direction, PlayerDir.NONE)
         if len(candidates) > 1 and back in candidates:
             candidates.remove(back)
         return self.rng.choice(candidates)
