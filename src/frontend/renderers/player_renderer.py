@@ -28,23 +28,61 @@ class PlayerRenderer():
         surface.blit(sprite, sprite.get_rect(center=center))
 
     def _current_frame(self, player: Player) -> pygame.Surface:
-        """Return the frame to draw for a state.
+        """Return the frame to draw for the player's current state.
 
-        Moving and dead frames follow the clock at ``ANIMATION_FPS``. While
-        idle, the last frame shown is kept so the player freezes in place.
+        Each state picks its frame differently:
+
+        - MOVING: follows the clock at ``ANIMATION_FPS`` and loops.
+        - IDLE: keeps the last frame shown, so the player freezes in place.
+        - DEAD: plays once from the first to the last frame, spread over
+          ``Player.DEATH_DURATION`` seconds according to
+          ``player.death_timer``. It also resets ``last_index`` so the
+          player starts from the first frame after respawning.
+
+        Frames are oriented with `player.view_direction`
+
+        Args:
+            player: Player whose state, directions and death timer decide
+                the frame.
+
+        Returns:
+            The frame, already flipped or rotated to face the player's
+            direction.
         """
         frames = self.frames[player.state]
-        if player.state == PlayerState.IDLE:
+
+        if player.state == PlayerState.DEAD:
+            progress = player.death_timer / player.DEATH_DURATION
+            index = min(int(progress * len(frames)), len(frames) - 1)
+            self.last_index = 0
+            return self._flip_sprite(frames[index], player.view_direction)
+        elif player.state == PlayerState.IDLE:
             last_frame = frames[self.last_index % len(frames)]
             sprite = self._flip_sprite(last_frame, player.view_direction)
             return sprite
 
         ticks = pygame.time.get_ticks()
         self.last_index = ticks * self.ANIMATION_FPS // 1000 % len(frames)
-        return self._flip_sprite(frames[self.last_index], player.direction)
+        return self._flip_sprite(frames[self.last_index],
+                                 player.view_direction)
 
     def _flip_sprite(self, sprite: pygame.Surface,
                      dir: PlayerDir) -> pygame.Surface:
+        """Orient a sprite so it faces the given direction.
+
+        The source sprites are assumed to face right. UP and DOWN rotate
+        the sprite by 90 and -90 degrees, LEFT mirrors it horizontally,
+        and RIGHT leaves it as it is. Any other direction (e.g. ``NONE``)
+        returns the sprite unchanged.
+
+        Args:
+            sprite: Frame to orient, facing right.
+            dir: Direction the player should face.
+
+        Returns:
+            A new surface with the transform applied, or the original
+            sprite if no transform is needed.
+        """
         match dir:
             case PlayerDir.UP:
                 return pygame.transform.rotate(sprite, 90)
