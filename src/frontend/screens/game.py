@@ -89,11 +89,14 @@ class Game(Screen):
     def _handle_player_input(self, key: int) -> None:
         """Steer the player, or buffer the turn if it is already moving.
 
+        If direction is the same as player's current direction, dont do
+        anything.
+
         Args:
             key: The pygame key code of the pressed key.
         """
         direction = self._direction_from_key(key)
-        if direction is None:
+        if direction is None or direction == self.player.direction:
             return
         if self.player.direction == PlayerDir.NONE:
             self.player.direction = direction
