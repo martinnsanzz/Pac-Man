@@ -6,7 +6,7 @@ from .screen import Screen, ScreenAction
 from ..assets import AssetsLoader, Fruit
 from ..renderers import MazeRenderer, HudRenderer, PlayerRenderer
 from ...validation import GameConfig
-from ...backend import Level, Player, PlayerDir, DevLog
+from ...backend import Level, Player, PlayerDir
 from ...constants import TILE_PX
 
 
@@ -82,6 +82,8 @@ class Game(Screen):
                 self.score += 100
             elif event.key == pygame.K_9:
                 return self._advance_level()
+            elif event.key == pygame.K_8:
+                self.player.die()
         return ScreenAction.NONE
 
     def _handle_player_input(self, key: int) -> None:
@@ -126,30 +128,37 @@ class Game(Screen):
             return ScreenAction.WIN
         self.current_level += 1
         self.level = Level(self.config, self.current_level)
-        self.player.reset_position(self.level.spawn_point)
+        self.player.respawn(self.level.spawn_point)
         return ScreenAction.NONE
 
     # ------------------------------------------------------------------
     # Update
     # ------------------------------------------------------------------
-    def update(self, dt: float, dev_log: DevLog) -> ScreenAction:
+    def update(self, dt: float) -> ScreenAction:
         """Advance the level and the player, then check the game status.
 
-        Update the level state, move the player for the elapsed time, and
-        evaluate whether the game is over.
+        Updates the level state and moves the player for the elapsed
+        time. If the player's death animation has just finished, one life
+        is removed. The player respawns at the level's spawn point only if
+        lives remain; otherwise the game is over.
 
         Args:
             dt: Time elapsed since the previous update (assumed to be in
                 seconds).
 
         Returns:
-            ``ScreenAction.GAME_OVER`` if the level time has run out,
-            otherwise ``ScreenAction.NONE``.
+            ``ScreenAction.GAME_OVER`` if the level time has run out or
+            there are no lives left, otherwise ``ScreenAction.NONE``.
         """
         self.level.update(dt)
         self.player.update(dt, self.level)
 
-        if self.level.time_left <= 0:
+        if self.player.finish_dead():
+            self.lives -= 1
+            if self.lives > 0:
+                self.player.respawn(self.level.spawn_point)
+
+        if self.level.time_left <= 0 or self.lives <= 0:
             return ScreenAction.GAME_OVER
         return ScreenAction.NONE
 
@@ -157,6 +166,16 @@ class Game(Screen):
     # Draw
     # ------------------------------------------------------------------
     def draw(self, surface: pygame.Surface) -> None:
+        """Draw the whole game screen onto a surface.
+
+        Elements are drawn back to front: the level first, then the
+        player, then the HUD, so the HUD is never hidden behind the maze
+        or the player.
+
+        Args:
+            surface: Surface to draw onto.
+        """
+        """Draw all things nee"""
         self._draw_level(surface)
         self._draw_player(surface)
         self._draw_hub(surface)

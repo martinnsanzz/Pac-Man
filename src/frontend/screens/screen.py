@@ -7,7 +7,6 @@ import pygame
 
 # Local modules
 from ..assets import AssetsLoader
-from ...backend import DevLog
 
 # RGB color, and RGB with an alpha channel
 Color = tuple[int, int, int]
@@ -124,14 +123,13 @@ class Screen(ABC):
     # ------------------------------------------------------------------
     # Update
     # ------------------------------------------------------------------
-    def update(self, dt: float, dev_log: DevLog) -> ScreenAction:
+    def update(self, dt: float) -> ScreenAction:
         """Advance the screen state by dt seconds.
 
         Does nothing by default; screens with moving parts override it.
 
         Args:
             dt: Seconds elapsed since the previous frame.
-            dev_log: Dev log where the screen can add messages.
 
         Returns:
             The action the screen asks the app to take, or
