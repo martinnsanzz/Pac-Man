@@ -45,7 +45,7 @@ class Game(Screen):
 
         # Collectibles
         self.collectibles = Collectibles(self.level.grid,
-                                         self.config, dev_log)
+                                         self.config)
 
     def init_player(self) -> Player:
         """Create the player at the level's spawn tile.
@@ -138,6 +138,7 @@ class Game(Screen):
             return ScreenAction.WIN
         self.current_level += 1
         self.level = Level(self.config, self.current_level)
+        self.collectibles = Collectibles(self.level.grid, self.config)
         self.player.respawn(CellRole.PLAYER_SPAWN.value)
         return ScreenAction.NONE
 
@@ -188,8 +189,8 @@ class Game(Screen):
         """Draw all things nee"""
         self._draw_level(surface)
         self._display_collectibles(surface)
-        self._draw_player(surface)
         self._draw_hub(surface)
+        self._draw_player(surface)
 
     def _draw_level(self, surface: pygame.Surface) -> None:
         """Draw the level maze on the window"""
@@ -198,7 +199,7 @@ class Game(Screen):
     def _display_collectibles(self, surface: pygame.Surface) -> None:
         """Draw the collectibles of the level on the window"""
         self.collectibles_renderer.display_collectibles(surface,
-                                                        self.level)
+                                                        self.collectibles)
 
     def _draw_player(self, surface: pygame.Surface) -> None:
         """Draw the player at its current position on the window"""

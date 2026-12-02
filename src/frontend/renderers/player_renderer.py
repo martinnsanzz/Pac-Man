@@ -8,9 +8,25 @@ from ...constants import MAZE_HEIGHT_PX, MAZE_WIDTH_PX
 
 
 class PlayerRenderer():
-    ANIMATION_FPS = 10
+    """Draw the player with its animation, centered on the maze.
 
+    Attributes:
+        assets: Loader providing the player sprites.
+        last_index: Index of the last moving frame shown, kept so the
+            player freezes on it while idle.
+        frames: Animation frames of each ``PlayerState``.
+    """
+    ANIMATION_FPS = 10        # frames per second of the moving animation
+
+    # ------------------------------------------------------------------
+    # Setup
+    # ------------------------------------------------------------------
     def __init__(self, assets: AssetsLoader) -> None:
+        """Store the assets and the frames of each player state.
+
+        Args:
+            assets: Loader providing the player sprites.
+        """
         self.assets = assets
         self.last_index = 0
         self.frames = {
@@ -19,14 +35,26 @@ class PlayerRenderer():
             PlayerState.DEAD: assets.sprites["PAC_MAN_DEAD"],
         }
 
+    # ------------------------------------------------------------------
+    # Draw
+    # ------------------------------------------------------------------
     def display_player(self, surface: pygame.Surface,
                        player: Player) -> None:
+        """Draw the player's current frame at its position in the maze.
+
+        Args:
+            surface: Surface to draw on.
+            player: Player to draw.
+        """
         origin_x, origin_y = self._maze_origin(surface)
         center = (origin_x + player.pos_x, origin_y + player.pos_y)
 
         sprite = self._current_frame(player)
         surface.blit(sprite, sprite.get_rect(center=center))
 
+    # ------------------------------------------------------------------
+    # Frame selection
+    # ------------------------------------------------------------------
     def _current_frame(self, player: Player) -> pygame.Surface:
         """Return the frame to draw for the player's current state.
 
@@ -66,6 +94,9 @@ class PlayerRenderer():
         return self._flip_sprite(frames[self.last_index],
                                  player.view_direction)
 
+    # ------------------------------------------------------------------
+    # Sprite orientation
+    # ------------------------------------------------------------------
     def _flip_sprite(self, sprite: pygame.Surface,
                      dir: PlayerDir) -> pygame.Surface:
         """Orient a sprite so it faces the given direction.
@@ -95,7 +126,18 @@ class PlayerRenderer():
             case _:
                 return sprite
 
+    # ------------------------------------------------------------------
+    # Layout
+    # ------------------------------------------------------------------
     def _maze_origin(self, surface: pygame.Surface) -> tuple[int, int]:
-        """Top-left of the maze when centered on the surface."""
+        """Top-left of the maze when centered on the surface.
+
+        Args:
+            surface: Surface the maze is drawn on.
+
+        Returns:
+            The ``(x, y)`` pixel of the maze's top-left corner on the
+            surface.
+        """
         return ((surface.get_width() - MAZE_WIDTH_PX) // 2,
                 (surface.get_height() - MAZE_HEIGHT_PX) // 2)

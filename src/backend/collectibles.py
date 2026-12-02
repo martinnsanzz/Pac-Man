@@ -3,7 +3,6 @@ import random
 
 # Local modules
 from .enums import CellRole
-from .dev_log import DevLog
 from ..validation import GameConfig
 from ..constants import WALL_ALL
 
@@ -12,11 +11,9 @@ class Collectibles():
     # ------------------------------------------------------------------
     # Setup
     # ------------------------------------------------------------------
-    def __init__(self, grid: list[list[int]], config: GameConfig,
-                 dev_log: DevLog) -> None:
+    def __init__(self, grid: list[list[int]], config: GameConfig) -> None:
         self.config = config
         self.level_grid = grid
-        self.dev_log = dev_log
 
         self.pacgum: set[tuple[int, int]] = self._init_pacgums()
         self.super_gums: set[tuple[int, int]] = set(CellRole.super_gums())
