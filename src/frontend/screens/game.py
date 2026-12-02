@@ -1,3 +1,6 @@
+# Built-in modules
+import random
+
 # Installed modules
 import pygame
 
@@ -6,7 +9,7 @@ from .screen import Screen, ScreenAction
 from ..assets import AssetsLoader, Fruit
 from ..renderers import MazeRenderer, HudRenderer, PlayerRenderer
 from ...validation import GameConfig
-from ...backend import Level, Player, PlayerDir, DevLog
+from ...backend import Level, Player, PlayerDir, DevLog, Ghost
 from ...constants import TILE_PX
 
 
@@ -38,7 +41,9 @@ class Game(Screen):
         self.level = Level(self.config, self.current_level)
 
         # Objects
+        self.rng = random.Random()
         self.player = self.init_player()
+        self.ghosts = self.init_ghosts()
 
     def init_player(self) -> Player:
         """Create the player at the level's spawn tile.
@@ -52,6 +57,15 @@ class Game(Screen):
         col, row = self.level.spawn_point
         return Player(((col + 0.5) * TILE_PX,
                        (row + 0.5) * TILE_PX))
+
+    def init_ghosts(self) -> list[Ghost]:
+        """Create one ghost in each corner of the current level.
+
+        Returns:
+            A new ``Ghost`` for every home in ``level.ghost_homes``, all
+            sharing the game's random generator.
+        """
+        return [Ghost(home, self.rng) for home in self.level.ghost_homes]
 
     # ------------------------------------------------------------------
     # Events
@@ -127,6 +141,7 @@ class Game(Screen):
         self.current_level += 1
         self.level = Level(self.config, self.current_level)
         self.player.reset_position(self.level.spawn_point)
+        self.ghosts = self.init_ghosts()
         return ScreenAction.NONE
 
     # ------------------------------------------------------------------
@@ -148,6 +163,8 @@ class Game(Screen):
         """
         self.level.update(dt)
         self.player.update(dt, self.level)
+        for ghost in self.ghosts:
+            ghost.update(dt, self.level)
 
         if self.level.time_left <= 0:
             return ScreenAction.GAME_OVER
