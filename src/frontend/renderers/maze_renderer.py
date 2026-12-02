@@ -36,7 +36,7 @@ class MazeRenderer():
         self.wall_px = 2 * TILE_SCALE
 
     def display_maze(self, surface: pygame.Surface,
-                    grid: list[list[int]]) -> None:
+                     grid: list[list[int]]) -> None:
         """Draw the tiles, the outer border and the wall junctions.
 
         The maze is centered on the surface based on the size of ``grid``.

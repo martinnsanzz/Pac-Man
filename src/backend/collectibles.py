@@ -12,7 +12,7 @@ class Collectibles():
     # ------------------------------------------------------------------
     # Setup
     # ------------------------------------------------------------------
-    def __init__(self, grid: list[int, int], config: GameConfig,
+    def __init__(self, grid: list[list[int]], config: GameConfig,
                  dev_log: DevLog) -> None:
         self.config = config
         self.level_grid = grid
@@ -36,9 +36,8 @@ class Collectibles():
 
         return set(random.sample(candidates, count))
 
-
     def _get_candidates(self, reserved: set[tuple[int, int]]) \
-        -> list[tuple[int, int]]:
+            -> list[tuple[int, int]]:
         candidates = list()
 
         for row, line in enumerate(self.level_grid):
@@ -51,7 +50,7 @@ class Collectibles():
     # Update
     # ------------------------------------------------------------------
     def update(self, dt: float, level: int) -> None:
-        self._fruit_state()
+        self._fruit_state(dt)
         if self.fruit_visible:
             self.fruit_time_left += dt
 
@@ -62,4 +61,4 @@ class Collectibles():
     # Helpers
     # ------------------------------------------------------------------
     def _get_fruit_time(self, level: int) -> float:
-         ...
+        return 0.0

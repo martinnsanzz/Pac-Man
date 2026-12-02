@@ -45,7 +45,7 @@ class Game(Screen):
 
         # Collectibles
         self.collectibles = Collectibles(self.level.grid,
-                                         self.config, self.dev_log)
+                                         self.config, dev_log)
 
     def init_player(self) -> Player:
         """Create the player at the level's spawn tile.

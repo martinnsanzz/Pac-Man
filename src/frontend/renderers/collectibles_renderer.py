@@ -3,8 +3,8 @@ import pygame
 
 # Local modules
 from ..assets import AssetsLoader
-from ...backend import Level, CellRole
-from ...constants import MAZE_HEIGHT_PX, MAZE_WIDTH_PX
+from ...backend import Level  # , CellRole
+# from ...constants import MAZE_HEIGHT_PX, MAZE_WIDTH_PX
 
 
 class CollectiblesRenderer():
