@@ -18,28 +18,32 @@ class MazeRenderer():
     level.
 
     Attributes:
-        assets: Loader providing ``tiles``.
         tiles: Tile surfaces from the assets loader, indexed by cell value.
         wall_px: Wall thickness in pixels, derived from the tile scale.
     """
     WALL_COLOR = (43, 95, 255)
 
+    # ------------------------------------------------------------------
+    # Setup
+    # ------------------------------------------------------------------
     def __init__(self, assets: AssetsLoader) -> None:
         """Initialize the renderer with the values that don't depend on
         the grid.
 
         Args:
-            assets: Loader providing ``tiles``, ``SCALED_SIZE`` and
-                ``SRC_SIZE``.
+            assets: Loader providing ``tiles``.
         """
         self.tiles = assets.tiles
         self.wall_px = 2 * TILE_SCALE
 
+    # ------------------------------------------------------------------
+    # Draw
+    # ------------------------------------------------------------------
     def display_maze(self, surface: pygame.Surface,
                      grid: list[list[int]]) -> None:
         """Draw the tiles, the outer border and the wall junctions.
 
-        The maze is centered on the surface based on the size of ``grid``.
+        The maze is centered on the surface.
 
         Args:
             surface: Surface to draw on.
@@ -59,11 +63,25 @@ class MazeRenderer():
 
         self._fill_junctions(surface, grid, start_x, start_y)
 
+    # ------------------------------------------------------------------
+    # Layout
+    # ------------------------------------------------------------------
     def _maze_origin(self, surface: pygame.Surface) -> tuple[int, int]:
-        """Top-left of the maze when centered on the surface."""
+        """Top-left of the maze when centered on the surface.
+
+        Args:
+            surface: Surface the maze is drawn on.
+
+        Returns:
+            The ``(x, y)`` pixel of the maze's top-left corner on the
+            surface.
+        """
         return ((surface.get_width() - MAZE_WIDTH_PX) // 2,
                 (surface.get_height() - MAZE_HEIGHT_PX) // 2)
 
+    # ------------------------------------------------------------------
+    # Wall junctions
+    # ------------------------------------------------------------------
     def _fill_junctions(self, surface: pygame.Surface,
                         grid: list[list[int]],
                         start_x: int, start_y: int) -> None:

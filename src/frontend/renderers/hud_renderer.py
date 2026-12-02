@@ -17,7 +17,8 @@ class HudRenderer():
 
     Attributes:
         assets: Loader providing the font, HUD icons and fruit icons.
-        font: Font used to render every text element.
+        text_font: Font used for the labels.
+        num_font: Font used for numbers and counters.
     """
     # Layout (pixels)
     PAD = 10                  # spacing between HUD elements
@@ -32,11 +33,22 @@ class HudRenderer():
     MAX_LIFE_ICONS = 3        # most life icons drawn
     MAX_FRUITS_ICONS = 7      # most fruit icons drawn
 
-    def __init__(self, assets: AssetsLoader):
+    # ------------------------------------------------------------------
+    # Setup
+    # ------------------------------------------------------------------
+    def __init__(self, assets: AssetsLoader) -> None:
+        """Store the assets and load the HUD fonts.
+
+        Args:
+            assets: Loader providing the fonts, HUD icons and fruit icons.
+        """
         self.assets = assets
         self.text_font = assets.get_font("DIGITAL808", self.TEXT_FONT_SIZE)
         self.num_font = assets.get_font("DIGITAL808", self.NUM_FONT_SIZE)
 
+    # ------------------------------------------------------------------
+    # Draw
+    # ------------------------------------------------------------------
     def display_hud(self, surface: pygame.Surface, lives: int,
                     fruits: list[Fruit], score: int, high_score: int,
                     time_left: int, current_level: int,
@@ -50,6 +62,8 @@ class HudRenderer():
             score: Current score.
             high_score: Highest score reached.
             time_left: Time remaining, in seconds.
+            current_level: Number of the level being played.
+            last_level: Number of the final level.
         """
         self._display_lives(surface, lives)
         self._display_fruits(surface, fruits)
@@ -58,6 +72,9 @@ class HudRenderer():
         self._display_high_score(surface, high_score)
         self._display_time_left(surface, time_left)
 
+    # ------------------------------------------------------------------
+    # Bottom row: lives, level, fruits
+    # ------------------------------------------------------------------
     def _display_lives(self, surface: pygame.Surface, lives: int) -> None:
         """Draw the remaining lives in the bottom-left corner.
 
@@ -83,6 +100,23 @@ class HudRenderer():
             surface.blit(icon, (x, y))
             x += step
 
+    def _display_level(self, surface: pygame.Surface,
+                       current_level: int, last_level: int) -> None:
+        """Draw the level as ``current/last`` at the bottom-centre.
+
+        Args:
+            surface: Surface to draw on.
+            current_level: Number of the level being played.
+            last_level: Number of the final level.
+        """
+        level_txt = f"{current_level}/{last_level}"
+        level_info = self.num_font.render(level_txt, True, self.TXT_COLOR)
+
+        x = surface.get_width() // 2
+        y = surface.get_height() - ((self.PAD * 2) + HUD_PX)
+
+        surface.blit(level_info, level_info.get_rect(midbottom=(x, y)))
+
     def _display_fruits(self, surface: pygame.Surface,
                         collected_fruits: list[Fruit]) -> None:
         """Draw the most recently collected fruits in the bottom-right corner.
@@ -103,16 +137,9 @@ class HudRenderer():
             surface.blit(self.assets.fruit_icons[fruit], (x, y))
             x -= step
 
-    def _display_level(self, surface: pygame.Surface,
-                       current_level: int, last_level: int) -> None:
-        level_txt = f"{current_level}/{last_level}"
-        level_info = self.num_font.render(level_txt, True, self.TXT_COLOR)
-
-        x = surface.get_width() // 2
-        y = surface.get_height() - ((self.PAD * 2) + HUD_PX)
-
-        surface.blit(level_info, level_info.get_rect(midbottom=(x, y)))
-
+    # ------------------------------------------------------------------
+    # Top row: score, high score, time left
+    # ------------------------------------------------------------------
     def _draw_stat(self, surface: pygame.Surface, label: str, value: str,
                    anchor: str, pos: tuple[int, int]) -> None:
         """Draw a label with its value centred right below it.
@@ -134,19 +161,35 @@ class HudRenderer():
         surface.blit(value_surf, value_rect)
 
     def _display_score(self, surface: pygame.Surface, score: int) -> None:
-        """Draw the score label and current score at the top-left."""
+        """Draw the score label and current score at the top-left.
+
+        Args:
+            surface: Surface to draw on.
+            score: Current score.
+        """
         self._draw_stat(surface, "Score", str(score),
                         "topleft", (self.PAD, self.PAD))
 
     def _display_high_score(self, surface: pygame.Surface,
                             high_score: int) -> None:
-        """Draw the high score label and value at the top-centre."""
+        """Draw the high score label and value at the top-centre.
+
+        Args:
+            surface: Surface to draw on.
+            high_score: Highest score reached.
+        """
         self._draw_stat(surface, "High Score", str(high_score),
                         "midtop", (surface.get_width() // 2, self.PAD))
 
     def _display_time_left(self, surface: pygame.Surface,
                            time_left: float) -> None:
-        """Draw the time-left label and countdown at the top-right."""
+        """Draw the time-left label and countdown at the top-right.
+
+        Args:
+            surface: Surface to draw on.
+            time_left: Time remaining, in seconds. Rounded up for display
+                and never shown below 0.
+        """
         seconds = max(0, ceil(time_left))
         self._draw_stat(surface, "Time left", str(seconds),
                         "topright", (surface.get_width() - self.PAD, self.PAD))
