@@ -7,7 +7,8 @@ import pygame
 # Local modules
 from .screen import Screen, ScreenAction
 from ..assets import AssetsLoader, Fruit
-from ..renderers import MazeRenderer, HudRenderer, PlayerRenderer
+from ..renderers import (MazeRenderer, HudRenderer,
+                         PlayerRenderer, GhostRenderer)
 from ...validation import GameConfig
 from ...backend import Level, Player, PlayerDir, DevLog, Ghost
 from ...constants import TILE_PX
@@ -28,6 +29,7 @@ class Game(Screen):
         self.hud_renderer = HudRenderer(assets)
         self.maze_renderer = MazeRenderer(assets)
         self.player_renderer = PlayerRenderer(assets)
+        self.ghost_renderer = GhostRenderer(assets)
 
         # Game data
         self.last_level = config.total_levels
@@ -176,6 +178,7 @@ class Game(Screen):
     def draw(self, surface: pygame.Surface) -> None:
         self._draw_level(surface)
         self._draw_player(surface)
+        self._draw_ghosts(surface)
         self._draw_hub(surface)
 
     def _draw_level(self, surface: pygame.Surface) -> None:
@@ -185,6 +188,10 @@ class Game(Screen):
     def _draw_player(self, surface: pygame.Surface) -> None:
         """Draw the player at its current position on the window"""
         self.player_renderer.display_player(surface, self.player)
+
+    def _draw_ghosts(self, surface: pygame.Surface) -> None:
+        """Draw the ghosts at their current position on the window."""
+        self.ghost_renderer.display_ghosts(surface, self.ghosts)
 
     def _draw_hub(self, surface: pygame.Surface) -> None:
         """Draw the hub on the window"""
