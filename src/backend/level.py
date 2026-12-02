@@ -57,7 +57,6 @@ class Level():
         self.time_left = config.level_time_limit
         self.grid = self.gen_maze(level)
         self.start_time = 0.0
-        self.spawn_point = (MAZE_COLS // 2, MAZE_ROWS // 2)
 
     # ------------------------------------------------------------------
     # Timer

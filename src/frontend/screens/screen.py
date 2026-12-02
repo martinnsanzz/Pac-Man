@@ -7,6 +7,7 @@ import pygame
 
 # Local modules
 from ..assets import AssetsLoader
+from ...backend import DevLog
 
 # RGB color, and RGB with an alpha channel
 Color = tuple[int, int, int]
@@ -84,13 +85,15 @@ class Screen(ABC):
     # ------------------------------------------------------------------
     # Setup
     # ------------------------------------------------------------------
-    def __init__(self, assets: AssetsLoader) -> None:
+    def __init__(self, assets: AssetsLoader,
+                 dev_log: DevLog | None = None) -> None:
         """Store the assets and load the fonts shared by all screens.
 
         Args:
             assets: Loader used to get fonts and images.
         """
         self.assets = assets
+        self.dev_log = dev_log
         self.title_font = assets.get_font("CRACKMAN", self.TITLE_FONT_SIZE)
         self.button_font = assets.get_font("ARCADECLASSIC",
                                            self.BUTTON_FONT_SIZE)

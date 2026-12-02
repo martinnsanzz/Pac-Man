@@ -4,9 +4,11 @@ import pygame
 # Local modules
 from .screen import Screen, ScreenAction
 from ..assets import AssetsLoader, Fruit
-from ..renderers import MazeRenderer, HudRenderer, PlayerRenderer
+from ..renderers import (MazeRenderer, HudRenderer,
+                         PlayerRenderer, CollectiblesRenderer)
 from ...validation import GameConfig
-from ...backend import Level, Player, PlayerDir
+from ...backend import (Level, Player, PlayerDir, CellRole,
+                        Collectibles, DevLog)
 from ...constants import TILE_PX
 
 
@@ -16,15 +18,16 @@ class Game(Screen):
     # Setup
     # ------------------------------------------------------------------
     def __init__(self, assets: AssetsLoader, config: GameConfig,
-                 highscore: int) -> None:
-        super().__init__(assets)
+                 highscore: int, dev_log: DevLog) -> None:
+        super().__init__(assets, dev_log)
         self.config = config
         self.assets = assets
 
         # Renderers
-        self.hud_renderer = HudRenderer(assets)
         self.maze_renderer = MazeRenderer(assets)
+        self.collectibles_renderer = CollectiblesRenderer(assets)
         self.player_renderer = PlayerRenderer(assets)
+        self.hud_renderer = HudRenderer(assets)
 
         # Game data
         self.last_level = config.total_levels
@@ -40,6 +43,10 @@ class Game(Screen):
         # Objects
         self.player = self.init_player()
 
+        # Collectibles
+        self.collectibles = Collectibles(self.level.grid,
+                                         self.config, dev_log)
+
     def init_player(self) -> Player:
         """Create the player at the level's spawn tile.
 
@@ -49,7 +56,7 @@ class Game(Screen):
         Returns:
             A new ``Player`` positioned at the spawn tile center.
         """
-        col, row = self.level.spawn_point
+        col, row = CellRole.PLAYER_SPAWN.value
         return Player(((col + 0.5) * TILE_PX,
                        (row + 0.5) * TILE_PX))
 
@@ -131,7 +138,7 @@ class Game(Screen):
             return ScreenAction.WIN
         self.current_level += 1
         self.level = Level(self.config, self.current_level)
-        self.player.respawn(self.level.spawn_point)
+        self.player.respawn(CellRole.PLAYER_SPAWN.value)
         return ScreenAction.NONE
 
     # ------------------------------------------------------------------
@@ -159,7 +166,7 @@ class Game(Screen):
         if self.player.finish_dead():
             self.lives -= 1
             if self.lives > 0:
-                self.player.respawn(self.level.spawn_point)
+                self.player.respawn(CellRole.PLAYER_SPAWN.value)
 
         if self.level.time_left <= 0 or self.lives <= 0:
             return ScreenAction.GAME_OVER
@@ -180,12 +187,18 @@ class Game(Screen):
         """
         """Draw all things nee"""
         self._draw_level(surface)
+        self._display_collectibles(surface)
         self._draw_player(surface)
         self._draw_hub(surface)
 
     def _draw_level(self, surface: pygame.Surface) -> None:
         """Draw the level maze on the window"""
-        self.maze_renderer.render_maze(surface, self.level.grid)
+        self.maze_renderer.display_maze(surface, self.level.grid)
+
+    def _display_collectibles(self, surface: pygame.Surface) -> None:
+        """Draw the collectibles of the level on the window"""
+        self.collectibles_renderer.display_collectibles(surface,
+                                                        self.level)
 
     def _draw_player(self, surface: pygame.Surface) -> None:
         """Draw the player at its current position on the window"""
