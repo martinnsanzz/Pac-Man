@@ -40,6 +40,7 @@ class Player():
         self.buffer_direction: PlayerDir = PlayerDir.NONE
         self.view_direction: PlayerDir = self.direction
         self.state: PlayerState = PlayerState.IDLE
+        self.cells_reached: list[tuple[int, int]] = []
 
     # ------------------------------------------------------------------
     # Update
@@ -47,6 +48,7 @@ class Player():
     def update(self, dt: float, level: Level) -> None:
         """Move the player for a time step, stopping at walls.
 
+        Clear the previous cells_reached so new ones can be appended.
         If player is on `PlayerState.Dead` increment the `death_timer` for
         animation propuses, else travel ``speed * dt`` px along the
         current direction in steps that never cross a tile center.
@@ -59,6 +61,8 @@ class Player():
                 seconds).
             level: Level used to look up walls.
         """
+        self.cells_reached.clear()
+
         if self.state == PlayerState.DEAD:
             self.death_timer += dt
             return
@@ -151,9 +155,7 @@ class Player():
 
         if self.has_reached(center):
             self.center_pos_to_cell(center)
-            self.direction = PlayerDir.NONE
-            self.buffer_direction = PlayerDir.NONE
-            self.state = PlayerState.IDLE
+            self._reset_movement()
             return True
         return False
 
@@ -223,13 +225,22 @@ class Player():
                 return 0.0, (x, y)
 
     def center_pos_to_cell(self, center_pos: tuple[float, float]) -> None:
-        """Snap the player to the center of a cell.
+        """Snap the player to the center of a cell and record that cell.
+
+        Set the player position to ``center_pos`` and append the matching
+        tile to ``cells_reached``. The tile is skipped if it equals the last
+        one recorded, so consecutive snaps onto the same cell count once.
 
         Args:
-            center_pos: The ``(x, y)`` center of the cell, in px.
+            center_pos (tuple[float, float]): The ``(x, y)`` center of the
+                cell, in pixels.
         """
         self.pos_x = center_pos[0]
         self.pos_y = center_pos[1]
+
+        cell = TileMap.pixel_to_tile(self.pos_x, self.pos_y)
+        if not self.cells_reached or self.cells_reached[-1] != cell:
+            self.cells_reached.append(cell)
 
     def respawn(self, spawnpoint: tuple[int, int]) -> None:
         """Places the player at the spawnpoint.
@@ -239,6 +250,7 @@ class Player():
         """
         self.pos_x = (spawnpoint[0] + 0.5) * TILE_PX
         self.pos_y = (spawnpoint[1] + 0.5) * TILE_PX
+        self._reset_movement()
 
     # ------------------------------------------------------------------
     # State helpers
@@ -271,3 +283,9 @@ class Player():
             self.state = PlayerState.IDLE
             return True
         return False
+
+    def _reset_movement(self) -> None:
+        """Stops player's movement and resets the state and the buffer"""
+        self.direction = PlayerDir.NONE
+        self.buffer_direction = PlayerDir.NONE
+        self.state = PlayerState.IDLE

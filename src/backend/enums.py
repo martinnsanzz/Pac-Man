@@ -86,3 +86,11 @@ class CellRole(Enum):
         """Return the cells of the four super pacgums, one per corner."""
         return [role.value for role in cls
                 if role.name.startswith("SUPER_GUM_")]
+
+
+class CollectibleType(Enum):
+    """Types of object the player can eat"""
+    PACGUM = auto()
+    SUPER_PACGUM = auto()
+    FRUIT = auto()
+    NONE = auto()

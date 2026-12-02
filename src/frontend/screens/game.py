@@ -128,7 +128,8 @@ class Game(Screen):
 
         If ``current_level`` is already the last level, leave the state
         unchanged. Otherwise, increment ``current_level`` and load a new
-        ``Level`` for it and place the player at the spawnpoint.
+        ``Level`` and ``Collectibles`` and place the player at the
+        spawnpoint.
 
         Returns:
             ``ScreenAction.WIN`` if ``current_level`` is at or beyond
@@ -146,31 +147,74 @@ class Game(Screen):
     # Update
     # ------------------------------------------------------------------
     def update(self, dt: float) -> ScreenAction:
-        """Advance the level and the player, then check the game status.
+        """Advance the level and the player by one time step.
 
-        Updates the level state and moves the player for the elapsed
-        time. If the player's death animation has just finished, one life
-        is removed. The player respawns at the level's spawn point only if
-        lives remain; otherwise the game is over.
+        Update the level and check its outcome. If that yields no screen
+        action, update the player, collect the pacgums at the cells it
+        reached and handle its death. Losing the last life is only reported
+        by the next call, when the level check sees no lives left.
 
         Args:
-            dt: Time elapsed since the previous update (assumed to be in
-                seconds).
+            dt (float): Time elapsed since the previous update (assumed to
+                be in seconds).
 
         Returns:
-            ``ScreenAction.GAME_OVER`` if the level time has run out or
-            there are no lives left, otherwise ``ScreenAction.NONE``.
+            ScreenAction: ``ScreenAction.GAME_OVER`` if the level time has
+                run out or no lives are left; the value returned by
+                ``_advance_level`` once all pacgums have been eaten;
+                otherwise ``ScreenAction.NONE``.
+        """
+        action = self._update_level(dt)
+
+        if action == ScreenAction.NONE:
+            action = self._update_player(dt)
+
+        return action
+
+    def _update_level(self, dt: float) -> ScreenAction:
+        """Update the level and report whether the screen must change.
+
+        Args:
+            dt (float): Time elapsed since the previous update.
+
+        Returns:
+            ScreenAction: ``ScreenAction.GAME_OVER`` if the level time has
+                run out or no lives are left; the value returned by
+                ``_advance_level`` if all pacgums have been eaten;
+                otherwise ``ScreenAction.NONE``.
         """
         self.level.update(dt)
+
+        if self.level.time_left <= 0 or self.lives <= 0:
+            return ScreenAction.GAME_OVER
+        elif self.collectibles.pacgum_eaten == self.collectibles.total_pacgum:
+            return self._advance_level()
+        return ScreenAction.NONE
+
+    def _update_player(self, dt: float) -> ScreenAction:
+        """Update the player, collect pacgums and handle its death.
+
+        Move the player, eat the collectible at each cell in
+        ``player.cells_reached`` and add the points to the score. When
+        ``player.finish_dead()`` is true, remove one life and respawn the
+        player at ``CellRole.PLAYER_SPAWN`` if lives remain.
+
+        Args:
+            dt (float): Time elapsed since the previous update.
+
+        Returns:
+            ScreenAction: Always ``ScreenAction.NONE``.
+        """
         self.player.update(dt, self.level)
+
+        for cell in self.player.cells_reached:
+            points, kind = self.collectibles.eat(cell[0], cell[1])
+            self.score += points
 
         if self.player.finish_dead():
             self.lives -= 1
             if self.lives > 0:
                 self.player.respawn(CellRole.PLAYER_SPAWN.value)
-
-        if self.level.time_left <= 0 or self.lives <= 0:
-            return ScreenAction.GAME_OVER
         return ScreenAction.NONE
 
     # ------------------------------------------------------------------
