@@ -76,6 +76,7 @@ class SpritesPaths(PathsBase):
             file.
         PAC_MAN_DEAD: Path to the Pac-Man dying spritesheet ``.png`` file.
         FRUITS: Path to the fruits spritesheet ``.png`` file.
+        SUPER_GUM: Path to the super_gum spritesheet ``.png`` file.
         BLINKY: Path to the Blinky ghost spritesheet ``.png`` file.
         CLYDE: Path to the Clyde ghost spritesheet ``.png`` file.
         INKY: Path to the Inky ghost spritesheet ``.png`` file.
