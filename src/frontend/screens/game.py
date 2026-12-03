@@ -12,7 +12,7 @@ from ..renderers import (MazeRenderer, HudRenderer,
                          CollectiblesRenderer)
 from ...validation import GameConfig
 from ...backend import (Level, Player, PlayerDir, CellRole,
-                        DevLog, Ghost, Collectibles)
+                        DevLog, Ghost, Collectibles, TileMap)
 from ...constants import TILE_PX
 
 
@@ -223,8 +223,10 @@ class Game(Screen):
             ScreenAction: Always ``ScreenAction.NONE``.
         """
         self.player.update(dt, self.level)
+        player_cell = TileMap.pixel_to_tile(self.player.pos_x,
+                                            self.player.pos_y)
         for ghost in self.ghosts:
-            ghost.update(dt, self.level)
+            ghost.update(dt, self.level, player_cell)
 
         for cell in self.player.cells_reached:
             points, kind = self.collectibles.eat(cell[0], cell[1])
