@@ -48,7 +48,8 @@ class Ghost:
         self.pos_y: float = y
         self.target: tuple[float, float] = (self.pos_x, self.pos_y)
 
-    def _pick_next_target(self, level: Level) -> None:
+    def _pick_next_target(self, level: Level,
+                          chase_cell: tuple[int, int]) -> None:
         """Choose a direction at the current center and aim at the next one.
 
         If no direction is open, the ghost keeps its current target and
@@ -58,7 +59,7 @@ class Ghost:
             level: Level used to look up walls.
         """
         col, row = TileMap.pixel_to_tile(self.pos_x, self.pos_y)
-        self.direction = self.choose_direction(level, col, row)
+        self.direction = self.choose_direction(level, col, row, chase_cell)
         if self.direction is PlayerDir.NONE:
             return
         dc, dr = self.OFFSETS[self.direction]
@@ -79,6 +80,25 @@ class Ghost:
                 self.pos_x -= distance
             case PlayerDir.RIGHT:
                 self.pos_x += distance
+
+    @staticmethod
+    def _distance_squared(from_cell: tuple[int, int],
+                          to_cell: tuple[int, int]) -> int:
+        """Return the squared straight-line distance between two cells.
+
+        The square root is skipped because the result is only used to compare
+        distances and squaring keeps their order.
+
+        Args:
+            from_cell: Starting cell as ``(col, row)``.
+            to_cell: Destination cell as ``(col, row)``.
+
+        Returns:
+            The squared distance between the two cells.
+        """
+        col_gap = to_cell[0] - from_cell[0]
+        row_gap = to_cell[1] - from_cell[1]
+        return col_gap * col_gap + row_gap * row_gap
 
     def open_directions(self, level: Level,
                         col: int, row: int) -> list[PlayerDir]:
@@ -101,19 +121,22 @@ class Ghost:
         return open_directions
 
     def choose_direction(self, level: Level,
-                         col: int, row: int) -> PlayerDir:
-        """Pick the direction to take from a tile center.
+                         col: int, row: int,
+                         chase_cell: tuple[int, int]) -> PlayerDir:
+        """Pick the direction that brings the ghost closest to a cell.
 
-        Picks randomly among the open directions, excluding the way back
-        unless it is the only exit (a dead end).
+        Excludes the way back unless it is the only exit (dead end).
+        Among the remaining directions, keeps the ones whose next cell is
+        closest to ``chase_cell`` and picks one of them at random.
 
         Args:
             level: Level used to look up walls.
-            col: Column of the cell.
-            row: Row of the cell.
+            col: Column of the current cell.
+            row: Row of the current cell.
+            chase_cell: Cell the ghost is chasing.
 
         Returns:
-            The chosen direction.
+            The chosen direction or ``PlayerDir.NONE`` if none is open.
         """
         candidates = self.open_directions(level, col, row)
         if not candidates:
@@ -121,9 +144,21 @@ class Ghost:
         back = self.OPPOSITES.get(self.direction, PlayerDir.NONE)
         if len(candidates) > 1 and back in candidates:
             candidates.remove(back)
-        return self.rng.choice(candidates)
 
-    def update(self, dt: float, level: Level) -> None:
+        distances: dict[PlayerDir, int] = {}
+        for direction in candidates:
+            col_step, row_step = self.OFFSETS[direction]
+            next_cell = (col + col_step, row + row_step)
+            distances[direction] = self._distance_squared(next_cell,
+                                                          chase_cell)
+        shortest = min(distances.values())
+        closest_directions = [
+                direction for direction,
+                distance in distances.items() if distance == shortest]
+        return self.rng.choice(closest_directions)
+
+    def update(self, dt: float, level: Level,
+               chase_cell: tuple[int, int]) -> None:
         """Move the ghost for a time step.
 
         Travels ``speed * dt`` tiles, choosing a new direction at every tile
@@ -140,7 +175,7 @@ class Ghost:
             dy = abs(self.target[1] - self.pos_y)
             distance = dx + dy
             if distance == 0:
-                self._pick_next_target(level)
+                self._pick_next_target(level, chase_cell)
                 if self.direction is PlayerDir.NONE:
                     break
                 continue

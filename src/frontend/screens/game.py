@@ -12,7 +12,7 @@ from ..renderers import (MazeRenderer, HudRenderer,
                          CollectiblesRenderer)
 from ...validation import GameConfig
 from ...backend import (Level, Player, PlayerDir, CellRole,
-                        DevLog, Ghost, Collectibles)
+                        DevLog, Ghost, Collectibles, TileMap)
 from ...constants import TILE_PX
 
 
@@ -176,6 +176,7 @@ class Game(Screen):
             all pacgums have been eaten; otherwise ``ScreenAction.NONE``.
         """
         self._update_player(dt)
+        self._update_ghosts(dt)
         return self._update_level(dt)
 
     def _update_player(self, dt: float) -> None:
@@ -190,8 +191,6 @@ class Game(Screen):
             dt (float): Time elapsed since the previous update.
         """
         self.player.update(dt, self.level)
-        for ghost in self.ghosts:
-            ghost.update(dt, self.level)
 
         for cell in self.player.cells_reached:
             points, kind = self.collectibles.eat(cell)
@@ -201,6 +200,17 @@ class Game(Screen):
             self.lives -= 1
             if self.lives > 0:
                 self.player.respawn(CellRole.PLAYER_SPAWN.value)
+
+    def _update_ghosts(self, dt: float) -> None:
+        """Update the ghosts.
+
+        Move the ghosts chasing the current position of pac-man at each
+        intersection.
+        """
+        player_cell = TileMap.pixel_to_tile(self.player.pos_x,
+                                            self.player.pos_y)
+        for ghost in self.ghosts:
+            ghost.update(dt, self.level, player_cell)
 
     def _update_level(self, dt: float) -> ScreenAction:
         """Update the level and report whether the screen must change.

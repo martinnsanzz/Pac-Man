@@ -66,23 +66,26 @@ class TestChooseDirection:
                               current: PlayerDir) -> None:
         for _ in range(TRIES):
             ghost.direction = current
-            choice = ghost.choose_direction(level, *CROSS)
+            choice = ghost.choose_direction(level, *CROSS, CROSS)
             assert choice is not Ghost.OPPOSITES[current]
 
     def test_corridor_keeps_going(self, ghost: Ghost, level: Level) -> None:
         ghost.direction = PlayerDir.RIGHT
         for _ in range(TRIES):
-            assert ghost.choose_direction(level, *CORRIDOR) is PlayerDir.RIGHT
+            assert ghost.choose_direction(level, *CORRIDOR,
+                                          CORRIDOR) is PlayerDir.RIGHT
 
     def test_dead_end_turns_back(self, ghost: Ghost, level: Level) -> None:
-        assert ghost.choose_direction(level, *DEAD_END) is PlayerDir.LEFT
+        assert ghost.choose_direction(level, *DEAD_END,
+                                      DEAD_END) is PlayerDir.LEFT
 
     def test_closed_cell(self, ghost: Ghost, level: Level) -> None:
-        assert ghost.choose_direction(level, *CLOSED) is PlayerDir.NONE
+        assert ghost.choose_direction(level, *CLOSED,
+                                      CLOSED) is PlayerDir.NONE
 
     def test_standing_still_picks_any_exit(self, ghost: Ghost,
                                            level: Level) -> None:
-        assert ghost.choose_direction(level, *CORRIDOR) in {
+        assert ghost.choose_direction(level, *CORRIDOR, CORRIDOR) in {
                 PlayerDir.LEFT, PlayerDir.RIGHT
                 }
 
@@ -90,7 +93,7 @@ class TestChooseDirection:
         picks = set()
         for _ in range(TRIES):
             ghost.direction = PlayerDir.NONE
-            picks.add(ghost.choose_direction(level, *CROSS))
+            picks.add(ghost.choose_direction(level, *CROSS, CROSS))
         assert picks == {PlayerDir.UP, PlayerDir.DOWN,
                          PlayerDir.LEFT, PlayerDir.RIGHT}
 
@@ -124,7 +127,7 @@ class TestUpdate:
     """Validation of ``Ghost.update`` movement."""
 
     def test_one_tile(self, line_ghost: Ghost, line_level: Level) -> None:
-        line_ghost.update(tiles(line_ghost, 1), line_level)
+        line_ghost.update(tiles(line_ghost, 1), line_level, line_ghost.home)
         assert (line_ghost.pos_x, line_ghost.pos_y) == \
             TileMap.tile_center(1, 0)
         assert line_ghost.direction is PlayerDir.RIGHT
@@ -132,19 +135,19 @@ class TestUpdate:
     def test_half_tile(self, line_ghost: Ghost, line_level: Level) -> None:
         start_x, start_y = TileMap.tile_center(0, 0)
         next_x, _ = TileMap.tile_center(1, 0)
-        line_ghost.update(tiles(line_ghost, 0.5), line_level)
+        line_ghost.update(tiles(line_ghost, 0.5), line_level, line_ghost.home)
         assert line_ghost.pos_x == pytest.approx((start_x + next_x) / 2)
         assert line_ghost.pos_y == start_y
 
     def test_big_dt_crosses_several_centers(self, line_ghost: Ghost,
                                             line_level: Level) -> None:
-        line_ghost.update(tiles(line_ghost, 3), line_level)
+        line_ghost.update(tiles(line_ghost, 3), line_level, line_ghost.home)
         assert (line_ghost.pos_x, line_ghost.pos_y) == \
             TileMap.tile_center(3, 0)
 
     def test_bounces_at_dead_end(self, line_ghost: Ghost,
                                  line_level: Level) -> None:
-        line_ghost.update(tiles(line_ghost, 4), line_level)
+        line_ghost.update(tiles(line_ghost, 4), line_level, line_ghost.home)
         assert (line_ghost.pos_x, line_ghost.pos_y) == \
             TileMap.tile_center(2, 0)
         assert line_ghost.direction is PlayerDir.LEFT
@@ -152,13 +155,13 @@ class TestUpdate:
     def test_many_small_steps_stay_on_grid(self, line_ghost: Ghost,
                                            line_level: Level) -> None:
         for _ in range(60):
-            line_ghost.update(1 / 60, line_level)
+            line_ghost.update(1 / 60, line_level, line_ghost.home)
         _, center_y = TileMap.tile_center(0, 0)
         assert line_ghost.pos_y == center_y
 
     def test_closed_cell_stays_put(self, level: Level) -> None:
         ghost = Ghost(CLOSED, random.Random(0))
         start = (ghost.pos_x, ghost.pos_y)
-        ghost.update(1.0, level)
+        ghost.update(1.0, level, ghost.home)
         assert (ghost.pos_x, ghost.pos_y) == start
         assert ghost.direction is PlayerDir.NONE
