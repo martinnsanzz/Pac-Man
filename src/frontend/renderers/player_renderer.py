@@ -1,3 +1,6 @@
+# Built-in modules
+import time
+
 # Installed modules
 import pygame
 
@@ -89,7 +92,7 @@ class PlayerRenderer():
             sprite = self._flip_sprite(last_frame, player.view_direction)
             return sprite
 
-        ticks = pygame.time.get_ticks()
+        ticks = int(time.monotonic() * 1000)
         self.last_index = ticks * self.ANIMATION_FPS // 1000 % len(frames)
         return self._flip_sprite(frames[self.last_index],
                                  player.view_direction)
