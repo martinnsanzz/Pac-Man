@@ -1,5 +1,6 @@
 # Built-in modules
 from pathlib import Path
+import time
 
 # Installed modules
 import pygame
@@ -53,6 +54,8 @@ class App:
 
     # Display
     FPS = 60
+    FRAME_TIME = 1 / FPS
+    MAX_DT = 0.05
     BACKGROUND = (12, 14, 16)
 
     # Screens
@@ -71,7 +74,6 @@ class App:
         self.game_config = game_config
 
         pygame.init()
-        self.clock = pygame.time.Clock()
         self.screen = self._create_window()
         self._build_canvas()
         self.arcade_screen = pygame.Surface((ARCADE_WIDTH, ARCADE_HEIGHT))
@@ -142,14 +144,28 @@ class App:
     # Main Loop
     # ------------------------------------------------------------------
     def run(self) -> None:
-        """Run the main loop until the window is closed."""
+        """Run the main loop until the window is closed.
+
+        Measure the time between frames with ``time.perf_counter`` and pass
+        it to the screens in seconds, clamped to ``MAX_DT`` so a long stall
+        (for example while dragging the window) does not make the game jump
+        ahead. Sleep at the end of each frame to hold ``FPS``.
+        """
+        last = time.perf_counter()
         while self.running:
-            dt = self.clock.tick(self.FPS) / 1000
+            frame_start = time.perf_counter()
+            dt = min(frame_start - last, self.MAX_DT)
+            last = frame_start
+
             action = self._handle_events()
             if action == ScreenAction.NONE:
                 action = self._update(dt)
             self._switch(action)
             self._draw()
+
+            remaining = self.FRAME_TIME - (time.perf_counter() - frame_start)
+            if remaining > 0:
+                time.sleep(remaining)
         pygame.quit()
 
     def _handle_events(self) -> ScreenAction:
