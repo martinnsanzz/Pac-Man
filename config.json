@@ -2,9 +2,9 @@
     "highscores_path": "data/highscore.json",
     "lives": 4,
     "total_levels": 5,
-    "total_pacgum": 2,
-    "pacgum_points": 10,
+    "total_pacgum": 128,
+    "pacgum_points": 1000,
     "super_pacgum_points": 50,
     "ghost_points": 200,
-    "level_time_limit": 20
+    "level_time_limit": 120
 }
