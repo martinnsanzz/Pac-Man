@@ -7,7 +7,6 @@ except (ModuleNotFoundError, ImportError):
 # Local modules
 from .enums import PlayerDir
 from .tilemap import TileMap
-from ..validation import GameConfig
 from ..exceptions import MazegenError
 from ..constants import (MAZE_COLS, MAZE_ROWS, WALL_N, WALL_S,
                          WALL_W, WALL_E, WALL_ALL)
@@ -21,9 +20,8 @@ class Level():
     accumulating frame deltas in ``update``.
 
     Attributes:
-        time_left: Remaining time for the level, initialised from
-            ``config.level_time_limit`` and decremented by 1 per elapsed
-            second.
+        time_left: Remaining time for the level, initialised to
+        120 seconds and decremented by 1 per elapsed second.
         grid: Two-dimensional maze grid produced by ``gen_maze``.
         start_time: Time in seconds accumulated towards the next
             one-second timer tick.
@@ -41,18 +39,17 @@ class Level():
     # ------------------------------------------------------------------
     # Setup
     # ------------------------------------------------------------------
-    def __init__(self, config: GameConfig, level: int) -> None:
+    def __init__(self, level: int) -> None:
         """Initialize the level timer and generate its maze.
 
         Args:
-            config: Game configuration providing ``level_time_limit``.
             level: Level number used to select the maze seed. Level 1
                 always gets the same maze, any other level a random one.
 
         Raises:
             MazegenError: If the ``mazegen`` library is not available.
         """
-        self.time_left = config.level_time_limit
+        self.time_left = 120
         self.grid = self.gen_maze(level)
         self.start_time = 0.0
 
