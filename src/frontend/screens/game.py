@@ -194,7 +194,7 @@ class Game(Screen):
             ghost.update(dt, self.level)
 
         for cell in self.player.cells_reached:
-            points, kind = self.collectibles.eat(cell[0], cell[1])
+            points, kind = self.collectibles.eat(cell)
             self.score += points
 
         if self.player.finish_dead():

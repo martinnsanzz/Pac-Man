@@ -1,3 +1,6 @@
+# Built-in modules
+import time
+
 # Installed modules
 import pygame
 
@@ -15,6 +18,7 @@ class CollectiblesRenderer():
     """
     ANIMATION_FPS = 10
     PACGUM_COLOR = (233, 235, 204)
+    WALL_PAD = 10
 
     # ------------------------------------------------------------------
     # Setup
@@ -26,6 +30,8 @@ class CollectiblesRenderer():
             assets: Loader providing the collectible sprites.
         """
         self.assets = assets
+        self.super_gum_sprite = self.assets.sprites["SUPER_GUM"]
+        self.last_index = 0
 
     # ------------------------------------------------------------------
     # Draw
@@ -39,6 +45,7 @@ class CollectiblesRenderer():
             collectibles: Collectibles of the current level.
         """
         self._display_pacgums(surface, collectibles.pacgum)
+        self._display_supergums(surface, collectibles.super_gums)
 
     def _display_pacgums(self, surface: pygame.Surface,
                          pacgums: set[tuple[int, int]]) -> None:
@@ -57,6 +64,23 @@ class CollectiblesRenderer():
             center_pos = self._get_tile_screen_center(pacgum, origin)
             circle_rect = pacgum_surface.get_rect(center=center_pos)
             surface.blit(pacgum_surface, circle_rect)
+
+    def _display_supergums(self, surface: pygame.Surface,
+                           super_gums: set[tuple[int, int]]) -> None:
+        """Draw the current animation frame on every super pacgum cell.
+
+        Args:
+            surface: Surface to draw on.
+            super_gums: ``(col, row)`` cells that still have a super pacgum.
+        """
+        origin_x, origin_y = self._maze_origin(surface)
+        frame = self._current_frame()
+
+        for col, row in super_gums:
+            tile_x, tile_y = TileMap.tile_to_pixel(col, row)
+            screen_x = origin_x + tile_x + self.WALL_PAD
+            screen_y = origin_y + tile_y + self.WALL_PAD
+            surface.blit(frame, (screen_x, screen_y))
 
     # ------------------------------------------------------------------
     # Shapes
@@ -111,3 +135,36 @@ class CollectiblesRenderer():
         """
         return ((surface.get_width() - MAZE_WIDTH_PX) // 2,
                 (surface.get_height() - MAZE_HEIGHT_PX) // 2)
+
+    # ------------------------------------------------------------------
+    # Frame selection
+    # ------------------------------------------------------------------
+    def _current_frame(self) -> pygame.Surface:
+        """Return the frame to draw for the player's current state.
+
+        Each state picks its frame differently:
+
+        - MOVING: follows the clock at ``ANIMATION_FPS`` and loops.
+        - IDLE: keeps the last frame shown, so the player freezes in place.
+        - DEAD: plays once from the first to the last frame, spread over
+            ``Player.DEATH_DURATION`` seconds according to
+            ``player.death_timer``. It also resets ``last_index`` so the
+            player starts from the first frame after respawning.
+
+        Frames are oriented with `player.view_direction`
+
+        Args:
+            player: Player whose state, directions and death timer decide
+                the frame.
+
+        Returns:
+            The frame, already flipped or rotated to face the player's
+            direction.
+        """
+        frames = self.assets.sprites["SUPER_GUM"]
+
+        last_frame = frames[self.last_index % len(frames)]
+
+        ticks = int(time.monotonic() * 1000)
+        self.last_index = ticks * self.ANIMATION_FPS // 1000 % len(frames)
+        return last_frame
