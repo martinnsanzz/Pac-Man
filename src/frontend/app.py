@@ -183,7 +183,7 @@ class App:
 
     def _update(self, dt: float) -> ScreenAction:
         """Advance the current screen by dt seconds."""
-        return self.current_screen.update(dt, self.dev_log)
+        return self.current_screen.update(dt)
 
     def _draw(self) -> None:
         """Draw the screen into the canvas and fit it to the window."""
@@ -243,7 +243,8 @@ class App:
     def _start_game(self) -> None:
         """Create a new game and make it the current screen."""
         self.game = Game(self.assets, self.game_config,
-                         self.highscores.get_high_score())
+                         self.highscores.get_high_score(),
+                         self.dev_log)
         self.current_screen = self.game
 
     def _show_highscores(self) -> None:

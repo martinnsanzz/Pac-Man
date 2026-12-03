@@ -130,7 +130,7 @@ class TestLives:
         assert parse_game_config({**valid_config, "lives": value}).lives \
             == value
 
-    @pytest.mark.parametrize("value", [0, -1, 11, "abc", 3.5])
+    @pytest.mark.parametrize("value", [0, -1, 101, "abc", 3.5])
     def test_rejected(self, valid_config: dict[str, Any], value: Any) -> None:
         with pytest.raises(PacManError, match="'lives'"):
             parse_game_config({**valid_config, "lives": value})

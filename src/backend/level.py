@@ -27,9 +27,6 @@ class Level():
         grid: Two-dimensional maze grid produced by ``gen_maze``.
         start_time: Time in seconds accumulated towards the next
             one-second timer tick.
-        spawn_point: ``(col, row)`` cell where the player starts, at the
-            middle of the maze.
-        ghost_homes: ``(col, row)`` cells for each ghost home.
     """
 
     # Wall bit of each direction in a cell value. NONE maps to every wall.
@@ -58,10 +55,6 @@ class Level():
         self.time_left = config.level_time_limit
         self.grid = self.gen_maze(level)
         self.start_time = 0.0
-        self.spawn_point = (MAZE_COLS // 2, MAZE_ROWS // 2)
-        self.ghost_homes = [(0, 0), (MAZE_COLS - 1, 0),
-                            (0, MAZE_ROWS - 1),
-                            (MAZE_COLS - 1, MAZE_ROWS - 1)]
 
     # ------------------------------------------------------------------
     # Timer

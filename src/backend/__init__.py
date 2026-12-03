@@ -6,7 +6,9 @@ from .level import Level
 from .tilemap import TileMap
 from .player import Player
 from .ghost import Ghost
-from .enums import PlayerDir, Cheat, LogKind, PlayerState
+from .collectibles import Collectibles
+from .enums import (PlayerDir, Cheat, LogKind, PlayerState,
+                    CellRole, CollectibleType)
 
 __all__ = [
     "Highscores",
@@ -20,4 +22,7 @@ __all__ = [
     "PlayerDir",
     "Ghost",
     "PlayerState",
+    "CellRole",
+    "Collectibles",
+    "CollectibleType",
 ]

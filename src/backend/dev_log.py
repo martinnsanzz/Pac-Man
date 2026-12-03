@@ -46,14 +46,14 @@ class DevLog:
     # ------------------------------------------------------------------
     # Log entries
     # ------------------------------------------------------------------
-    def add(self, text: str, kind: LogKind) -> None:
+    def add(self, text: str, kind: LogKind = LogKind.INFO) -> None:
         """Append a message to the log.
 
         When the log grows past MAX_ENTRIES the oldest entry is dropped.
 
         Args:
             text: The message to display.
-            kind: Category of the message.
+            kind: Category of the message. `LogKind.INFO` by default.
         """
         self.entries.append(LogEntry(text, kind))
         if len(self.entries) > self.MAX_ENTRIES:

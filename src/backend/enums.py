@@ -1,6 +1,12 @@
 # Built-in modules
 from enum import Enum, auto
 
+# Local modules
+from ..constants import MAZE_COLS, MAZE_ROWS
+
+LAST_COL = MAZE_COLS - 1
+LAST_ROW = MAZE_ROWS - 1
+
 
 class PlayerDir(Enum):
     """Enumerate the directions in which the player can move.
@@ -57,3 +63,40 @@ class Cheat(Enum):
     MORELIFE = "MORELIFE"
     SUPERPAC = "SUPERPAC"
     NOCHEATS = "NOCHEATS"
+
+
+class CellRole(Enum):
+    """Fixed cells of the maze layout, each as a ``(col, row)`` tuple."""
+    PLAYER_SPAWN = (MAZE_COLS // 2, MAZE_ROWS // 2)
+
+    BLINKY_SPAWN = (1, 0)
+    PINKY_SPAWN = (LAST_COL - 1, 0)
+    INKY_SPAWN = (1, LAST_ROW)
+    CLYDE_SPAWN = (LAST_COL, LAST_ROW - 1)
+
+    SUPER_GUM_TOP_LEFT = (0, 0)
+    SUPER_GUM_TOP_RIGHT = (LAST_COL, 0)
+    SUPER_GUM_BOTTOM_LEFT = (0, LAST_ROW)
+    SUPER_GUM_BOTTOM_RIGHT = (LAST_COL, LAST_ROW)
+
+    FRUIT_SPAWN = (MAZE_COLS // 2, MAZE_ROWS // 2 + 2)
+
+    @classmethod
+    def super_gums(cls) -> list[tuple[int, int]]:
+        """Return the cells of the four super pacgums, one per corner."""
+        return [role.value for role in cls
+                if role.name.startswith("SUPER_GUM_")]
+
+    @classmethod
+    def ghost_spawns(cls) -> list[tuple[int, int]]:
+        """Return the spawn cells of the four ghosts, in a fixed order."""
+        return [cls.BLINKY_SPAWN.value, cls.PINKY_SPAWN.value,
+                cls.INKY_SPAWN.value, cls.CLYDE_SPAWN.value]
+
+
+class CollectibleType(Enum):
+    """Types of object the player can eat"""
+    PACGUM = auto()
+    SUPER_PACGUM = auto()
+    FRUIT = auto()
+    NONE = auto()

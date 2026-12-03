@@ -14,24 +14,24 @@ class GameConfig(BaseModel):
     Attributes:
         highscore_path: Name of the file used to store the high score.
             Must end with ``.json``.
-        lives: Number of lives the player starts with (1 to 10).
+        lives: Number of lives the player starts with (1 to 100).
         total_levels: Maximum amount of levels (1, 100).
-        total_pacgum: Total number of pac-gums (1 to 100).
-        pacgum_points: Points awarded per pac-gum (1 to 100).
-        super_pacgum_points: Points awarded per super pac-gum (1 to 500).
-        ghost_points: Points awarded per ghost (1 to 2000).
+        total_pacgum: Total number of pac-gums (1 to 128).
+        pacgum_points: Points awarded per pac-gum (1 to 1000).
+        super_pacgum_points: Points awarded per super pac-gum (1 to 5000).
+        ghost_points: Points awarded per ghost (1 to 10000).
         level_time_limit: Time limit of a level (1 to 1000).
         retro_shader: Whether the retro shader is enabled. Accepted in the
             configuration as ``"on"`` or ``"off"``.
     """
 
     highscores_path: str = Field(default="data/highscores.json")
-    lives: PositiveInt = Field(default=3, gt=0, le=10)
+    lives: PositiveInt = Field(default=3, gt=0, le=100)
     total_levels: PositiveInt = Field(default=10, ge=1, le=100)
-    total_pacgum: PositiveInt = Field(default=42, gt=0, le=100)
-    pacgum_points: PositiveInt = Field(default=10, le=100)
-    super_pacgum_points: PositiveInt = Field(default=50, le=500)
-    ghost_points: PositiveInt = Field(default=200, le=2000)
+    total_pacgum: PositiveInt = Field(default=42, gt=0, le=128)
+    pacgum_points: PositiveInt = Field(default=10, le=1000)
+    super_pacgum_points: PositiveInt = Field(default=50, le=5000)
+    ghost_points: PositiveInt = Field(default=200, le=10000)
     level_time_limit: PositiveInt = Field(default=90, gt=0, le=1000)
     retro_shader: bool = Field(default=True)
 

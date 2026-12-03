@@ -85,13 +85,15 @@ class Screen(ABC):
     # ------------------------------------------------------------------
     # Setup
     # ------------------------------------------------------------------
-    def __init__(self, assets: AssetsLoader) -> None:
+    def __init__(self, assets: AssetsLoader,
+                 dev_log: DevLog | None = None) -> None:
         """Store the assets and load the fonts shared by all screens.
 
         Args:
             assets: Loader used to get fonts and images.
         """
         self.assets = assets
+        self.dev_log = dev_log
         self.title_font = assets.get_font("CRACKMAN", self.TITLE_FONT_SIZE)
         self.button_font = assets.get_font("ARCADECLASSIC",
                                            self.BUTTON_FONT_SIZE)
@@ -124,14 +126,13 @@ class Screen(ABC):
     # ------------------------------------------------------------------
     # Update
     # ------------------------------------------------------------------
-    def update(self, dt: float, dev_log: DevLog) -> ScreenAction:
+    def update(self, dt: float) -> ScreenAction:
         """Advance the screen state by dt seconds.
 
         Does nothing by default; screens with moving parts override it.
 
         Args:
             dt: Seconds elapsed since the previous frame.
-            dev_log: Dev log where the screen can add messages.
 
         Returns:
             The action the screen asks the app to take, or
