@@ -119,3 +119,12 @@ class Collectibles():
     # ------------------------------------------------------------------
     def _get_fruit_time(self, level: int) -> float:
         return 0.0
+
+    def is_level_cleared(self) -> bool:
+        """Check whether every pac-gum in the level has been eaten.
+
+        Returns:
+            True if ``pacgum_eaten`` is greater than or equal to
+            ``total_pacgum``, False otherwise.
+        """
+        return self.pacgum_eaten >= self.total_pacgum

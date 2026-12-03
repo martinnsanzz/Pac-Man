@@ -101,11 +101,7 @@ class Game(Screen):
             self._handle_player_input(event.key)
 
             #  temp to be deleted
-            if event.key == pygame.K_1:
-                self.score += 100
-            elif event.key == pygame.K_9:
-                return self._advance_level()
-            elif event.key == pygame.K_8:
+            if event.key == pygame.K_8:
                 self.player.die()
         return ScreenAction.NONE
 
@@ -164,29 +160,47 @@ class Game(Screen):
     # Update
     # ------------------------------------------------------------------
     def update(self, dt: float) -> ScreenAction:
-        """Advance the level and the player by one time step.
+        """Advance the player and the level by one time step.
 
-        Update the level and check its outcome. If that yields no screen
-        action, update the player, collect the pacgums at the cells it
-        reached and handle its death. Losing the last life is only reported
-        by the next call, when the level check sees no lives left.
+        Update the player first: move it, collect the pacgums at the cells
+        it reached and handle its death. Then update the level and return
+        its outcome.
 
         Args:
-            dt (float): Time elapsed since the previous update (assumed to
-                be in seconds).
+            dt: Time elapsed since the previous update (assumed to be in
+                seconds).
 
         Returns:
-            ScreenAction: ``ScreenAction.GAME_OVER`` if the level time has
-                run out or no lives are left; the value returned by
-                ``_advance_level`` once all pacgums have been eaten;
-                otherwise ``ScreenAction.NONE``.
+            ``ScreenAction.GAME_OVER`` if the level time has run out or no
+            lives are left; the value returned by ``_advance_level`` once
+            all pacgums have been eaten; otherwise ``ScreenAction.NONE``.
         """
-        action = self._update_level(dt)
+        self._update_player(dt)
+        return self._update_level(dt)
 
-        if action == ScreenAction.NONE:
-            action = self._update_player(dt)
+    def _update_player(self, dt: float) -> None:
+        """Update the player, collect pacgums and handle its death.
 
-        return action
+        Move the player, eat the collectible at each cell in
+        ``player.cells_reached`` and add the points to the score. When
+        ``player.finish_dead()`` is true, remove one life and respawn the
+        player at ``CellRole.PLAYER_SPAWN`` if lives remain.
+
+        Args:
+            dt (float): Time elapsed since the previous update.
+        """
+        self.player.update(dt, self.level)
+        for ghost in self.ghosts:
+            ghost.update(dt, self.level)
+
+        for cell in self.player.cells_reached:
+            points, kind = self.collectibles.eat(cell[0], cell[1])
+            self.score += points
+
+        if self.player.finish_dead():
+            self.lives -= 1
+            if self.lives > 0:
+                self.player.respawn(CellRole.PLAYER_SPAWN.value)
 
     def _update_level(self, dt: float) -> ScreenAction:
         """Update the level and report whether the screen must change.
@@ -204,36 +218,8 @@ class Game(Screen):
 
         if self.level.time_left <= 0 or self.lives <= 0:
             return ScreenAction.GAME_OVER
-        elif self.collectibles.pacgum_eaten == self.collectibles.total_pacgum:
+        elif self.collectibles.is_level_cleared():
             return self._advance_level()
-        return ScreenAction.NONE
-
-    def _update_player(self, dt: float) -> ScreenAction:
-        """Update the player, collect pacgums and handle its death.
-
-        Move the player, eat the collectible at each cell in
-        ``player.cells_reached`` and add the points to the score. When
-        ``player.finish_dead()`` is true, remove one life and respawn the
-        player at ``CellRole.PLAYER_SPAWN`` if lives remain.
-
-        Args:
-            dt (float): Time elapsed since the previous update.
-
-        Returns:
-            ScreenAction: Always ``ScreenAction.NONE``.
-        """
-        self.player.update(dt, self.level)
-        for ghost in self.ghosts:
-            ghost.update(dt, self.level)
-
-        for cell in self.player.cells_reached:
-            points, kind = self.collectibles.eat(cell[0], cell[1])
-            self.score += points
-
-        if self.player.finish_dead():
-            self.lives -= 1
-            if self.lives > 0:
-                self.player.respawn(CellRole.PLAYER_SPAWN.value)
         return ScreenAction.NONE
 
     # ------------------------------------------------------------------
