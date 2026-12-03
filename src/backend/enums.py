@@ -87,6 +87,12 @@ class CellRole(Enum):
         return [role.value for role in cls
                 if role.name.startswith("SUPER_GUM_")]
 
+    @classmethod
+    def ghost_spawns(cls) -> list[tuple[int, int]]:
+        """Return the spawn cells of the four ghosts, in a fixed order."""
+        return [cls.BLINKY_SPAWN.value, cls.PINKY_SPAWN.value,
+                cls.INKY_SPAWN.value, cls.CLYDE_SPAWN.value]
+
 
 class CollectibleType(Enum):
     """Types of object the player can eat"""

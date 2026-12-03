@@ -5,6 +5,7 @@ from .dev_log import DevLog
 from .level import Level
 from .tilemap import TileMap
 from .player import Player
+from .ghost import Ghost
 from .collectibles import Collectibles
 from .enums import (PlayerDir, Cheat, LogKind, PlayerState,
                     CellRole, CollectibleType)
@@ -14,14 +15,14 @@ __all__ = [
     "Cheat",
     "CheatCodes",
     "DevLog",
-    "LogEntry",
     "LogKind",
     "Level",
     "TileMap",
     "Player",
     "PlayerDir",
+    "Ghost",
     "PlayerState",
     "CellRole",
     "Collectibles",
-    "CollectibleType"
+    "CollectibleType",
 ]

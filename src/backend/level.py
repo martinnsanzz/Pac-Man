@@ -27,8 +27,6 @@ class Level():
         grid: Two-dimensional maze grid produced by ``gen_maze``.
         start_time: Time in seconds accumulated towards the next
             one-second timer tick.
-        spawn_point: ``(col, row)`` cell where the player starts, at the
-            middle of the maze.
     """
 
     # Wall bit of each direction in a cell value. NONE maps to every wall.

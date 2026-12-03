@@ -1,3 +1,6 @@
+# Built-in modules
+import random
+
 # Installed modules
 import pygame
 
@@ -5,10 +8,11 @@ import pygame
 from .screen import Screen, ScreenAction
 from ..assets import AssetsLoader, Fruit
 from ..renderers import (MazeRenderer, HudRenderer,
-                         PlayerRenderer, CollectiblesRenderer)
+                         PlayerRenderer, GhostRenderer,
+                         CollectiblesRenderer)
 from ...validation import GameConfig
 from ...backend import (Level, Player, PlayerDir, CellRole,
-                        Collectibles, DevLog)
+                        DevLog, Ghost, Collectibles)
 from ...constants import TILE_PX
 
 
@@ -27,6 +31,7 @@ class Game(Screen):
         self.maze_renderer = MazeRenderer(assets)
         self.collectibles_renderer = CollectiblesRenderer(assets)
         self.player_renderer = PlayerRenderer(assets)
+        self.ghost_renderer = GhostRenderer(assets)
         self.hud_renderer = HudRenderer(assets)
 
         # Game data
@@ -41,7 +46,9 @@ class Game(Screen):
         self.level = Level(self.config, self.current_level)
 
         # Objects
+        self.rng = random.Random()
         self.player = self.init_player()
+        self.ghosts = self.init_ghosts()
 
         # Collectibles
         self.collectibles = Collectibles(self.level.grid,
@@ -50,8 +57,8 @@ class Game(Screen):
     def init_player(self) -> Player:
         """Create the player at the level's spawn tile.
 
-        Place the player at the center of the tile given by
-        ``level.spawn_point``, converted to integer pixel coordinates.
+        Place the player at the center of the tile
+        converted to integer pixel coordinates.
 
         Returns:
             A new ``Player`` positioned at the spawn tile center.
@@ -59,6 +66,15 @@ class Game(Screen):
         col, row = CellRole.PLAYER_SPAWN.value
         return Player(((col + 0.5) * TILE_PX,
                        (row + 0.5) * TILE_PX))
+
+    def init_ghosts(self) -> list[Ghost]:
+        """Create one ghost in each corner of the current level.
+
+        Returns:
+            A new ``Ghost`` for every home, all sharing the game's
+            random generator.
+        """
+        return [Ghost(home, self.rng) for home in CellRole.ghost_spawns()]
 
     # ------------------------------------------------------------------
     # Events
@@ -139,6 +155,7 @@ class Game(Screen):
             return ScreenAction.WIN
         self.current_level += 1
         self.level = Level(self.config, self.current_level)
+        self.ghosts = self.init_ghosts()
         self.collectibles = Collectibles(self.level.grid, self.config)
         self.player.respawn(CellRole.PLAYER_SPAWN.value)
         return ScreenAction.NONE
@@ -206,6 +223,8 @@ class Game(Screen):
             ScreenAction: Always ``ScreenAction.NONE``.
         """
         self.player.update(dt, self.level)
+        for ghost in self.ghosts:
+            ghost.update(dt, self.level)
 
         for cell in self.player.cells_reached:
             points, kind = self.collectibles.eat(cell[0], cell[1])
@@ -233,8 +252,9 @@ class Game(Screen):
         """Draw all things nee"""
         self._draw_level(surface)
         self._display_collectibles(surface)
-        self._draw_hub(surface)
         self._draw_player(surface)
+        self._draw_ghosts(surface)
+        self._draw_hub(surface)
 
     def _draw_level(self, surface: pygame.Surface) -> None:
         """Draw the level maze on the window"""
@@ -248,6 +268,10 @@ class Game(Screen):
     def _draw_player(self, surface: pygame.Surface) -> None:
         """Draw the player at its current position on the window"""
         self.player_renderer.display_player(surface, self.player)
+
+    def _draw_ghosts(self, surface: pygame.Surface) -> None:
+        """Draw the ghosts at their current position on the window."""
+        self.ghost_renderer.display_ghosts(surface, self.ghosts)
 
     def _draw_hub(self, surface: pygame.Surface) -> None:
         """Draw the hub on the window"""
