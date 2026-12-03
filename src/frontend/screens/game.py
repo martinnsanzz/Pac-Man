@@ -43,7 +43,7 @@ class Game(Screen):
         self.fruits_collected: list[Fruit] = [Fruit.APPLE] * 7  # temp
 
         # Level
-        self.level = Level(self.config, self.current_level)
+        self.level = Level(self.current_level)
 
         # Objects
         self.rng = random.Random()
@@ -150,7 +150,7 @@ class Game(Screen):
         if self.current_level >= self.last_level:
             return ScreenAction.WIN
         self.current_level += 1
-        self.level = Level(self.config, self.current_level)
+        self.level = Level(self.current_level)
         self.ghosts = self.init_ghosts()
         self.collectibles = Collectibles(self.level.grid, self.config)
         self.player.respawn(CellRole.PLAYER_SPAWN.value)
