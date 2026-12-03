@@ -33,6 +33,13 @@ class HudRenderer():
     MAX_LIFE_ICONS = 3        # most life icons drawn
     MAX_FRUITS_ICONS = 7      # most fruit icons drawn
 
+    # Where the value sits under its label: (value anchor, label point)
+    STAT_ALIGN = {
+        "topleft": ("topleft", "bottomleft"),
+        "midtop": ("midtop", "midbottom"),
+        "topright": ("topright", "bottomright"),
+    }
+
     # ------------------------------------------------------------------
     # Setup
     # ------------------------------------------------------------------
@@ -142,12 +149,17 @@ class HudRenderer():
     # ------------------------------------------------------------------
     def _draw_stat(self, surface: pygame.Surface, label: str, value: str,
                    anchor: str, pos: tuple[int, int]) -> None:
-        """Draw a label with its value centred right below it.
+        """Draw a label with its value right below it, on the same edge.
+
+        The value is aligned to the label the same way the label is
+        aligned to ``pos``: left-aligned for ``"topleft"``, centred for
+        ``"midtop"`` and right-aligned for ``"topright"``. A long value
+        therefore grows away from the screen edge instead of off it.
 
         Args:
             surface: Surface to draw on.
             label: Text drawn at ``pos``.
-            value: Text drawn below the label, centred on it.
+            value: Text drawn below the label.
             anchor: ``pygame.Rect`` attribute that ``pos`` refers to
                 (``"topleft"``, ``"midtop"`` or ``"topright"``).
             pos: Position of the label's ``anchor`` point, in pixels.
@@ -155,7 +167,10 @@ class HudRenderer():
         label_surf = self.text_font.render(label, True, self.TXT_COLOR)
         value_surf = self.num_font.render(value, True, self.TXT_COLOR)
         label_rect = label_surf.get_rect(**{anchor: pos})
-        value_rect = value_surf.get_rect(midtop=label_rect.midbottom)
+
+        value_anchor, label_point = self.STAT_ALIGN[anchor]
+        value_rect = value_surf.get_rect(
+            **{value_anchor: getattr(label_rect, label_point)})
 
         surface.blit(label_surf, label_rect)
         surface.blit(value_surf, value_rect)

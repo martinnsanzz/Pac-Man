@@ -107,15 +107,72 @@ class Collectibles():
     # ------------------------------------------------------------------
     # Player Interactions
     # ------------------------------------------------------------------
-    def eat(self, col: int, row: int) -> tuple[int, CollectibleType]:
-        if (col, row) in self.pacgum:
-            self.pacgum.remove((col, row))
-            self.pacgum_eaten += 1
-            return self.config.pacgum_points, CollectibleType.PACGUM
+    def eat(self, pos: tuple[int, int]) -> tuple[int, CollectibleType]:
+        """Eat whatever is on a cell, removing it from the board.
+
+        Args:
+            pos: ``(col, row)`` cell the player has reached.
+
+        Returns:
+            The points earned and the kind of collectible eaten, or
+            ``(0, CollectibleType.NONE)`` if the cell holds nothing. The
+            fruit only counts while it is visible.
+        """
+        if pos in self.pacgum:
+            return self._pacgum(pos)
+        elif pos in self.super_gums:
+            return self._super_gum(pos)
+        elif pos == self.fruit_cell and self.fruit_visible:
+            return self._fruit()
+
         return 0, CollectibleType.NONE
+
+    def _pacgum(self, pos: tuple[int, int]) -> tuple[int, CollectibleType]:
+        """Remove a pacgum and count it as eaten.
+
+        Args:
+            pos: ``(col, row)`` cell of the pacgum.
+
+        Returns:
+            The points of a pacgum and ``CollectibleType.PACGUM``.
+        """
+        self.pacgum.remove(pos)
+        self.pacgum_eaten += 1
+        return self.config.pacgum_points, CollectibleType.PACGUM
+
+    def _super_gum(self, pos: tuple[int, int]) -> tuple[int, CollectibleType]:
+        """Remove a super pacgum.
+
+        Args:
+            pos: ``(col, row)`` cell of the super pacgum.
+
+        Returns:
+            The points of a super pacgum and
+            ``CollectibleType.SUPER_PACGUM``.
+        """
+        self.super_gums.remove(pos)
+        return self.config.super_pacgum_points, CollectibleType.SUPER_PACGUM
+
+    def _fruit(self) -> tuple[int, CollectibleType]:
+        """Eat the fruit and turn it invisible
+
+        Returns:
+            Zero points for now, and ``CollectibleType.FRUIT``.
+        """
+        self.fruit_visible = False
+        return 0, CollectibleType.FRUIT
 
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
     def _get_fruit_time(self, level: int) -> float:
         return 0.0
+
+    def is_level_cleared(self) -> bool:
+        """Check whether every pac-gum in the level has been eaten.
+
+        Returns:
+            True if ``pacgum_eaten`` is greater than or equal to
+            ``total_pacgum``, False otherwise.
+        """
+        return self.pacgum_eaten >= self.total_pacgum

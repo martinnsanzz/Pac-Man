@@ -7,7 +7,6 @@ import pytest
 # Local modules
 from src.backend import Ghost, Level, PlayerDir, TileMap
 from src.constants import WALL_ALL, WALL_E, WALL_N, WALL_S, WALL_W
-from src.parsing import parse_game_config
 
 
 # Hand-made maze
@@ -27,7 +26,7 @@ TRIES = 50
 @pytest.fixture
 def level() -> Level:
     """Level whose random maze is replaced by the hand-made GRID."""
-    lvl = Level(parse_game_config({}), 1)
+    lvl = Level(1)
     lvl.grid = [list(row) for row in GRID]
     return lvl
 
@@ -108,7 +107,7 @@ LINE = [[WALL_N | WALL_S | WALL_W, WALL_N | WALL_S,
 @pytest.fixture
 def line_level() -> Level:
     """Level whose maze is the straight LINE corridor."""
-    lvl = Level(parse_game_config({}), 1)
+    lvl = Level(1)
     lvl.grid = [list(row) for row in LINE]
     return lvl
 

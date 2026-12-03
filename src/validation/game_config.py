@@ -20,7 +20,6 @@ class GameConfig(BaseModel):
         pacgum_points: Points awarded per pac-gum (1 to 1000).
         super_pacgum_points: Points awarded per super pac-gum (1 to 5000).
         ghost_points: Points awarded per ghost (1 to 10000).
-        level_time_limit: Time limit of a level (1 to 1000).
         retro_shader: Whether the retro shader is enabled. Accepted in the
             configuration as ``"on"`` or ``"off"``.
     """
@@ -32,7 +31,6 @@ class GameConfig(BaseModel):
     pacgum_points: PositiveInt = Field(default=10, le=1000)
     super_pacgum_points: PositiveInt = Field(default=50, le=5000)
     ghost_points: PositiveInt = Field(default=200, le=10000)
-    level_time_limit: PositiveInt = Field(default=90, gt=0, le=1000)
     retro_shader: bool = Field(default=True)
 
     @field_validator("retro_shader", mode="before")
