@@ -75,6 +75,7 @@ class SpritesPaths(PathsBase):
             file.
         PAC_MAN_DEAD: Path to the Pac-Man dying spritesheet ``.png`` file.
         FRUITS: Path to the fruits spritesheet ``.png`` file.
+        PAC_GUM: Path to the super_gum spritesheet ``.png`` file.
         SUPER_GUM: Path to the super_gum spritesheet ``.png`` file.
         BLINKY: Path to the Blinky ghost spritesheet ``.png`` file.
         CLYDE: Path to the Clyde ghost spritesheet ``.png`` file.
@@ -89,6 +90,7 @@ class SpritesPaths(PathsBase):
                     "PacMan-Dead-SpriteSheet").with_suffix(".png")
     FRUITS = (ASSETS / "collectibles" /
               "Fruits-SpriteSheet").with_suffix(".png")
+    PAC_GUM = (ASSETS / "collectibles" / "Pac-Gum").with_suffix(".png")
     SUPER_GUM = (ASSETS / "collectibles" /
                  "Super-Gum-SpriteSheet").with_suffix(".png")
     BLINKY = (ASSETS / "ghost" / "Blinky-SpriteSheet").with_suffix(".png")
