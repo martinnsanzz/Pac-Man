@@ -6,8 +6,7 @@ from typing import Any, Iterator
 import pygame
 
 # Local modules
-from .paths import SpritesPaths, FontsPaths, TilemapPath, HudPaths, SfxPaths
-from .terminal import TerminalPrinter
+from .paths import SpritesPaths, FontsPaths, TilemapPath, HudPaths
 from ..constants import (TILE_SRC_PX, TILE_PX, TILEMAP_SHEET_COLS,
                          FRUIT_SHEET_COLS, SPRITE_PX, HUD_PX, SPRITE_SRC_PX)
 from ..exceptions import LoadAssetsError
@@ -71,7 +70,6 @@ class AssetsLoader():
         self.fruit_sprites: dict[Fruit, pygame.Surface] = {}
         self.fruit_icons: dict[Fruit, pygame.Surface] = {}
         self.fonts: dict[tuple[str, int], pygame.font.Font] = {}
-        self.sounds: dict[str, pygame.mixer.Sound] = {}
 
     @staticmethod
     def validate_assets() -> None:
@@ -82,8 +80,7 @@ class AssetsLoader():
                 file is missing.
         """
         missing: list[str] = []
-        for paths in (FontsPaths, SpritesPaths, TilemapPath, SfxPaths,
-                      HudPaths):
+        for paths in (FontsPaths, SpritesPaths, TilemapPath, HudPaths):
             missing += paths.validate()
         if missing:
             raise LoadAssetsError(
@@ -102,7 +99,6 @@ class AssetsLoader():
         self._load_sprites()
         self._load_hud_icons()
         self._load_fruits()
-        self._load_sounds()
 
     def _load_tiles(self) -> None:
         """Cut the tilemap into 16 tiles, in reading order."""
@@ -146,31 +142,9 @@ class AssetsLoader():
             self.fruit_sprites[fruit] = self._scale(cell, SPRITE_PX)
             self.fruit_icons[fruit] = self._scale(cell, HUD_PX)
 
-    def _load_sounds(self) -> None:
-        """Load the in-game sound effects.
-
-        If there is no audio device, print a message and load nothing.
-        """
-        if pygame.mixer.get_init():
-            for key, path in _public_attrs(SfxPaths):
-                sound = pygame.mixer.Sound(path)
-                self.sounds[key] = sound
-        else:
-            TerminalPrinter.print_msg("No audio device, sounds disabled.")
-
     # ------------------------------------------------------------------
     # Access
     # ------------------------------------------------------------------
-    def play_sound(self, name: str) -> None:
-        """Play the sound ``name`` if audio is available.
-
-        Args:
-            name: Key of the sound in ``sounds``. Unknown names, or any
-                name when there is no audio device, do nothing.
-        """
-        if self.sounds.get(name):
-            self.sounds[name].play()
-
     def get_font(self, name: str, size: int) -> pygame.font.Font:
         """Return the font `name` at `size`, creating it on first use.
 
