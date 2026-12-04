@@ -35,7 +35,7 @@ class MainMenu(Screen):
         """Create the menu with its options and the first one selected.
 
         Args:
-            assets: Loader providing the fonts and sounds.
+            assets: Loader providing the fonts.
         """
         super().__init__(assets)
         self.options: tuple[tuple[str, ScreenAction], ...] = (
@@ -61,8 +61,7 @@ class MainMenu(Screen):
     def handle_event(self, event: pygame.event.Event) -> ScreenAction:
         """Handle a single pygame event for the main menu.
 
-        Arrow or 'W/S' keys move the selection, Enter confirms it. A move
-        sound plays only if the selection actually changes.
+        Arrow or 'W/S' keys move the selection, Enter confirms it.
 
         Args:
             event: The pygame event to process.
@@ -75,15 +74,10 @@ class MainMenu(Screen):
             return ScreenAction.NONE
 
         if event.key in self.UP_KEYS:
-            if self.selected != 0:
-                self.assets.play_sound("MENU_MOVE")
             self.navigate(-1)
         elif event.key in self.DOWN_KEYS:
-            if self.selected != len(self.options) - 1:
-                self.assets.play_sound("MENU_MOVE")
             self.navigate(1)
         elif event.key == pygame.K_RETURN:
-            self.assets.play_sound("MENU_SELECT")
             return self.options[self.selected][1]
         return ScreenAction.NONE
 

@@ -5,7 +5,6 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "assets"
 HUD = ASSETS / "hud"
 FONTS = ASSETS / "fonts"
-SFX = ASSETS / "sfx"
 
 
 class PathsBase():
@@ -100,14 +99,3 @@ class SpritesPaths(PathsBase):
                     "Ghost-Scared-SpriteSheet").with_suffix(".png")
     GHOST_EATEN = (ASSETS / "ghost" /
                    "Ghost-Eaten-SpriteSheet").with_suffix(".png")
-
-
-class SfxPaths(PathsBase):
-    """Paths to SFX files.
-
-    Attributes:
-        MENU_MOVE: Path to the menu move sound ``.mp3`` file.
-        MENU_SELECT: Path to the menu selection sound ``.mp3`` file.
-    """
-    MENU_MOVE = (SFX / "menu_move").with_suffix(".mp3")
-    MENU_SELECT = (SFX / "menu_select").with_suffix(".mp3")
