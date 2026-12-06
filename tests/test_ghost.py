@@ -14,6 +14,9 @@ CORRIDOR = (0, 0)
 DEAD_END = (1, 0)
 CLOSED = (2, 0)
 CROSS = (0, 1)
+FAR_RIGHT = (10, 1)
+FAR_ABOVE = (0, -10)
+UP_RIGHT = (1, 0)
 
 GRID = [
         [WALL_N | WALL_S, WALL_N | WALL_E | WALL_S, WALL_ALL],
@@ -96,6 +99,34 @@ class TestChooseDirection:
             picks.add(ghost.choose_direction(level, *CROSS, CROSS))
         assert picks == {PlayerDir.UP, PlayerDir.DOWN,
                          PlayerDir.LEFT, PlayerDir.RIGHT}
+
+
+class TestChase:
+    """Validation of the greedy choice in ``choose_direction``."""
+
+    def test_goes_toward_target_right(self, ghost: Ghost,
+                                      level: Level) -> None:
+        choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
+        assert choice is PlayerDir.RIGHT
+
+    def test_goes_toward_target_up(self, ghost: Ghost,
+                                   level: Level) -> None:
+        choice = ghost.choose_direction(level, *CROSS, FAR_ABOVE)
+        assert choice is PlayerDir.UP
+
+    def test_tie_picks_both(self, ghost: Ghost, level: Level) -> None:
+        picks = set()
+        for _ in range(TRIES):
+            ghost.direction = PlayerDir.NONE
+            picks.add(ghost.choose_direction(level, *CROSS, UP_RIGHT))
+        assert picks == {PlayerDir.UP, PlayerDir.RIGHT}
+
+    def test_never_turns_back_to_chase(self, ghost: Ghost,
+                                       level: Level) -> None:
+        for _ in range(TRIES):
+            ghost.direction = PlayerDir.LEFT
+            choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
+            assert choice in {PlayerDir.UP, PlayerDir.DOWN}
 
 
 # Straight corridor of 4 cells, closed at both ends:
