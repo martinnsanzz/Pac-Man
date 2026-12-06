@@ -3,9 +3,9 @@ import random
 
 # Local modules
 from .level import Level
-from .enums import PlayerDir
+from .enums import PlayerDir, GhostStyle
 from .tilemap import TileMap
-from ..constants import TILE_PX
+from ..constants import TILE_PX, MAZE_COLS, MAZE_ROWS
 
 
 class Ghost:
@@ -16,6 +16,8 @@ class Ghost:
 
     Attributes:
         home: Corner cell ``(col, row)`` where the ghost spawns.
+        style: Style from GhostStyle to decide how the ghost will approach
+            the player.
         rng: Random generator for direction choices, injected so
             tests are repeatable.
         speed: Movement speed in tiles per second.
@@ -35,11 +37,15 @@ class Ghost:
             PlayerDir.DOWN: (0, 1),
             PlayerDir.LEFT: (-1, 0),
             PlayerDir.RIGHT: (1, 0)}
+    AMBUSH_DISTANCE = 4
+    SHY_DISTANCE = 4
 
     def __init__(self, home: tuple[int, int], rng: random.Random,
+                 style: GhostStyle = GhostStyle.HUNTER,
                  speed: float = DEFAULT_SPEED) -> None:
         """Initialize the ghost at a starting position."""
         self.home = home
+        self.style = style
         self.rng = rng
         self.speed = speed
         self.direction = PlayerDir.NONE
@@ -99,6 +105,45 @@ class Ghost:
         col_gap = to_cell[0] - from_cell[0]
         row_gap = to_cell[1] - from_cell[1]
         return col_gap * col_gap + row_gap * row_gap
+
+    def chase_cell(self, player_cell: tuple[int, int],
+                   player_direction: PlayerDir) -> tuple[int, int]:
+        """Return the cell this ghost heads for, based on its style.
+
+        HUNTER chases the player's cell, AMBUSHER the cell ``AMBUSH_DISTANCE``
+        steps ahead of the player, WANDERER a random cell of the maze and
+        SHY the player when farther than ``SHY_DISTANCE`` cells or its home
+        corner when closer.
+
+        Args:
+            player_cell: Player's current cell as ``(col, row)``.
+            player_direction: Direction the player is moving in.
+
+        Returns:
+            The cell to chase as ``(col, row)``. It may lie outside the maze
+            for AMBUSHER.
+        """
+        match self.style:
+            case GhostStyle.HUNTER:
+                return player_cell
+            case GhostStyle.AMBUSHER:
+                col_step, row_step = self.OFFSETS.get(player_direction,
+                                                      (0, 0))
+                player_col, player_row = player_cell
+
+                column = player_col + col_step * self.AMBUSH_DISTANCE
+                row = player_row + row_step * self.AMBUSH_DISTANCE
+                return (column, row)
+            case GhostStyle.WANDERER:
+                return (self.rng.randrange(MAZE_COLS),
+                        self.rng.randrange(MAZE_ROWS))
+            case GhostStyle.SHY:
+                ghost_cell = TileMap.pixel_to_tile(self.pos_x, self.pos_y)
+                if self._distance_squared(
+                        ghost_cell,
+                        player_cell) > self.SHY_DISTANCE * self.SHY_DISTANCE:
+                    return player_cell
+                return self.home
 
     def open_directions(self, level: Level,
                         col: int, row: int) -> list[PlayerDir]:

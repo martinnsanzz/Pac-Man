@@ -31,6 +31,14 @@ class PlayerState(Enum):
     IDLE = auto()
 
 
+class GhostStyle(Enum):
+    """How a ghost picks the cell it chases at each intersection."""
+    HUNTER = auto()
+    AMBUSHER = auto()
+    WANDERER = auto()
+    SHY = auto()
+
+
 class LogKind(Enum):
     """Category of a log entry, used by the UI to pick its color.
 

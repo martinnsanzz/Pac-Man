@@ -12,7 +12,7 @@ from ..renderers import (MazeRenderer, HudRenderer,
                          CollectiblesRenderer)
 from ...validation import GameConfig
 from ...backend import (Level, Player, PlayerDir, CellRole,
-                        DevLog, Ghost, Collectibles, TileMap)
+                        DevLog, Ghost, Collectibles, TileMap, GhostStyle)
 from ...constants import TILE_PX
 
 
@@ -68,13 +68,18 @@ class Game(Screen):
                        (row + 0.5) * TILE_PX))
 
     def init_ghosts(self) -> list[Ghost]:
-        """Create one ghost in each corner of the current level.
+        """Create the four ghosts, each at its spawn cell with its style.
+
+        Pairs ``CellRole.ghost_spawns()`` with ``GhostStyle`` in order:
+        Blinky hunts, Pinky ambushes, Inky wanders and Clyde is shy.
 
         Returns:
-            A new ``Ghost`` for every home, all sharing the game's
-            random generator.
+            A new ``Ghost`` for every spawn cell, all sharing the
+            game's random generator.
         """
-        return [Ghost(home, self.rng) for home in CellRole.ghost_spawns()]
+        return [Ghost(home, self.rng, style)
+                for home, style in
+                zip(CellRole.ghost_spawns(), GhostStyle)]
 
     # ------------------------------------------------------------------
     # Events
@@ -210,7 +215,8 @@ class Game(Screen):
         player_cell = TileMap.pixel_to_tile(self.player.pos_x,
                                             self.player.pos_y)
         for ghost in self.ghosts:
-            ghost.update(dt, self.level, player_cell)
+            chase = ghost.chase_cell(player_cell, self.player.direction)
+            ghost.update(dt, self.level, chase)
 
     def _update_level(self, dt: float) -> ScreenAction:
         """Update the level and report whether the screen must change.
