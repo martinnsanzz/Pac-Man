@@ -8,7 +8,7 @@ from .player import Player
 from .ghost import Ghost
 from .collectibles import Collectibles
 from .enums import (PlayerDir, Cheat, LogKind, PlayerState,
-                    CellRole, CollectibleType)
+                    CellRole, CollectibleType, GhostStyle)
 
 __all__ = [
     "Highscores",
@@ -25,4 +25,5 @@ __all__ = [
     "CellRole",
     "Collectibles",
     "CollectibleType",
+    "GhostStyle",
 ]
