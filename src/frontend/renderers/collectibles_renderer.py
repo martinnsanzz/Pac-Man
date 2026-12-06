@@ -18,7 +18,8 @@ class CollectiblesRenderer():
     """
     ANIMATION_FPS = 10
     PACGUM_COLOR = (233, 235, 204)
-    WALL_PAD = 10
+    SUPER_GUM_PAD = 10
+    PAC_GUM_PAD = 15
 
     # ------------------------------------------------------------------
     # Setup
@@ -55,15 +56,15 @@ class CollectiblesRenderer():
             surface: Surface to draw on.
             pacgums: ``(col, row)`` cells that still have a pacgum.
         """
-        origin = self._maze_origin(surface)
-        pacgum_surface = self._create_scaled_circle(
-            radius=20, scale=0.2, color=self.PACGUM_COLOR
-        )
+        origin_x, origin_y = self._maze_origin(surface)
+        sprite = self.assets.sprites["PAC_GUM"][0]
+        scaled_sprite = pygame.transform.scale_by(sprite, 0.5)
 
-        for pacgum in pacgums:
-            center_pos = self._get_tile_screen_center(pacgum, origin)
-            circle_rect = pacgum_surface.get_rect(center=center_pos)
-            surface.blit(pacgum_surface, circle_rect)
+        for col, row in pacgums:
+            tile_x, tile_y = TileMap.tile_to_pixel(col, row)
+            screen_x = origin_x + tile_x + self.PAC_GUM_PAD
+            screen_y = origin_y + tile_y + self.PAC_GUM_PAD
+            surface.blit(scaled_sprite, (screen_x, screen_y))
 
     def _display_supergums(self, surface: pygame.Surface,
                            super_gums: set[tuple[int, int]]) -> None:
@@ -78,51 +79,13 @@ class CollectiblesRenderer():
 
         for col, row in super_gums:
             tile_x, tile_y = TileMap.tile_to_pixel(col, row)
-            screen_x = origin_x + tile_x + self.WALL_PAD
-            screen_y = origin_y + tile_y + self.WALL_PAD
+            screen_x = origin_x + tile_x + self.SUPER_GUM_PAD
+            screen_y = origin_y + tile_y + self.SUPER_GUM_PAD
             surface.blit(frame, (screen_x, screen_y))
-
-    # ------------------------------------------------------------------
-    # Shapes
-    # ------------------------------------------------------------------
-    def _create_scaled_circle(self, radius: int, scale: float,
-                              color: tuple[int, int, int]) -> pygame.Surface:
-        """Create a transparent surface with a pre-scaled circle.
-
-        The circle is drawn at ``radius`` and then shrunk with scaling.
-
-        Args:
-            radius: Radius in pixels of the circle before scaling.
-            scale: Factor applied to the surface after drawing.
-            color: RGB color of the circle.
-
-        Returns:
-            The scaled surface.
-        """
-        diameter = radius * 2
-        circle_surf = pygame.Surface((diameter, diameter))
-        pygame.draw.circle(circle_surf, color, (radius, radius), radius)
-
-        new_size = (int(diameter * scale), int(diameter * scale))
-        return pygame.transform.scale(circle_surf, new_size)
 
     # ------------------------------------------------------------------
     # Layout
     # ------------------------------------------------------------------
-    def _get_tile_screen_center(self, tile: tuple[int, int],
-                                origin: tuple[int, int]) -> tuple[int, int]:
-        """Convert maze grid coordinates into screen pixel coordinates.
-
-        Args:
-            tile: ``(col, row)`` cell in the maze.
-            origin: Top-left pixel of the maze on the surface.
-
-        Returns:
-            The ``(x, y)`` pixel of the cell's center on the surface.
-        """
-        px, py = TileMap.tile_center(tile[0], tile[1])
-        return origin[0] + px, origin[1] + py
-
     def _maze_origin(self, surface: pygame.Surface) -> tuple[int, int]:
         """Top-left of the maze when centered on the surface.
 

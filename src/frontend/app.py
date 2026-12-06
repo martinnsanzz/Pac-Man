@@ -31,7 +31,7 @@ class App:
         log_rect: Rect for the log window.
         arcade_rect: Rect for the arcade window.
         side_rect: Rect for the side window.
-        assets: Loader holding every font, sprite and sound.
+        assets: Loader holding every font, sprite.
         dev_log: Warnings, messages and the input line of the dev log.
         cheats: Cheat code lookup and the toggles currently active.
         log_panel: Draws the dev log on the left side of the canvas.

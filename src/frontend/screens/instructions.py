@@ -99,7 +99,6 @@ class Instructions(Screen):
             ``ScreenAction.NONE``.
         """
         if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
-            self.assets.play_sound("MENU_SELECT")
             return ScreenAction.BACK
         return ScreenAction.NONE
 
