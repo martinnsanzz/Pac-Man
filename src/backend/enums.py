@@ -39,6 +39,12 @@ class GhostStyle(Enum):
     SHY = auto()
 
 
+class GhostState(Enum):
+    """What a ghost is doing: hunting the player or fleeing from it."""
+    CHASING = auto()
+    FRIGHTENED = auto()
+
+
 class LogKind(Enum):
     """Category of a log entry, used by the UI to pick its color.
 
