@@ -11,7 +11,7 @@ from ..renderers import (MazeRenderer, HudRenderer,
                          PlayerRenderer, GhostRenderer,
                          CollectiblesRenderer)
 from ...validation import GameConfig
-from ...backend import (Level, Player, PlayerDir, CellRole,
+from ...backend import (Level, Player, PlayerDir, CellRole, PlayerState,
                         DevLog, Ghost, Collectibles, TileMap, GhostStyle)
 from ...constants import TILE_PX
 
@@ -165,7 +165,8 @@ class Game(Screen):
     # Update
     # ------------------------------------------------------------------
     def update(self, dt: float) -> ScreenAction:
-        """Advance the player and the level by one time step.
+        """Advance the player, the ghosts and the level by one time step,
+        then check for ghost collisions.
 
         Update the player first: move it, collect the pacgums at the cells
         it reached and handle its death. Then update the level and return
@@ -182,6 +183,7 @@ class Game(Screen):
         """
         self._update_player(dt)
         self._update_ghosts(dt)
+        self._check_collisions()
         return self._update_level(dt)
 
     def _update_player(self, dt: float) -> None:
@@ -205,6 +207,7 @@ class Game(Screen):
             self.lives -= 1
             if self.lives > 0:
                 self.player.respawn(CellRole.PLAYER_SPAWN.value)
+                self.ghosts = self.init_ghosts()
 
     def _update_ghosts(self, dt: float) -> None:
         """Update the ghosts.
@@ -212,11 +215,26 @@ class Game(Screen):
         Move the ghosts chasing the current position of pac-man at each
         intersection.
         """
+        if self.player.state is PlayerState.DEAD:
+            return
         player_cell = TileMap.pixel_to_tile(self.player.pos_x,
                                             self.player.pos_y)
         for ghost in self.ghosts:
             chase = ghost.chase_cell(player_cell, self.player.direction)
             ghost.update(dt, self.level, chase)
+
+    def _check_collisions(self) -> None:
+        """Kill the player when it touches a ghost.
+
+        Does nothing while the player is already dead, so a ghost that stays
+        on top of pac-man during the death animation does not kill it again.
+        """
+        if self.player.state is PlayerState.DEAD:
+            return
+        for ghost in self.ghosts:
+            if ghost.touches(self.player.pos_x, self.player.pos_y):
+                self.player.die()
+                return
 
     def _update_level(self, dt: float) -> ScreenAction:
         """Update the level and report whether the screen must change.
