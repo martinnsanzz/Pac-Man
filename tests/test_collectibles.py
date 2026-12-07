@@ -6,7 +6,7 @@ import pytest
 
 # Local modules
 from src.backend import Collectibles, CollectibleType
-from src.backend.enums import CellRole
+from src.backend.enums import CellRole, Fruit
 from src.constants import MAZE_COLS, MAZE_ROWS, WALL_ALL
 from src.validation import GameConfig
 
@@ -147,3 +147,23 @@ class TestSuperGums:
         collectibles = build(open_grid())
         collectibles.eat((0, 0))
         assert collectibles.pacgum_eaten == 0
+
+
+class TestFruits:
+    @pytest.mark.parametrize("level,expected", [
+        (0, [Fruit.CHERRY, 100]),
+        (1, [Fruit.CHERRY, 100]),
+        (2, [Fruit.STRAWBERRY, 300]),
+        (3, [Fruit.ORANGE, 500]),
+        (4, [Fruit.APPLE, 700]),
+        (5, [Fruit.MELON, 1000]),
+        (6, [Fruit.SHIP, 2000]),
+        (7, [Fruit.BELL, 3000]),
+        (8, [Fruit.KEY, 5000]),
+        (10, [Fruit.KEY, 5000]),
+        (100, [Fruit.KEY, 5000]),
+    ])
+    def test_fruit_per_level(self, level: int,
+                             expected: tuple[Fruit, int]) -> None:
+        collectibles = build(open_grid())
+        assert collectibles.fruit_for_level(level) == expected

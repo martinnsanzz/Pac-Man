@@ -5,7 +5,8 @@ from math import ceil
 import pygame
 
 # Local modules
-from ..assets import AssetsLoader, Fruit
+from ...backend import Fruit
+from ..assets import AssetsLoader
 from ...constants import HUD_PX
 
 

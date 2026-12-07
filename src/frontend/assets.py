@@ -1,31 +1,15 @@
 # Built-in modules
-from enum import IntEnum
 from typing import Any, Iterator
 
 # Installed modules
 import pygame
 
 # Local modules
+from ..backend import Fruit
 from .paths import SpritesPaths, FontsPaths, TilemapPath, HudPaths
 from ..constants import (TILE_SRC_PX, TILE_PX, TILEMAP_SHEET_COLS,
                          FRUIT_SHEET_COLS, SPRITE_PX, HUD_PX, SPRITE_SRC_PX)
 from ..exceptions import LoadAssetsError
-
-
-class Fruit(IntEnum):
-    """Enumerate the bonus items and their sprite indices.
-
-    Members are integer values starting at 0, so they can be used directly
-    as list indices.
-    """
-    CHERRY = 0
-    STRAWBERRY = 1
-    ORANGE = 2
-    APPLE = 3
-    MELON = 4
-    SHIP = 5
-    BELL = 6
-    KEY = 7
 
 
 def _public_attrs(cls: type) -> Iterator[tuple[str, Any]]:
