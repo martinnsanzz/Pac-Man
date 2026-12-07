@@ -12,7 +12,8 @@ from ..renderers import (MazeRenderer, HudRenderer,
                          CollectiblesRenderer)
 from ...validation import GameConfig
 from ...backend import (Level, Player, PlayerDir, CellRole, PlayerState,
-                        DevLog, Ghost, Collectibles, TileMap, GhostStyle)
+                        DevLog, Ghost, Collectibles, CollectibleType,
+                        TileMap, GhostStyle, GhostState)
 from ...constants import TILE_PX
 
 
@@ -202,6 +203,9 @@ class Game(Screen):
         for cell in self.player.cells_reached:
             points, kind = self.collectibles.eat(cell)
             self.score += points
+            if kind is CollectibleType.SUPER_PACGUM:
+                for ghost in self.ghosts:
+                    ghost.frighten()
 
         if self.player.finish_dead():
             self.lives -= 1
@@ -233,6 +237,8 @@ class Game(Screen):
             return
         for ghost in self.ghosts:
             if ghost.touches(self.player.pos_x, self.player.pos_y):
+                if ghost.state is GhostState.FRIGHTENED:
+                    continue
                 self.player.die()
                 return
 
