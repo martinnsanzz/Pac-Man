@@ -3,7 +3,7 @@ import random
 
 # Local modules
 from .level import Level
-from .enums import PlayerDir, GhostStyle
+from .enums import PlayerDir, GhostStyle, GhostState
 from .tilemap import TileMap
 from ..constants import TILE_PX, MAZE_COLS, MAZE_ROWS
 
@@ -21,14 +21,16 @@ class Ghost:
         rng: Random generator for direction choices, injected so
             tests are repeatable.
         speed: Movement speed in tiles per second.
-
         direction: Current movement direction.
         pos_x: Horizontal position in px, relative to the maze.
         pos_y: Vertical position in px, relative to the maze.
         target: Center ``(x, y)`` in px of the cell the ghost walks to.
+        state: State of the ghost as GhostState.
+        frightened_timer: Time left as frightened mode for the ghost to flee.
     """
     DEFAULT_SPEED = 4
     HIT_RADIUS = TILE_PX // 2
+    FRIGHTENED_DURATION = 7.0
 
     OPPOSITES = {PlayerDir.UP: PlayerDir.DOWN,
                  PlayerDir.DOWN: PlayerDir.UP,
@@ -55,6 +57,9 @@ class Ghost:
         self.pos_x: float = x
         self.pos_y: float = y
         self.target: tuple[float, float] = (self.pos_x, self.pos_y)
+
+        self.state = GhostState.CHASING
+        self.frightened_timer = 0.0
 
     def _pick_next_target(self, level: Level,
                           chase_cell: tuple[int, int]) -> None:
@@ -174,7 +179,8 @@ class Ghost:
 
         Excludes the way back unless it is the only exit (dead end).
         Among the remaining directions, keeps the ones whose next cell is
-        closest to ``chase_cell`` and picks one of them at random.
+        closest to ``chase_cell`` or farthest from it when the ghost is
+        frightened and picks one of them at random.
 
         Args:
             level: Level used to look up walls.
@@ -198,11 +204,11 @@ class Ghost:
             next_cell = (col + col_step, row + row_step)
             distances[direction] = self._distance_squared(next_cell,
                                                           chase_cell)
-        shortest = min(distances.values())
-        closest_directions = [
-                direction for direction,
-                distance in distances.items() if distance == shortest]
-        return self.rng.choice(closest_directions)
+        pick = max if self.state is GhostState.FRIGHTENED else min
+        best = pick(distances.values())
+        best_directions = [direction for direction, distance in
+                           distances.items() if distance == best]
+        return self.rng.choice(best_directions)
 
     def touches(self, x: float, y: float) -> bool:
         """Return whether a point is close enough to hit this ghost.
@@ -222,6 +228,14 @@ class Ghost:
         return (gap_x * gap_x + gap_y * gap_y
                 < self.HIT_RADIUS * self.HIT_RADIUS)
 
+    def frighten(self) -> None:
+        """Make the ghost flee for ``FRIGHTENED_DURATION`` seconds.
+
+        Calling it again while already frightened restarts the timer.
+        """
+        self.state = GhostState.FRIGHTENED
+        self.frightened_timer = self.FRIGHTENED_DURATION
+
     def update(self, dt: float, level: Level,
                chase_cell: tuple[int, int]) -> None:
         """Move the ghost for a time step.
@@ -233,8 +247,12 @@ class Ghost:
             dt: Time elapsed since the previous update, in seconds.
             level: Level used to look up walls.
         """
-        remaining = self.speed * dt * TILE_PX
+        if self.state is GhostState.FRIGHTENED:
+            self.frightened_timer -= dt
+            if self.frightened_timer <= 0:
+                self.state = GhostState.CHASING
 
+        remaining = self.speed * dt * TILE_PX
         while remaining > 0:
             dx = abs(self.target[0] - self.pos_x)
             dy = abs(self.target[1] - self.pos_y)

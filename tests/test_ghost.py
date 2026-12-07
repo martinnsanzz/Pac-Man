@@ -5,7 +5,7 @@ import random
 import pytest
 
 # Local modules
-from src.backend import Ghost, Level, PlayerDir, TileMap
+from src.backend import Ghost, Level, PlayerDir, TileMap, GhostState
 from src.constants import WALL_ALL, WALL_E, WALL_N, WALL_S, WALL_W, TILE_PX
 
 
@@ -149,6 +149,47 @@ class TestTouches:
 
     def test_diagonal_inside(self, ghost: Ghost) -> None:
         assert ghost.touches(ghost.pos_x + 10, ghost.pos_y + 10)
+
+
+class TestFrightened:
+    """Validation of the frightened state: timer and flee."""
+
+    def test_frighten_sets_state_and_timer(self, ghost: Ghost) -> None:
+        ghost.frighten()
+        assert ghost.state is GhostState.FRIGHTENED
+        assert ghost.frightened_timer == Ghost.FRIGHTENED_DURATION
+
+    def test_still_frightened_before_the_end(self, level: Level) -> None:
+        ghost = Ghost(CLOSED, random.Random(0))
+        ghost.frighten()
+        ghost.update(Ghost.FRIGHTENED_DURATION - 1, level, CLOSED)
+        assert ghost.state is GhostState.FRIGHTENED
+
+    def test_back_to_chasing_after_the_end(self, level: Level) -> None:
+        ghost = Ghost(CLOSED, random.Random(0))
+        ghost.frighten()
+        ghost.update(Ghost.FRIGHTENED_DURATION + 0.1, level, CLOSED)
+        assert ghost.state is GhostState.CHASING
+
+    def test_flees_left_from_target_right(self, ghost: Ghost,
+                                          level: Level) -> None:
+        ghost.frighten()
+        choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
+        assert choice is PlayerDir.LEFT
+
+    def test_flees_down_from_target_above(self, ghost: Ghost,
+                                          level: Level) -> None:
+        ghost.frighten()
+        choice = ghost.choose_direction(level, *CROSS, FAR_ABOVE)
+        assert choice is PlayerDir.DOWN
+
+    def test_flee_never_turns_back(self, ghost: Ghost,
+                                   level: Level) -> None:
+        ghost.frighten()
+        for _ in range(TRIES):
+            ghost.direction = PlayerDir.RIGHT
+            choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
+            assert choice in {PlayerDir.UP, PlayerDir.DOWN}
 
 
 # Straight corridor of 4 cells, closed at both ends:
