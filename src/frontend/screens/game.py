@@ -228,7 +228,13 @@ class Game(Screen):
             ghost.update(dt, self.level, chase)
 
     def _check_collisions(self) -> None:
-        """Kill the player when it touches a ghost.
+        """Resolve every ghost touching the player this frame.
+
+        What happens depends on the ghost's state:
+        CHASING: the player dies and the check stops.
+        FRIGHTENED: the ghost is eaten and ``ghost_points`` are added to the
+        score. The check goes on, so more ghosts can be eaten.
+        EATEN: nothing, eyes are harmless.
 
         Does nothing while the player is already dead, so a ghost that stays
         on top of pac-man during the death animation does not kill it again.
@@ -238,9 +244,11 @@ class Game(Screen):
         for ghost in self.ghosts:
             if ghost.touches(self.player.pos_x, self.player.pos_y):
                 if ghost.state is GhostState.FRIGHTENED:
-                    continue
-                self.player.die()
-                return
+                    ghost.eat()
+                    self.score += self.config.ghost_points
+                elif ghost.state is GhostState.CHASING:
+                    self.player.die()
+                    return
 
     def _update_level(self, dt: float) -> ScreenAction:
         """Update the level and report whether the screen must change.

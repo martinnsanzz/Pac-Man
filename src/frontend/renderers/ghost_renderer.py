@@ -36,6 +36,7 @@ class GhostRenderer():
                 GhostStyle.SHY: self.assets.sprites["CLYDE"],
                 }
         self.scared_frames = self.assets.sprites["GHOST_SCARED"]
+        self.eaten_frames = self.assets.sprites["GHOST_EATEN"]
 
     def display_ghosts(self, surface: pygame.Surface,
                        ghosts: list[Ghost]) -> None:
@@ -92,7 +93,10 @@ class GhostRenderer():
         Returns:
             The frame to blit.
         """
-        if ghost.state is GhostState.FRIGHTENED:
+        if ghost.state is GhostState.EATEN:
+            start = self.DIRECTION_START.get(ghost.direction, 0)
+            return self.eaten_frames[start // self.FRAMES_PER_DIRECTION]
+        elif ghost.state is GhostState.FRIGHTENED:
             return self._scared_frame(ghost)
         frames = self.frames[ghost.style]
         start = self.DIRECTION_START.get(ghost.direction, 0)

@@ -5,7 +5,8 @@ import random
 import pytest
 
 # Local modules
-from src.backend import Ghost, Level, PlayerDir, TileMap, GhostState
+from src.backend import (Ghost, Level, PlayerDir, TileMap,
+                         GhostState, GhostStyle)
 from src.constants import WALL_ALL, WALL_E, WALL_N, WALL_S, WALL_W, TILE_PX
 
 
@@ -190,6 +191,32 @@ class TestFrightened:
             ghost.direction = PlayerDir.RIGHT
             choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
             assert choice in {PlayerDir.UP, PlayerDir.DOWN}
+
+
+class TestEaten:
+    """Validation of the eaten state: eyes run home, then respawn."""
+
+    def test_eat_sets_state(self, ghost: Ghost) -> None:
+        ghost.eat()
+        assert ghost.state is GhostState.EATEN
+        assert ghost.frightened_timer == 0.0
+
+    def test_eat_stops_the_fear(self, ghost: Ghost) -> None:
+        ghost.frighten()
+        ghost.eat()
+        assert ghost.state is GhostState.EATEN
+        assert ghost.frightened_timer == 0.0
+
+    @pytest.mark.parametrize("style", list(GhostStyle))
+    def test_eaten_chases_home(self, style: GhostStyle) -> None:
+        ghost = Ghost(CROSS, random.Random(0), style)
+        ghost.eat()
+        assert ghost.chase_cell((5, 5), PlayerDir.RIGHT) == ghost.home
+
+    def test_respawns_at_home(self, ghost: Ghost, level: Level) -> None:
+        ghost.eat()
+        ghost.update(0.01, level, ghost.home)
+        assert ghost.state is GhostState.CHASING
 
 
 # Straight corridor of 4 cells, closed at both ends:

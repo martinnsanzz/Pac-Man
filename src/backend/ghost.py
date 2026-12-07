@@ -31,6 +31,7 @@ class Ghost:
     DEFAULT_SPEED = 4
     HIT_RADIUS = TILE_PX // 2
     FRIGHTENED_DURATION = 7.0
+    EATEN_SPEED = 8
 
     OPPOSITES = {PlayerDir.UP: PlayerDir.DOWN,
                  PlayerDir.DOWN: PlayerDir.UP,
@@ -72,6 +73,8 @@ class Ghost:
             level: Level used to look up walls.
         """
         col, row = TileMap.pixel_to_tile(self.pos_x, self.pos_y)
+        if self.state is GhostState.EATEN and (col, row) == self.home:
+            self.state = GhostState.CHASING
         self.direction = self.choose_direction(level, col, row, chase_cell)
         if self.direction is PlayerDir.NONE:
             return
@@ -130,6 +133,8 @@ class Ghost:
             The cell to chase as ``(col, row)``. It may lie outside the maze
             for AMBUSHER.
         """
+        if self.state is GhostState.EATEN:
+            return self.home
         match self.style:
             case GhostStyle.HUNTER:
                 return player_cell
@@ -210,6 +215,14 @@ class Ghost:
                            distances.items() if distance == best]
         return self.rng.choice(best_directions)
 
+    def eat(self) -> None:
+        """Turn the ghost into eyes that run back home.
+
+        Ends any fear. The ghost chases again once it reaches ``home``.
+        """
+        self.state = GhostState.EATEN
+        self.frightened_timer = 0.0
+
     def touches(self, x: float, y: float) -> bool:
         """Return whether a point is close enough to hit this ghost.
 
@@ -231,8 +244,11 @@ class Ghost:
     def frighten(self) -> None:
         """Make the ghost flee for ``FRIGHTENED_DURATION`` seconds.
 
-        Calling it again while already frightened restarts the timer.
+        Calling it again while already frightened restarts the timer,
+        EATEN ghosts are not affected.
         """
+        if self.state is GhostState.EATEN:
+            return
         self.state = GhostState.FRIGHTENED
         self.frightened_timer = self.FRIGHTENED_DURATION
 
@@ -252,7 +268,9 @@ class Ghost:
             if self.frightened_timer <= 0:
                 self.state = GhostState.CHASING
 
-        remaining = self.speed * dt * TILE_PX
+        speed = (self.EATEN_SPEED if self.state is GhostState.EATEN
+                 else self.speed)
+        remaining = speed * dt * TILE_PX
         while remaining > 0:
             dx = abs(self.target[0] - self.pos_x)
             dy = abs(self.target[1] - self.pos_y)
