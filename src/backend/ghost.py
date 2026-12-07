@@ -28,6 +28,8 @@ class Ghost:
         target: Center ``(x, y)`` in px of the cell the ghost walks to.
     """
     DEFAULT_SPEED = 4
+    HIT_RADIUS = TILE_PX // 2
+
     OPPOSITES = {PlayerDir.UP: PlayerDir.DOWN,
                  PlayerDir.DOWN: PlayerDir.UP,
                  PlayerDir.LEFT: PlayerDir.RIGHT,
@@ -201,6 +203,24 @@ class Ghost:
                 direction for direction,
                 distance in distances.items() if distance == shortest]
         return self.rng.choice(closest_directions)
+
+    def touches(self, x: float, y: float) -> bool:
+        """Return whether a point is close enough to hit this ghost.
+
+        Compares the squared distance between the point and the ghost's center
+        to ``HIT_RADIUS`` squared, so no square root is needed.
+
+        Args:
+            x: Horizontal position of the point, in px.
+            y: Vertical position of the point, in px.
+
+        Returns:
+            True if the point is closer than ``HIT_RADIUS`` to the ghost.
+        """
+        gap_x = x - self.pos_x
+        gap_y = y - self.pos_y
+        return (gap_x * gap_x + gap_y * gap_y
+                < self.HIT_RADIUS * self.HIT_RADIUS)
 
     def update(self, dt: float, level: Level,
                chase_cell: tuple[int, int]) -> None:
