@@ -40,9 +40,12 @@ class GhostStyle(Enum):
 
 
 class GhostState(Enum):
-    """What a ghost is doing: hunting the player or fleeing from it."""
+    """What a ghost is doing: hunting the player, fleeing from it
+    or running home as eyes.
+    """
     CHASING = auto()
     FRIGHTENED = auto()
+    EATEN = auto()
 
 
 class LogKind(Enum):
