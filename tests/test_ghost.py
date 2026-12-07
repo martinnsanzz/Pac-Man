@@ -6,7 +6,7 @@ import pytest
 
 # Local modules
 from src.backend import Ghost, Level, PlayerDir, TileMap
-from src.constants import WALL_ALL, WALL_E, WALL_N, WALL_S, WALL_W
+from src.constants import WALL_ALL, WALL_E, WALL_N, WALL_S, WALL_W, TILE_PX
 
 
 # Hand-made maze
@@ -127,6 +127,28 @@ class TestChase:
             ghost.direction = PlayerDir.LEFT
             choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
             assert choice in {PlayerDir.UP, PlayerDir.DOWN}
+
+
+class TestTouches:
+    """Validation of ``Ghost.touches``."""
+
+    def test_same_position(self, ghost: Ghost) -> None:
+        assert ghost.touches(ghost.pos_x, ghost.pos_y)
+
+    def test_just_inside(self, ghost: Ghost) -> None:
+        x = ghost.pos_x + Ghost.HIT_RADIUS - 1
+        assert ghost.touches(x, ghost.pos_y)
+
+    def test_exactly_at_radius(self, ghost: Ghost) -> None:
+        x = ghost.pos_x + Ghost.HIT_RADIUS
+        assert not ghost.touches(x, ghost.pos_y)
+
+    def test_one_tile_away(self, ghost: Ghost) -> None:
+        x = ghost.pos_x + TILE_PX
+        assert not ghost.touches(x, ghost.pos_y)
+
+    def test_diagonal_inside(self, ghost: Ghost) -> None:
+        assert ghost.touches(ghost.pos_x + 10, ghost.pos_y + 10)
 
 
 # Straight corridor of 4 cells, closed at both ends:
