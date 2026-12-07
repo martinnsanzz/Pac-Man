@@ -151,17 +151,17 @@ class TestSuperGums:
 
 class TestFruits:
     @pytest.mark.parametrize("level,expected", [
-        (0, [Fruit.CHERRY, 100]),
-        (1, [Fruit.CHERRY, 100]),
-        (2, [Fruit.STRAWBERRY, 300]),
-        (3, [Fruit.ORANGE, 500]),
-        (4, [Fruit.APPLE, 700]),
-        (5, [Fruit.MELON, 1000]),
-        (6, [Fruit.SHIP, 2000]),
-        (7, [Fruit.BELL, 3000]),
-        (8, [Fruit.KEY, 5000]),
-        (10, [Fruit.KEY, 5000]),
-        (100, [Fruit.KEY, 5000]),
+        (0, (Fruit.CHERRY, 100)),
+        (1, (Fruit.CHERRY, 100)),
+        (2, (Fruit.STRAWBERRY,300)),
+        (3, (Fruit.ORANGE, 500)),
+        (4, (Fruit.APPLE, 700)),
+        (5, (Fruit.MELON, 1000)),
+        (6, (Fruit.SHIP, 2000)),
+        (7, (Fruit.BELL, 3000)),
+        (8, (Fruit.KEY, 5000)),
+        (10, (Fruit.KEY, 5000)),
+        (100, (Fruit.KEY, 5000)),
     ])
     def test_fruit_per_level(self, level: int,
                              expected: tuple[Fruit, int]) -> None:
