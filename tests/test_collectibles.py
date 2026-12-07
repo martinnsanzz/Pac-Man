@@ -153,7 +153,7 @@ class TestFruits:
     @pytest.mark.parametrize("level,expected", [
         (0, (Fruit.CHERRY, 100)),
         (1, (Fruit.CHERRY, 100)),
-        (2, (Fruit.STRAWBERRY,300)),
+        (2, (Fruit.STRAWBERRY, 300)),
         (3, (Fruit.ORANGE, 500)),
         (4, (Fruit.APPLE, 700)),
         (5, (Fruit.MELON, 1000)),
