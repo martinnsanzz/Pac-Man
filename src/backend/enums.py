@@ -1,5 +1,5 @@
 # Built-in modules
-from enum import Enum, auto
+from enum import Enum, auto, IntEnum
 
 # Local modules
 from ..constants import MAZE_COLS, MAZE_ROWS
@@ -80,6 +80,18 @@ class Cheat(Enum):
     MORELIFE = "MORELIFE"
     SUPERPAC = "SUPERPAC"
     NOCHEATS = "NOCHEATS"
+
+
+class Fruit(IntEnum):
+    """Enumerate the bonus items and their sprite indices."""
+    CHERRY = 0
+    STRAWBERRY = 1
+    ORANGE = 2
+    APPLE = 3
+    MELON = 4
+    SHIP = 5
+    BELL = 6
+    KEY = 7
 
 
 class CellRole(Enum):

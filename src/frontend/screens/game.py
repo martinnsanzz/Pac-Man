@@ -6,14 +6,14 @@ import pygame
 
 # Local modules
 from .screen import Screen, ScreenAction
-from ..assets import AssetsLoader, Fruit
+from ..assets import AssetsLoader
 from ..renderers import (MazeRenderer, HudRenderer,
                          PlayerRenderer, GhostRenderer,
                          CollectiblesRenderer)
 from ...validation import GameConfig
 from ...backend import (Level, Player, PlayerDir, CellRole, PlayerState,
                         DevLog, Ghost, Collectibles, CollectibleType,
-                        TileMap, GhostStyle, GhostState)
+                        TileMap, GhostStyle, GhostState, Fruit)
 from ...constants import TILE_PX
 
 

@@ -2,9 +2,20 @@
 import random
 
 # Local modules
-from .enums import CellRole, CollectibleType
+from .enums import CellRole, CollectibleType, Fruit
 from ..validation import GameConfig
 from ..constants import WALL_ALL
+
+FRUIT_TABLE: dict[int, tuple[Fruit, int]] = {
+    1: (Fruit.CHERRY, 100),
+    2: (Fruit.STRAWBERRY, 300),
+    3: (Fruit.ORANGE, 500),
+    4: (Fruit.APPLE, 700),
+    5: (Fruit.MELON, 1000),
+    6: (Fruit.SHIP, 2000),
+    7: (Fruit.BELL, 3000),
+    8: (Fruit.KEY, 5000)
+}
 
 
 class Collectibles():
@@ -165,8 +176,23 @@ class Collectibles():
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
-    def _get_fruit_time(self, level: int) -> float:
-        return 0.0
+    @staticmethod
+    def fruit_for_level(level: int) -> tuple[Fruit, int]:
+        """Return the fruit type for a level and its score amount.
+
+        The level is clamped to the range 1 to 8, so levels above 8 use
+        the entry for level 8, and levels below 1 use the entry for
+        level 1.
+
+        Args:
+            level: Level number, starting at 1 (assumed from the clamp).
+
+        Returns:
+            A tuple of the ``Fruit`` for that level and the score amount
+            for it.
+        """
+        max_level = max(1, min(level, len(FRUIT_TABLE)))
+        return FRUIT_TABLE[max_level]
 
     def is_level_cleared(self) -> bool:
         """Check whether every pac-gum in the level has been eaten.
