@@ -5,21 +5,20 @@ import math
 import pygame
 from pydantic import ValidationError
 
+# Local modules
 from ....validation import HighscoreEntry
 from ...assets import AssetsLoader
 from ..game import Game
 from ..screen import ScreenAction
-
-# Local modules
-from .overlay_menu import LabelStyle, OverlayMenu
+from .overlay_menu import OverlayMenu
 
 
 class EndMenu(OverlayMenu):
     """Base overlay shown when a game ends, with optional name entry.
 
     If the score is a highscore, the menu first shows a "NEW HIGHSCORE"
-    label and a text input for the player's name. Once the name is
-    submitted (or skipped), it falls back to the regular overlay menu
+    label, the score and a text input for the player's name. Once the name
+    is submitted (or skipped), it falls back to the regular overlay menu
     options.
 
     Attributes:
@@ -29,43 +28,24 @@ class EndMenu(OverlayMenu):
         name: Name typed so far, at most ``MAX_NAME_LEN`` characters.
         shake_start: Tick (ms) when the current shake began, or None
             when the input box is not shaking.
-        label_font: Font used for the "ENTER NAME:" label.
-        highscore_font: Font used for the "NEW HIGHSCORE !!" label.
-        score_font: Font used for the final score.
-        input_font: Font used for the typed name.
     """
-
     # Name rules
     MAX_NAME_LEN = 10
 
-    # Panel size
-    PANEL_SIZE = (550, 250)
-    CENTER_OFFSET = 15
+    # Texts
+    HIGHSCORE_TEXT = "NEW HIGHSCORE !!"
+    INPUT_TEXT = "ENTER NAME:"
+    LABEL_GAP = 4
 
-    # Fonts size
-    SCORE_FONT_SIZE = 40
-    INPUT_FONT_SIZE = 32
-
-    # Input box geometry
+    # Input box
     INPUT_BOX_WIDTH = 180
     INPUT_BOX_HEIGHT = 35
     INPUT_BORDER_WIDTH = 3
     INPUT_RADIUS = 6
-
-    # Input box colors
     INPUT_BG_COLOR = (0, 0, 0)
-    INPUT_BORDER_COLOR = (255, 255, 255)
-
-    # Labels
-    INPUT_LABEL = LabelStyle("ENTER NAME:", 32, (255, 255, 255))
-    HIGHSCORE_LABEL = LabelStyle("NEW HIGHSCORE !!", 32, (255, 215, 0))
-    LABEL_GAP = 8
 
     # Cursor
     CURSOR_BLINK_MS = 500
-
-    # Score color
-    SCORE_COLOR = (255, 215, 0)
 
     # Shake
     SHAKE_DURATION_MS = 300
@@ -78,7 +58,7 @@ class EndMenu(OverlayMenu):
     def __init__(self, screen_w: int, screen_h: int,
                  assets: AssetsLoader, game: Game,
                  is_highscore: bool) -> None:
-        """Create the menu and load its fonts.
+        """Create the menu and render its fixed labels.
 
         Args:
             screen_w: Width in pixels of the target surface.
@@ -92,19 +72,18 @@ class EndMenu(OverlayMenu):
         self.entering_name = is_highscore
         self.name = ""
         self.shake_start: int | None = None
-        self.label_font = assets.get_font(
-            "DIGITAL808", self.INPUT_LABEL.font_size)
-        self.highscore_font = assets.get_font(
-            "DIGITAL808", self.HIGHSCORE_LABEL.font_size)
-        self.score_font = assets.get_font(
-            "DIGITAL808", self.SCORE_FONT_SIZE)
-        self.input_font = assets.get_font(
-            "CAIROPIXEL", self.INPUT_FONT_SIZE)
+
+        # The highscore label always uses the shared yellow, even when the
+        # headline of the subclass is red or green.
+        self._highscore_label = self.button_font.render(
+            self.HIGHSCORE_TEXT, True, self.TITLE_COLOR)
+        self._input_label = self.button_font.render(
+            self.INPUT_TEXT, True, self.SELECTED_COLOR)
 
     # ------------------------------------------------------------------
     # Events
     # ------------------------------------------------------------------
-    def handle_event(self, event: pygame.Event) -> ScreenAction:
+    def handle_event(self, event: pygame.event.Event) -> ScreenAction:
         """Process an event, editing the name or delegating to the menu.
 
         While entering a name, only ``KEYDOWN`` events are handled:
@@ -186,7 +165,7 @@ class EndMenu(OverlayMenu):
             super()._draw_content(surface)
 
     def _draw_input(self, surface: pygame.Surface) -> None:
-        """Draw the name input box with its labels, text and cursor.
+        """Draw the highscore header and the name input box.
 
         The box sits at the bottom of the panel. Only the box and its
         text shake, the labels stay on the unshaken position.
@@ -199,61 +178,56 @@ class EndMenu(OverlayMenu):
                           self.panel.bottom - self.BUTTON_GAP)
         box = base.move(self._shake_offset(), 0)
 
-        self._draw_labels(surface, base)
+        self._draw_header(surface)
+        surface.blit(self._input_label, self._input_label.get_rect(
+            midright=(base.left - self.LABEL_GAP, base.centery)))
         self._draw_box(surface, box)
         self._draw_text(surface, box)
 
-    def _draw_box(self, surface: pygame.Surface, box: pygame.Rect) -> None:
-        """Draw the filled input box and its rounded border."""
-        pygame.draw.rect(surface, self.INPUT_BG_COLOR, box,
-                         border_radius=self.INPUT_RADIUS)
-        pygame.draw.rect(surface, self.INPUT_BORDER_COLOR, box,
-                         width=self.INPUT_BORDER_WIDTH,
-                         border_radius=self.INPUT_RADIUS)
-
-    def _draw_labels(self, surface: pygame.Surface,
-                     anchor: pygame.Rect) -> None:
-        """Draw the name label left of the anchor, highscore label above."""
-        highscore = self.highscore_font.render(
-            self.HIGHSCORE_LABEL.text, True, self.HIGHSCORE_LABEL.color)
-        surface.blit(highscore, highscore.get_rect(
-            center=(self.panel.centerx,
-                    self.panel.centery + self.CENTER_OFFSET)))
-
-        self._draw_score(surface, highscore)
-
-        name = self.label_font.render(
-            self.INPUT_LABEL.text, True, self.INPUT_LABEL.color)
-        surface.blit(name, name.get_rect(
-            midright=(anchor.left - self.LABEL_GAP, anchor.centery)))
-
-    def _draw_score(self, surface: pygame.Surface,
-                    anchor: pygame.Surface) -> None:
-        """Draw the final score below the highscore label.
+    def _draw_header(self, surface: pygame.Surface) -> None:
+        """Draw the highscore label with the final score below it.
 
         Args:
             surface: Surface to draw on.
-            anchor: Rendered highscore label, whose height sets the
-                vertical distance of the score.
         """
-        score = self.score_font.render(
-            f"{self.game.score}", True, self.SCORE_COLOR)
+        label_rect = self._highscore_label.get_rect(
+            center=(self.panel.centerx,
+                    self.panel.centery + self.CENTER_OFFSET))
+        surface.blit(self._highscore_label, label_rect)
+
+        score = self.button_font.render(str(self.game.score), True,
+                                        self.ACCENT_COLOR)
         surface.blit(score, score.get_rect(
-            center=(self.panel.centerx, self.panel.centery +
-                    anchor.get_height() + self.CENTER_OFFSET)
-        ))
+            midtop=(self.panel.centerx, label_rect.bottom + self.LABEL_GAP)))
+
+    def _draw_box(self, surface: pygame.Surface, box: pygame.Rect) -> None:
+        """Draw the filled input box and its rounded border.
+
+        Args:
+            surface: Surface to draw on.
+            box: Rectangle of the input box, shake offset included.
+        """
+        pygame.draw.rect(surface, self.INPUT_BG_COLOR, box,
+                         border_radius=self.INPUT_RADIUS)
+        pygame.draw.rect(surface, self.SELECTED_COLOR, box,
+                         width=self.INPUT_BORDER_WIDTH,
+                         border_radius=self.INPUT_RADIUS)
 
     def _draw_text(self, surface: pygame.Surface, box: pygame.Rect) -> None:
-        """Draw the typed name and the blinking cursor inside the box."""
-        text = self.input_font.render(self.name, True, self.TEXT_COLOR)
+        """Draw the typed name and the blinking cursor inside the box.
+
+        Args:
+            surface: Surface to draw on.
+            box: Rectangle of the input box, shake offset included.
+        """
+        text = self.text_font.render(self.name, True, self.SELECTED_COLOR)
         text_rect = text.get_rect(center=box.center)
         surface.blit(text, text_rect)
 
         if pygame.time.get_ticks() // self.CURSOR_BLINK_MS % 2 == 0:
             cursor = pygame.Rect(0, 0, 2, text.get_height() - 6)
-            cursor.midleft = (text_rect.right + 2,
-                              box.centery)
-            pygame.draw.rect(surface, self.TEXT_COLOR, cursor)
+            cursor.midleft = (text_rect.right + 2, box.centery)
+            pygame.draw.rect(surface, self.SELECTED_COLOR, cursor)
 
     # ------------------------------------------------------------------
     # Shake effect
@@ -285,8 +259,8 @@ class GameOver(EndMenu):
     """
     # Title
     TITLE_TEXT = "GAME OVER"
-    TITLE_COLOR = (255, 40, 40)
-    TITLE_SHADOW = (90, 0, 0)
+    HEADLINE_COLOR = (255, 40, 40)
+    HEADLINE_SHADOW = (90, 0, 0)
 
     # Options
     OPTIONS = (("Menu", ScreenAction.MAIN_MENU),
@@ -301,8 +275,8 @@ class Win(EndMenu):
     """
     # Title
     TITLE_TEXT = "VICTORY"
-    TITLE_COLOR = (60, 255, 110)
-    TITLE_SHADOW = (0, 80, 30)
+    HEADLINE_COLOR = (60, 255, 110)
+    HEADLINE_SHADOW = (0, 80, 30)
 
     # Options
     OPTIONS = (("Menu", ScreenAction.MAIN_MENU),

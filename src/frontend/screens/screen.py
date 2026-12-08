@@ -5,9 +5,8 @@ from enum import Enum, auto
 # Installed modules
 import pygame
 
-from ...backend import DevLog
-
 # Local modules
+from ...backend import DevLog
 from ..assets import AssetsLoader
 
 # RGB color, and RGB with an alpha channel
@@ -56,9 +55,19 @@ class Screen(ABC):
     does nothing by default and can be overridden by screens with moving
     parts.
 
+    The class also holds the style shared by every menu, so they all look
+    the same. Colors have one role each: ``TITLE_COLOR`` for titles and
+    headers, ``ACCENT_COLOR`` for keys and values, ``SELECTED_COLOR`` for
+    the selected or primary item and ``TEXT_COLOR`` for regular text.
+    Titles and buttons use the ``HEADING_FONT`` and regular text uses the
+    ``TEXT_FONT``. Only the logo has a font of its own.
+
     Attributes:
         assets: Loader used to get fonts and images.
-        title_font: Font for the big titles (logo).
+        dev_log: Dev log of the game, or None if the screen has none.
+        title_font: Font for the logo.
+        heading_font: Font for the page titles.
+        section_font: Font for the section headers.
         button_font: Font for menu options and buttons.
         text_font: Font for regular text.
     """
@@ -68,20 +77,35 @@ class Screen(ABC):
     LEFT_KEYS = (pygame.K_LEFT, pygame.K_a)
     RIGHT_KEYS = (pygame.K_RIGHT, pygame.K_d)
 
+    # Fonts (names are the keys of ``FontsPaths``)
+    LOGO_FONT = "CRACKMAN"
+    HEADING_FONT = "ARCADECLASSIC"  # Titles, headers and buttons
+    TEXT_FONT = "CAIROPIXEL"  # Regular text
+
     # Font sizes
-    TITLE_FONT_SIZE = 100
+    MAIN_TITLE_SIZE = 128  # Logo
+    PAGE_TITLE_SIZE = 72
+    SECTION_TITLE_SIZE = 44
     BUTTON_FONT_SIZE = 32
-    TEXT_FONT_SIZE = 18
+    TEXT_FONT_SIZE = 32
 
     # Colors
-    TEXT_COLOR: Color = (150, 150, 150)
-    SELECTED_COLOR: Color = (255, 255, 255)
+    TITLE_COLOR: Color = (255, 255, 0)  # Titles and headers
+    TITLE_SHADOW: Color = (99, 91, 2)  # Drop shadow of the titles
+    ACCENT_COLOR: Color = (0, 255, 255)  # Keys and values
+    SELECTED_COLOR: Color = (255, 255, 255)  # Selected or primary items
+    TEXT_COLOR: Color = (150, 150, 150)  # Regular and secondary text
+    HIGHLIGHT_FILL: Color = (28, 32, 38)  # Background of the selected button
+
+    # Page title layout
+    TITLE_Y_RATIO = 0.06  # Top of the page title, fraction of the height
+    TITLE_GAP = 40  # Gap between the page title and the content, px
 
     # Button box layout (pixels)
     BOX_PADDING_X = 80
     BOX_PADDING_Y = 10
     BORDER_RADIUS = 15
-    BACK_BUTTON_MARGIN = 50  # distance of the back button from the edge
+    BACK_BUTTON_MARGIN = 50  # Distance of the back button from the edge
 
     # ------------------------------------------------------------------
     # Setup
@@ -92,13 +116,20 @@ class Screen(ABC):
 
         Args:
             assets: Loader used to get fonts and images.
+            dev_log: Dev log of the game. Defaults to None.
         """
         self.assets = assets
         self.dev_log = dev_log
-        self.title_font = assets.get_font("CRACKMAN", self.TITLE_FONT_SIZE)
-        self.button_font = assets.get_font("ARCADECLASSIC",
+        self.title_font = assets.get_font(self.LOGO_FONT,
+                                          self.MAIN_TITLE_SIZE)
+        self.heading_font = assets.get_font(self.HEADING_FONT,
+                                            self.PAGE_TITLE_SIZE)
+        self.section_font = assets.get_font(self.HEADING_FONT,
+                                            self.SECTION_TITLE_SIZE)
+        self.button_font = assets.get_font(self.HEADING_FONT,
                                            self.BUTTON_FONT_SIZE)
-        self.text_font = assets.get_font("BARCADE", self.TEXT_FONT_SIZE)
+        self.text_font = assets.get_font(self.TEXT_FONT,
+                                         self.TEXT_FONT_SIZE)
 
     # ------------------------------------------------------------------
     # Interface for subclasses
@@ -144,6 +175,24 @@ class Screen(ABC):
     # ------------------------------------------------------------------
     # Drawing helpers
     # ------------------------------------------------------------------
+    def _draw_page_title(self, surface: pygame.Surface,
+                         text: str) -> pygame.Rect:
+        """Draw a page title in the shared style, centered near the top.
+
+        Args:
+            surface: The pygame surface to be drawn on.
+            text: Title text.
+
+        Returns:
+            The rect of the title, so the caller can place the content
+            below it.
+        """
+        width, height = surface.get_size()
+        return self.draw_title(surface, text, self.heading_font,
+                               self.TITLE_COLOR,
+                               (width // 2, int(height * self.TITLE_Y_RATIO)),
+                               shadow_color=self.TITLE_SHADOW)
+
     def _draw_back_button(self, surface: pygame.Surface) -> None:
         """Draw a centered "Back" button near the bottom of the surface.
 
@@ -164,15 +213,15 @@ class Screen(ABC):
                    midtop: tuple[int, int],
                    shadow_color: Color | None = None,
                    shadow_offset: int = 4) -> pygame.Rect:
-        """Draw `text` centred on `midtop`, with an optional drop shadow.
+        """Draw ``text`` centered on ``midtop``, with an optional shadow.
 
         Args:
             surface: The pygame surface to be drawn on.
             text: Title text.
             font: Font to render it with.
-            color: Text colour.
-            midtop: Position of the title's top-centre point.
-            shadow_color: Colour of the drop shadow, or None for no shadow.
+            color: Text color.
+            midtop: Position of the title's top-center point.
+            shadow_color: Color of the drop shadow, or None for no shadow.
             shadow_offset: Shadow offset in pixels in x and y.
 
         Returns:

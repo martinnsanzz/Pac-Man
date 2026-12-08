@@ -1,39 +1,23 @@
-# Built-in modules
-from typing import NamedTuple
-
 # Installed modules
 import pygame
 
+# Local modules
 from ...assets import AssetsLoader
 from ..game import Game
-
-# Local modules
 from ..screen import Color, Screen, ScreenAction
-
-
-class LabelStyle(NamedTuple):
-    """Text, font size and color of a label.
-
-    Attributes:
-        text: The text to display.
-        font_size: Size of the font in pixels.
-        color: RGB color of the text.
-    """
-    text: str
-    font_size: int
-    color: tuple[int, int, int]
 
 
 class OverlayMenu(Screen):
     """Base for menus drawn as a panel over the frozen game screen.
 
-    Subclasses must define ``TITLE_TEXT``, ``TITLE_COLOR``, ``TITLE_SHADOW``
-    and ``OPTIONS``. Each option is a (label, action) pair shown as a
-    button in a row at the bottom of the panel.
+    Subclasses must define ``TITLE_TEXT`` and ``OPTIONS``. Each option is a
+    (label, action) pair shown as a button in a row at the bottom of the
+    panel. The headline uses the shared title colors unless a subclass
+    overrides ``HEADLINE_COLOR`` and ``HEADLINE_SHADOW``, which status
+    menus such as game over or victory do.
 
     Attributes:
         game: Game whose current frame is drawn behind the menu.
-        title_font: Font used for the title.
         overlay: Semi-transparent surface covering the whole screen.
         panel: Rectangle of the centred menu panel.
         selected: Index in ``OPTIONS`` of the highlighted button.
@@ -41,26 +25,33 @@ class OverlayMenu(Screen):
     """
     # Defined by subclasses
     TITLE_TEXT: str
-    TITLE_COLOR: Color
-    TITLE_SHADOW: Color
     OPTIONS: tuple[tuple[str, ScreenAction], ...]
 
+    # Headline colors (override for status menus)
+    HEADLINE_COLOR: Color = Screen.TITLE_COLOR
+    HEADLINE_SHADOW: Color = Screen.TITLE_SHADOW
+
     # Panel
-    PANEL_SIZE = (500, 250)
-    PANEL_COLOR = (20, 20, 40)
-    BORDER_COLOR = (43, 95, 255)
+    PANEL_SIZE = (550, 250)
+    PANEL_COLOR: Color = (20, 20, 40)
+    BORDER_COLOR: Color = (43, 95, 255)  # Same blue as the maze walls
+    BORDER_WIDTH = 4
+    PANEL_RADIUS = 24
     OVERLAY_COLOR = (0, 0, 0, 150)
+    CENTER_OFFSET = 15  # Content starts this far below the panel center
 
     # Title
-    TITLE_FONT_SIZE = 70
-    TITLE_TOP_PAD = 40
-    SHADOW_OFFSET = 4
+    TITLE_TOP_PAD = 30
 
     # Buttons
     BUTTON_HEIGHT = 50
     BUTTON_MIN_WIDTH = 120
     BUTTON_PAD_X = 20
     BUTTON_GAP = 20
+
+    # Fonts
+    BUTTON_FONT = "CAIROPIXEL"
+    BUTTON_FONT_SIZE = 32
 
     # ------------------------------------------------------------------
     # Setup
@@ -77,13 +68,20 @@ class OverlayMenu(Screen):
         """
         super().__init__(assets)
         self.game = game
-        self.title_font = assets.get_font("ARCADECLASSIC",
-                                          self.TITLE_FONT_SIZE)
 
         self.overlay = pygame.Surface((screen_w, screen_h), pygame.SRCALPHA)
         self.overlay.fill(self.OVERLAY_COLOR)
         self.panel = pygame.Rect((0, 0), self.PANEL_SIZE)
         self.panel.center = (screen_w // 2, screen_h // 2)
+
+        self.button_font = assets.get_font(self.BUTTON_FONT,
+                                           self.BUTTON_FONT_SIZE)
+
+        # Render every label once, in its normal and its selected color.
+        self._labels = [
+            (self.button_font.render(label, True, self.TEXT_COLOR),
+             self.button_font.render(label, True, self.SELECTED_COLOR))
+            for label, _ in self.OPTIONS]
 
         self.selected = 1
         self.buttons = self._init_buttons()
@@ -96,8 +94,8 @@ class OverlayMenu(Screen):
             horizontally at the bottom of the panel.
         """
         widths = [max(self.BUTTON_MIN_WIDTH,
-                      self.button_font.size(label)[0] + 2 * self.BUTTON_PAD_X)
-                  for label, _ in self.OPTIONS]
+                      normal.get_width() + 2 * self.BUTTON_PAD_X)
+                  for normal, _ in self._labels]
         total = sum(widths) + (len(widths) - 1) * self.BUTTON_GAP
         x = self.panel.centerx - total // 2
         bottom = self.panel.bottom - self.BUTTON_GAP
@@ -151,15 +149,17 @@ class OverlayMenu(Screen):
         """
         self.game.draw(surface)
         surface.blit(self.overlay, (0, 0))
-        pygame.draw.rect(surface, self.PANEL_COLOR, self.panel)
-        pygame.draw.rect(surface, self.BORDER_COLOR, self.panel, 4)
+        pygame.draw.rect(surface, self.PANEL_COLOR, self.panel,
+                         border_radius=self.PANEL_RADIUS)
+        pygame.draw.rect(surface, self.BORDER_COLOR, self.panel,
+                         width=self.BORDER_WIDTH,
+                         border_radius=self.PANEL_RADIUS)
 
-        self.draw_title(surface, self.TITLE_TEXT, self.title_font,
-                        self.TITLE_COLOR,
+        self.draw_title(surface, self.TITLE_TEXT, self.heading_font,
+                        self.HEADLINE_COLOR,
                         (self.panel.centerx,
                          self.panel.top + self.TITLE_TOP_PAD),
-                        shadow_color=self.TITLE_SHADOW,
-                        shadow_offset=self.SHADOW_OFFSET)
+                        shadow_color=self.HEADLINE_SHADOW)
         self._draw_content(surface)
 
     def _draw_content(self, surface: pygame.Surface) -> None:
@@ -173,13 +173,21 @@ class OverlayMenu(Screen):
     def _display_buttons(self, surface: pygame.Surface) -> None:
         """Draw every button, highlighting the selected one.
 
+        The selected button gets a lighter fill and a white border, the
+        same look as the main menu.
+
         Args:
             surface: Surface to draw on.
         """
-        for i, (label, _) in enumerate(self.OPTIONS):
-            rect = self.buttons[i]
-            color = (self.SELECTED_COLOR if i == self.selected
-                     else self.TEXT_COLOR)
-            pygame.draw.rect(surface, color, rect, 3)
-            text = self.button_font.render(label, True, color)
-            surface.blit(text, text.get_rect(center=rect.center))
+        for index, rect in enumerate(self.buttons):
+            is_selected = index == self.selected
+            normal, highlighted = self._labels[index]
+            label = highlighted if is_selected else normal
+            color = self.SELECTED_COLOR if is_selected else self.TEXT_COLOR
+
+            if is_selected:
+                pygame.draw.rect(surface, self.HIGHLIGHT_FILL, rect,
+                                 border_radius=self.BORDER_RADIUS)
+            pygame.draw.rect(surface, color, rect, width=2,
+                             border_radius=self.BORDER_RADIUS)
+            surface.blit(label, label.get_rect(center=rect.center))

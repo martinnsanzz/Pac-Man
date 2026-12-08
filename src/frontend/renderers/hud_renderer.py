@@ -26,8 +26,8 @@ class HudRenderer():
     COUNTER_Y_OFFSET = 5      # vertical nudge for the counters
 
     # Text style
-    TEXT_FONT_SIZE = 40
-    NUM_FONT_SIZE = 56
+    TEXT_FONT_SIZE = 48
+    NUM_FONT_SIZE = 48
     TXT_COLOR = (255, 255, 255)
 
     # Icon limits
@@ -52,7 +52,7 @@ class HudRenderer():
         """
         self.assets = assets
         self.text_font = assets.get_font("DIGITAL808", self.TEXT_FONT_SIZE)
-        self.num_font = assets.get_font("DIGITAL808", self.NUM_FONT_SIZE)
+        self.num_font = assets.get_font("CAIROPIXEL", self.NUM_FONT_SIZE)
 
     # ------------------------------------------------------------------
     # Draw
