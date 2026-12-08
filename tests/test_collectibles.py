@@ -1,13 +1,14 @@
 # Built-in modules
 from typing import Any
+import math
 
 # Installed modules
 import pytest
 
 # Local modules
 from src.backend import Collectibles, CollectibleType
-from src.backend.enums import CellRole, Fruit
-from src.constants import MAZE_COLS, MAZE_ROWS, WALL_ALL
+from src.backend.enums import CellRole, Fruit, FruitState
+from src.constants import MAZE_COLS, MAZE_ROWS, WALL_ALL, FRUIT_LIFETIME
 from src.validation import GameConfig
 
 VALID_CONFIG: dict[str, Any] = {
@@ -47,6 +48,24 @@ def grid_with_open_cells(open_cells: set[Cell]) -> list[list[int]]:
 
 def build(grid: list[list[int]], total_pacgum: int = 42) -> Collectibles:
     return Collectibles(grid, make_config(total_pacgum))
+
+
+def eat_pacgums(collectibles: Collectibles, count: int) -> None:
+    """Eat up to ``count`` of the remaining pacgums."""
+    for pos in list(collectibles.pacgum)[:count]:
+        collectibles.eat(pos, 1)
+
+
+def activate_fruit(collectibles: Collectibles) -> None:
+    """Eat half of the pacgums and update until the fruit is active."""
+    eat_pacgums(collectibles, collectibles.total_pacgum // 2)
+    collectibles.update(0.0)
+    assert collectibles.fruit_state is FruitState.ACTIVE
+
+
+def state_of(collectibles: Collectibles) -> FruitState:
+    """Return the current fruit state without mypy narrowing it."""
+    return collectibles.fruit_state
 
 
 class TestPacGums:
@@ -150,6 +169,12 @@ class TestSuperGums:
 
 
 class TestFruits:
+    @pytest.fixture
+    def collectibles(self) -> Collectibles:
+        collectibles = build(open_grid())
+        assert collectibles.total_pacgum >= 2
+        return collectibles
+
     @pytest.mark.parametrize("level,expected", [
         (0, (Fruit.CHERRY, 100)),
         (1, (Fruit.CHERRY, 100)),
@@ -167,3 +192,105 @@ class TestFruits:
                              expected: tuple[Fruit, int]) -> None:
         collectibles = build(open_grid())
         assert collectibles.fruit_for_level(level) == expected
+
+    def test_starts_waiting_with_lifetime_in_range(
+            self, collectibles: Collectibles) -> None:
+        low, high = FRUIT_LIFETIME
+        assert collectibles.fruit_state is FruitState.WAITING
+        assert low <= collectibles.fruit_lifetime <= high
+
+    def test_lifetime_is_random_within_range(self) -> None:
+        low, high = FRUIT_LIFETIME
+        lifetimes = {build(open_grid()).fruit_lifetime for _ in range(30)}
+        assert all(low <= lifetime <= high for lifetime in lifetimes)
+        assert len(lifetimes) > 1
+
+    def test_does_not_spawn_before_half_eaten(
+            self, collectibles: Collectibles) -> None:
+        half = math.ceil(collectibles.total_pacgum / 2)
+        eat_pacgums(collectibles, half - 1)
+        collectibles.update(0.0)
+        assert collectibles.fruit_state is FruitState.WAITING
+
+    def test_spawns_once_half_eaten(
+            self, collectibles: Collectibles) -> None:
+        half = collectibles.total_pacgum // 2
+        eat_pacgums(collectibles, half)
+        collectibles.update(0.0)
+        assert collectibles.fruit_state is FruitState.ACTIVE
+
+    def test_lifetime_is_frozen_while_waiting(
+            self, collectibles: Collectibles) -> None:
+        before = collectibles.fruit_lifetime
+        collectibles.update(5.0)
+        assert collectibles.fruit_lifetime == before
+        assert collectibles.fruit_state is FruitState.WAITING
+
+    @pytest.mark.parametrize("lifetime", [9.0, 9.5, 10.0])
+    def test_expires_when_lifetime_runs_out(
+            self, collectibles: Collectibles, lifetime: float) -> None:
+        activate_fruit(collectibles)
+        collectibles.fruit_lifetime = lifetime
+
+        collectibles.update(lifetime - 0.01)
+        assert state_of(collectibles) is FruitState.ACTIVE
+
+        collectibles.update(0.02)
+        assert state_of(collectibles) is FruitState.DONE
+
+    def test_never_respawns_after_expiring(
+            self, collectibles: Collectibles) -> None:
+        activate_fruit(collectibles)
+        collectibles.update(FRUIT_LIFETIME[1] + 1.0)
+        assert collectibles.fruit_state is FruitState.DONE
+
+        eat_pacgums(collectibles, collectibles.total_pacgum)
+        collectibles.update(0.0)
+        assert collectibles.fruit_state is FruitState.DONE
+
+    def test_cannot_be_eaten_while_waiting(
+            self, collectibles: Collectibles) -> None:
+        result = collectibles.eat(collectibles.fruit_cell, 1)
+        assert result == (0, CollectibleType.NONE)
+        assert collectibles.fruit_state is FruitState.WAITING
+
+    @pytest.mark.parametrize("level,points", [(1, 100), (4, 700), (8, 5000)])
+    def test_eating_active_fruit_scores_and_ends_it(
+            self, collectibles: Collectibles, level: int,
+            points: int) -> None:
+        activate_fruit(collectibles)
+        eaten_before = collectibles.pacgum_eaten
+
+        result = collectibles.eat(collectibles.fruit_cell, level)
+
+        assert result == (points, CollectibleType.FRUIT)
+        assert collectibles.fruit_state is FruitState.DONE
+        assert collectibles.pacgum_eaten == eaten_before
+
+    def test_can_only_be_eaten_once(
+            self, collectibles: Collectibles) -> None:
+        activate_fruit(collectibles)
+        collectibles.eat(collectibles.fruit_cell, 1)
+
+        result = collectibles.eat(collectibles.fruit_cell, 1)
+
+        assert result == (0, CollectibleType.NONE)
+
+    def test_cannot_be_eaten_after_expiring(
+            self, collectibles: Collectibles) -> None:
+        activate_fruit(collectibles)
+        collectibles.update(FRUIT_LIFETIME[1] + 1.0)
+
+        result = collectibles.eat(collectibles.fruit_cell, 1)
+
+        assert result == (0, CollectibleType.NONE)
+
+    def test_eaten_fruit_does_not_respawn(
+            self, collectibles: Collectibles) -> None:
+        activate_fruit(collectibles)
+        collectibles.eat(collectibles.fruit_cell, 1)
+
+        eat_pacgums(collectibles, collectibles.total_pacgum)
+        collectibles.update(0.0)
+
+        assert collectibles.fruit_state is FruitState.DONE
