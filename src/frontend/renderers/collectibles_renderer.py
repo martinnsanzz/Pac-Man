@@ -4,10 +4,11 @@ import time
 # Installed modules
 import pygame
 
+from ...backend import Collectibles, FruitState, TileMap
+from ...constants import MAZE_HEIGHT_PX, MAZE_WIDTH_PX
+
 # Local modules
 from ..assets import AssetsLoader
-from ...backend import Collectibles, TileMap, FruitState
-from ...constants import MAZE_WIDTH_PX, MAZE_HEIGHT_PX
 
 
 class CollectiblesRenderer():

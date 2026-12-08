@@ -1,5 +1,5 @@
 # Built-in modules
-from enum import Enum, auto, IntEnum
+from enum import Enum, IntEnum, auto
 
 # Local modules
 from ..constants import MAZE_COLS, MAZE_ROWS

@@ -4,10 +4,11 @@ from typing import NamedTuple
 # Installed modules
 import pygame
 
+from ...backend import Highscores
+from ..assets import AssetsLoader
+
 # Local modules
 from .screen import Screen, ScreenAction
-from ..assets import AssetsLoader
-from ...backend import Highscores
 
 
 class Row(NamedTuple):

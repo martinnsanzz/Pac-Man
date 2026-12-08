@@ -5,12 +5,13 @@ import math
 import pygame
 from pydantic import ValidationError
 
-# Local modules
-from .overlay_menu import OverlayMenu, LabelStyle
-from ..screen import ScreenAction
-from ..game import Game
-from ...assets import AssetsLoader
 from ....validation import HighscoreEntry
+from ...assets import AssetsLoader
+from ..game import Game
+from ..screen import ScreenAction
+
+# Local modules
+from .overlay_menu import LabelStyle, OverlayMenu
 
 
 class EndMenu(OverlayMenu):

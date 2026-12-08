@@ -4,10 +4,11 @@ from typing import NamedTuple
 # Installed modules
 import pygame
 
-# Local modules
-from ..screen import Screen, ScreenAction, Color
-from ..game import Game
 from ...assets import AssetsLoader
+from ..game import Game
+
+# Local modules
+from ..screen import Color, Screen, ScreenAction
 
 
 class LabelStyle(NamedTuple):

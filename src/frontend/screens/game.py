@@ -4,17 +4,34 @@ import random
 # Installed modules
 import pygame
 
+from ...backend import (
+    CellRole,
+    Collectibles,
+    CollectibleType,
+    DevLog,
+    Dir,
+    Fruit,
+    Ghost,
+    GhostState,
+    GhostStyle,
+    Level,
+    Player,
+    PlayerState,
+    TileMap,
+)
+from ...constants import TILE_PX
+from ...validation import GameConfig
+from ..assets import AssetsLoader
+from ..renderers import (
+    CollectiblesRenderer,
+    GhostRenderer,
+    HudRenderer,
+    MazeRenderer,
+    PlayerRenderer,
+)
+
 # Local modules
 from .screen import Screen, ScreenAction
-from ..assets import AssetsLoader
-from ..renderers import (MazeRenderer, HudRenderer,
-                         PlayerRenderer, GhostRenderer,
-                         CollectiblesRenderer)
-from ...validation import GameConfig
-from ...backend import (Level, Player, Dir, CellRole, PlayerState,
-                        DevLog, Ghost, Collectibles, CollectibleType,
-                        TileMap, GhostStyle, GhostState, Fruit)
-from ...constants import TILE_PX
 
 
 class Game(Screen):

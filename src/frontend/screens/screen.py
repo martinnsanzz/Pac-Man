@@ -5,9 +5,10 @@ from enum import Enum, auto
 # Installed modules
 import pygame
 
+from ...backend import DevLog
+
 # Local modules
 from ..assets import AssetsLoader
-from ...backend import DevLog
 
 # RGB color, and RGB with an alpha channel
 Color = tuple[int, int, int]
@@ -69,7 +70,7 @@ class Screen(ABC):
 
     # Font sizes
     TITLE_FONT_SIZE = 100
-    BUTTON_FONT_SIZE = 38
+    BUTTON_FONT_SIZE = 32
     TEXT_FONT_SIZE = 18
 
     # Colors

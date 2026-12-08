@@ -1,13 +1,14 @@
 # Built-in modules
-from pathlib import Path
 import json
+from pathlib import Path
 
 # Installed modules
 from pydantic import ValidationError
 
+from ..exceptions import HighScoreError
+
 # Local modules
 from ..validation import HighscoreEntry
-from ..exceptions import HighScoreError
 
 MAX_ENTRIES = 10
 DEFAULT_ERROR = "Creating a new highscore file"

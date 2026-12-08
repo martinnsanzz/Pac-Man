@@ -1,11 +1,11 @@
 # Built-in modules
-from typing import Any, cast
-from json import loads, JSONDecodeError
+from json import JSONDecodeError, loads
 from pathlib import Path
+from typing import Any, cast
 
 # Local modules
-from ..exceptions import PacManError
 from ..backend import DevLog, LogKind
+from ..exceptions import PacManError
 
 
 def is_comment(line: str) -> bool:

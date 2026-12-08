@@ -1,11 +1,20 @@
 # Installed modules
 import pygame
 
+from ...backend import TileMap
+from ...constants import (
+    MAZE_HEIGHT_PX,
+    MAZE_WIDTH_PX,
+    TILE_PX,
+    TILE_SCALE,
+    WALL_E,
+    WALL_N,
+    WALL_S,
+    WALL_W,
+)
+
 # Local modules
 from ..assets import AssetsLoader
-from ...backend import TileMap
-from ...constants import (TILE_SCALE, TILE_PX, WALL_N, WALL_E,
-                          WALL_S, WALL_W, MAZE_WIDTH_PX, MAZE_HEIGHT_PX)
 
 
 class MazeRenderer():

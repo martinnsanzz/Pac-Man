@@ -6,10 +6,10 @@ import math
 import pytest
 
 # Local modules
+from src.validation import GameConfig
 from src.backend import Collectibles, CollectibleType
 from src.backend.enums import CellRole, Fruit, FruitState
 from src.constants import MAZE_COLS, MAZE_ROWS, WALL_ALL, FRUIT_LIFETIME
-from src.validation import GameConfig
 
 VALID_CONFIG: dict[str, Any] = {
     "highscores_path": "data/highscores.json",

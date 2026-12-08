@@ -36,5 +36,9 @@ FRUIT_SHEET_COLS: int = 4
 ARCADE_WIDTH = 672
 ARCADE_HEIGHT = 864
 
+# Cheats info screen settings
+CHEAT_INFO_WIDTH = 500
+CHEAT_INFO_HEIGHT = 410
+
 # Fruit settings
 FRUIT_LIFETIME = (9.0, 10.0)

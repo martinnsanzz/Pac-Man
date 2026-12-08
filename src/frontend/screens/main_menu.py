@@ -1,9 +1,10 @@
 # Installed modules
 import pygame
 
+from ..assets import AssetsLoader
+
 # Local modules
 from .screen import Screen, ScreenAction
-from ..assets import AssetsLoader
 
 
 class MainMenu(Screen):

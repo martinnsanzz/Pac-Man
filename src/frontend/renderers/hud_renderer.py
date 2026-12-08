@@ -6,8 +6,8 @@ import pygame
 
 # Local modules
 from ...backend import Fruit
-from ..assets import AssetsLoader
 from ...constants import HUD_PX
+from ..assets import AssetsLoader
 
 
 class HudRenderer():

@@ -1,5 +1,5 @@
 # Built-in
-from argparse import ArgumentParser, ArgumentError, Namespace
+from argparse import ArgumentError, ArgumentParser, Namespace
 
 
 def json_file(file: str) -> str:

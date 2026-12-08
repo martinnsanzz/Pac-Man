@@ -5,11 +5,18 @@ except (ModuleNotFoundError, ImportError):
     mazegen = None
 
 # Local modules
+from ..exceptions import MazegenError
 from .enums import Dir
 from .tilemap import TileMap
-from ..exceptions import MazegenError
-from ..constants import (MAZE_COLS, MAZE_ROWS, WALL_N, WALL_S,
-                         WALL_W, WALL_E, WALL_ALL)
+
+from ..constants import (MAZE_COLS,
+                         MAZE_ROWS,
+                         WALL_ALL,
+                         WALL_E,
+                         WALL_N,
+                         WALL_S,
+                         WALL_W
+                         )
 
 
 class Level():
