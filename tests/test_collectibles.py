@@ -128,24 +128,24 @@ class TestSuperGums:
     @pytest.mark.parametrize("corner", sorted(CORNERS))
     def test_eat_returns_points_and_kind(self, corner: Cell) -> None:
         collectibles = build(open_grid())
-        points, kind = collectibles.eat(corner)
+        points, kind = collectibles.eat(corner, 1)
         assert points == VALID_CONFIG["super_pacgum_points"]
         assert kind == CollectibleType.SUPER_PACGUM
 
     @pytest.mark.parametrize("corner", sorted(CORNERS))
     def test_eat_removes_only_that_super_gum(self, corner: Cell) -> None:
         collectibles = build(open_grid())
-        collectibles.eat(corner)
+        collectibles.eat(corner, 1)
         assert collectibles.super_gums == CORNERS - {corner}
 
     def test_eating_twice_gives_nothing(self) -> None:
         collectibles = build(open_grid())
-        collectibles.eat((0, 0))
-        assert collectibles.eat((0, 0)) == (0, CollectibleType.NONE)
+        collectibles.eat((0, 0), 1)
+        assert collectibles.eat((0, 0), 1) == (0, CollectibleType.NONE)
 
     def test_does_not_count_as_a_pacgum_eaten(self) -> None:
         collectibles = build(open_grid())
-        collectibles.eat((0, 0))
+        collectibles.eat((0, 0), 1)
         assert collectibles.pacgum_eaten == 0
 
 

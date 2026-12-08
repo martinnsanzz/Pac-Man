@@ -8,7 +8,7 @@ LAST_COL = MAZE_COLS - 1
 LAST_ROW = MAZE_ROWS - 1
 
 
-class PlayerDir(Enum):
+class Dir(Enum):
     """Enumerate the directions in which the player can move.
 
     Attributes:
@@ -98,6 +98,7 @@ class FruitState(Enum):
     WAITING = auto()
     ACTIVE = auto()
     DONE = auto()
+
 
 class CellRole(Enum):
     """Fixed cells of the maze layout, each as a ``(col, row)`` tuple."""

@@ -6,7 +6,7 @@ import pygame
 
 # Local modules
 from ..assets import AssetsLoader
-from ...backend import Ghost, GhostStyle, PlayerDir, GhostState
+from ...backend import Ghost, GhostStyle, Dir, GhostState
 from ...constants import MAZE_HEIGHT_PX, MAZE_WIDTH_PX
 
 
@@ -22,8 +22,8 @@ class GhostRenderer():
     """
     ANIMATION_FPS = 6
     FRAMES_PER_DIRECTION = 2
-    DIRECTION_START = {PlayerDir.RIGHT: 0, PlayerDir.LEFT: 2,
-                       PlayerDir.UP: 4, PlayerDir.DOWN: 6}
+    DIRECTION_START = {Dir.RIGHT: 0, Dir.LEFT: 2,
+                       Dir.UP: 4, Dir.DOWN: 6}
     FLASH_TIME = 2.0
     FLASH_FPS = 4
 

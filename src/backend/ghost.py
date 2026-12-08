@@ -3,7 +3,7 @@ import random
 
 # Local modules
 from .level import Level
-from .enums import PlayerDir, GhostStyle, GhostState
+from .enums import Dir, GhostStyle, GhostState
 from .tilemap import TileMap
 from ..constants import TILE_PX, MAZE_COLS, MAZE_ROWS
 
@@ -33,15 +33,15 @@ class Ghost:
     FRIGHTENED_DURATION = 7.0
     EATEN_SPEED = 8
 
-    OPPOSITES = {PlayerDir.UP: PlayerDir.DOWN,
-                 PlayerDir.DOWN: PlayerDir.UP,
-                 PlayerDir.LEFT: PlayerDir.RIGHT,
-                 PlayerDir.RIGHT: PlayerDir.LEFT}
-    OFFSETS: dict[PlayerDir, tuple[int, int]] = {
-            PlayerDir.UP: (0, -1),
-            PlayerDir.DOWN: (0, 1),
-            PlayerDir.LEFT: (-1, 0),
-            PlayerDir.RIGHT: (1, 0)}
+    OPPOSITES = {Dir.UP: Dir.DOWN,
+                 Dir.DOWN: Dir.UP,
+                 Dir.LEFT: Dir.RIGHT,
+                 Dir.RIGHT: Dir.LEFT}
+    OFFSETS: dict[Dir, tuple[int, int]] = {
+            Dir.UP: (0, -1),
+            Dir.DOWN: (0, 1),
+            Dir.LEFT: (-1, 0),
+            Dir.RIGHT: (1, 0)}
     AMBUSH_DISTANCE = 4
     SHY_DISTANCE = 4
 
@@ -53,7 +53,7 @@ class Ghost:
         self.style = style
         self.rng = rng
         self.speed = speed
-        self.direction = PlayerDir.NONE
+        self.direction = Dir.NONE
         x, y = TileMap.tile_center(*home)
         self.pos_x: float = x
         self.pos_y: float = y
@@ -76,7 +76,7 @@ class Ghost:
         if self.state is GhostState.EATEN and (col, row) == self.home:
             self.state = GhostState.CHASING
         self.direction = self.choose_direction(level, col, row, chase_cell)
-        if self.direction is PlayerDir.NONE:
+        if self.direction is Dir.NONE:
             return
         dc, dr = self.OFFSETS[self.direction]
         self.target = TileMap.tile_center(col + dc, row + dr)
@@ -88,13 +88,13 @@ class Ghost:
             distance: Distance to move, in px.
         """
         match self.direction:
-            case PlayerDir.UP:
+            case Dir.UP:
                 self.pos_y -= distance
-            case PlayerDir.DOWN:
+            case Dir.DOWN:
                 self.pos_y += distance
-            case PlayerDir.LEFT:
+            case Dir.LEFT:
                 self.pos_x -= distance
-            case PlayerDir.RIGHT:
+            case Dir.RIGHT:
                 self.pos_x += distance
 
     @staticmethod
@@ -117,7 +117,7 @@ class Ghost:
         return col_gap * col_gap + row_gap * row_gap
 
     def chase_cell(self, player_cell: tuple[int, int],
-                   player_direction: PlayerDir) -> tuple[int, int]:
+                   player_direction: Dir) -> tuple[int, int]:
         """Return the cell this ghost heads for, based on its style.
 
         HUNTER chases the player's cell, AMBUSHER the cell ``AMBUSH_DISTANCE``
@@ -158,7 +158,7 @@ class Ghost:
                 return self.home
 
     def open_directions(self, level: Level,
-                        col: int, row: int) -> list[PlayerDir]:
+                        col: int, row: int) -> list[Dir]:
         """Return the directions without a wall from a cell.
 
         Args:
@@ -169,9 +169,9 @@ class Ghost:
         Returns:
             Every direction the ghost could move in, never NONE.
         """
-        open_directions: list[PlayerDir] = []
-        for direction in PlayerDir:
-            if direction == PlayerDir.NONE:
+        open_directions: list[Dir] = []
+        for direction in Dir:
+            if direction == Dir.NONE:
                 continue
             if not level.has_wall(col, row, direction):
                 open_directions.append(direction)
@@ -179,7 +179,7 @@ class Ghost:
 
     def choose_direction(self, level: Level,
                          col: int, row: int,
-                         chase_cell: tuple[int, int]) -> PlayerDir:
+                         chase_cell: tuple[int, int]) -> Dir:
         """Pick the direction that brings the ghost closest to a cell.
 
         Excludes the way back unless it is the only exit (dead end).
@@ -194,16 +194,16 @@ class Ghost:
             chase_cell: Cell the ghost is chasing.
 
         Returns:
-            The chosen direction or ``PlayerDir.NONE`` if none is open.
+            The chosen direction or ``Dir.NONE`` if none is open.
         """
         candidates = self.open_directions(level, col, row)
         if not candidates:
-            return PlayerDir.NONE
-        back = self.OPPOSITES.get(self.direction, PlayerDir.NONE)
+            return Dir.NONE
+        back = self.OPPOSITES.get(self.direction, Dir.NONE)
         if len(candidates) > 1 and back in candidates:
             candidates.remove(back)
 
-        distances: dict[PlayerDir, int] = {}
+        distances: dict[Dir, int] = {}
         for direction in candidates:
             col_step, row_step = self.OFFSETS[direction]
             next_cell = (col + col_step, row + row_step)
@@ -277,7 +277,7 @@ class Ghost:
             distance = dx + dy
             if distance == 0:
                 self._pick_next_target(level, chase_cell)
-                if self.direction is PlayerDir.NONE:
+                if self.direction is Dir.NONE:
                     break
                 continue
 

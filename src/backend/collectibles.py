@@ -5,7 +5,6 @@ import random
 from .enums import CellRole, CollectibleType, Fruit, FruitState
 from ..validation import GameConfig
 from ..constants import WALL_ALL, FRUIT_LIFETIME
-from .dev_log import DevLog
 
 FRUIT_TABLE: dict[int, tuple[Fruit, int]] = {
     1: (Fruit.CHERRY, 100),
@@ -23,22 +22,24 @@ class Collectibles():
     """Manage the collectible items placed on a level grid.
 
     Track the remaining pacgums, the super gums and the fruit state, and
-    resolve the player eating a pacgum.
+    resolve the player eating any of them.
 
     Attributes:
-        config (GameConfig): Game configuration providing the pacgum count
-            and the points awarded per pacgum.
-        level_grid (list[list[int]]): Tile grid of the level.
-        pacgum (set[tuple[int, int]]): Remaining pacgum positions as
-            ``(col, row)``.
-        super_gums (set[tuple[int, int]]): Super gum positions as
-            ``(col, row)``.
-        fruit_cell (tuple[int, int]): Position of the fruit spawn cell.
-        fruit_visible (bool): Whether the fruit is currently visible.
-        fruit_time_left (float): Fruit timer, increased by ``update`` while
-            the fruit is visible.
-        total_pacgum (int): Number of pacgums placed at initialization.
-        pacgum_eaten (int): Number of pacgums eaten so far.
+        config: Game configuration providing the pacgum count and the
+            points awarded per pacgum and per super pacgum.
+        level_grid: Tile grid of the level.
+        pacgum: Remaining pacgum positions as ``(col, row)``.
+        super_gums: Remaining super gum positions as ``(col, row)``.
+        fruit_state: Current fruit state: ``FruitState.WAITING`` until
+            half of the pacgums are eaten, ``FruitState.ACTIVE`` while the
+            fruit can be eaten, and ``FruitState.DONE`` once it was eaten
+            or expired.
+        fruit_cell: Position of the fruit spawn cell as ``(col, row)``.
+        fruit_lifetime: Remaining lifetime of the fruit in seconds. Picked
+            at random within ``FRUIT_LIFETIME`` at initialization and
+            decreased by ``update`` while the fruit is active.
+        total_pacgum: Number of pacgums placed at initialization.
+        pacgum_eaten: Number of pacgums eaten so far.
     """
 
     # ------------------------------------------------------------------
@@ -47,13 +48,14 @@ class Collectibles():
     def __init__(self, grid: list[list[int]], config: GameConfig) -> None:
         """Initialize the collectibles for a level.
 
-        Randomly place the pacgums on the grid and set up the super gums
-        and the fruit spawn cell.
+        Randomly place the pacgums on the grid, set up the super gums and
+        the fruit spawn cell, and start the fruit waiting with a random
+        lifetime.
 
         Args:
-            grid (list[list[int]]): Tile grid of the level.
-            config (GameConfig): Game configuration providing
-                ``total_pacgum`` and ``pacgum_points``.
+            grid: Tile grid of the level.
+            config: Game configuration providing ``total_pacgum``,
+                ``pacgum_points`` and ``super_pacgum_points``.
         """
         self.config = config
         self.level_grid = grid
@@ -76,8 +78,7 @@ class Collectibles():
         selected, fewer if there are not enough candidate cells.
 
         Returns:
-            set[tuple[int, int]]: Selected pacgum positions as
-                ``(col, row)``.
+            Selected pacgum positions as ``(col, row)``.
         """
         reserved: set[tuple[int, int]] = {role.value for role in CellRole}
         candidates = self._get_candidates(reserved)
@@ -95,8 +96,8 @@ class Collectibles():
                 to exclude from the result.
 
         Returns:
-            list[tuple[int, int]]: Positions, as ``(col, row)``, of every
-                tile that is not ``WALL_ALL`` and not in ``reserved``.
+            Positions, as ``(col, row)``, of every tile that is not
+            ``WALL_ALL`` and not in ``reserved``.
         """
         candidates = list()
 
@@ -144,12 +145,14 @@ class Collectibles():
     # ------------------------------------------------------------------
     # Player Interactions
     # ------------------------------------------------------------------
-    def eat(self, pos: tuple[int, int], level: int) -> tuple[int, CollectibleType]:
+    def eat(self, pos: tuple[int, int],
+            level: int) -> tuple[int, CollectibleType]:
         """Eat whatever is on a cell, removing it from the board.
 
         Args:
             pos: ``(col, row)`` cell the player has reached.
-            level: Current level
+            level: Current level number, used to look up the fruit's
+                score.
 
         Returns:
             The points earned and the kind of collectible eaten, or
@@ -161,7 +164,7 @@ class Collectibles():
         elif pos in self.super_gums:
             return self._super_gum(pos)
         elif pos == self.fruit_cell \
-            and self.fruit_state == FruitState.ACTIVE:
+                and self.fruit_state == FruitState.ACTIVE:
             return self._fruit(level)
 
         return 0, CollectibleType.NONE
@@ -173,7 +176,7 @@ class Collectibles():
             pos: ``(col, row)`` cell of the pacgum.
 
         Returns:
-            The points of a pacgum and ``CollectibleType.PACGUM``.
+            The points awarded per pacgum and ``CollectibleType.PACGUM``.
         """
         self.pacgum.remove(pos)
         self.pacgum_eaten += 1
@@ -182,21 +185,29 @@ class Collectibles():
     def _super_gum(self, pos: tuple[int, int]) -> tuple[int, CollectibleType]:
         """Remove a super pacgum.
 
+        A super pacgum does not count towards ``pacgum_eaten``.
+
         Args:
             pos: ``(col, row)`` cell of the super pacgum.
 
         Returns:
-            The points of a super pacgum and
+            The points awarded per super pacgum and
             ``CollectibleType.SUPER_PACGUM``.
         """
         self.super_gums.remove(pos)
         return self.config.super_pacgum_points, CollectibleType.SUPER_PACGUM
 
     def _fruit(self, level: int) -> tuple[int, CollectibleType]:
-        """Eat the fruit and turn it invisible
+        """Eat the fruit and end its lifetime.
+
+        Set the fruit state to ``FruitState.DONE``.
+
+        Args:
+            level: Current level number, used to look up the fruit's
+                score.
 
         Returns:
-            Zero points for now, and ``CollectibleType.FRUIT``.
+            The score of the level's fruit and ``CollectibleType.FRUIT``.
         """
         self.fruit_state = FruitState.DONE
         _, score = self.fruit_for_level(level)
@@ -207,24 +218,26 @@ class Collectibles():
     # ------------------------------------------------------------------
     @staticmethod
     def fruit_for_level(level: int) -> tuple[Fruit, int]:
-        """Return the fruit type for a level and its score amount.
+        """Return the fruit type for a level and its score.
 
-        The level is clamped to the range 1 to 8, so levels above 8 use
-        the entry for level 8, and levels below 1 use the entry for
-        level 1.
+        The level is clamped to the range 1 to the number of entries in
+        ``FRUIT_TABLE``, so higher levels use the last entry and levels
+        below 1 use the first.
 
         Args:
-            level: Level number, starting at 1 (assumed from the clamp).
+            level: Level number, starting at 1.
 
         Returns:
-            A tuple of the ``Fruit`` for that level and the score amount
-            for it.
+            A tuple of the ``Fruit`` for that level and the points
+            awarded for eating it.
         """
         max_level = max(1, min(level, len(FRUIT_TABLE)))
         return FRUIT_TABLE[max_level]
 
     def is_level_cleared(self) -> bool:
-        """Check whether every pac-gum in the level has been eaten.
+        """Check whether every pacgum in the level has been eaten.
+
+        Super pacgums are not counted.
 
         Returns:
             True if ``pacgum_eaten`` is greater than or equal to

@@ -6,7 +6,7 @@ import pygame
 
 # Local modules
 from ..assets import AssetsLoader
-from ...backend import Collectibles, TileMap, CellRole, FruitState
+from ...backend import Collectibles, TileMap, FruitState
 from ...constants import MAZE_WIDTH_PX, MAZE_HEIGHT_PX
 
 

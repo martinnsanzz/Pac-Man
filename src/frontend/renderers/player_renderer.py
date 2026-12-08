@@ -6,7 +6,7 @@ import pygame
 
 # Local modules
 from ..assets import AssetsLoader
-from ...backend import Player, PlayerDir, PlayerState
+from ...backend import Player, Dir, PlayerState
 from ...constants import MAZE_HEIGHT_PX, MAZE_WIDTH_PX
 
 
@@ -101,7 +101,7 @@ class PlayerRenderer():
     # Sprite orientation
     # ------------------------------------------------------------------
     def _flip_sprite(self, sprite: pygame.Surface,
-                     dir: PlayerDir) -> pygame.Surface:
+                     dir: Dir) -> pygame.Surface:
         """Orient a sprite so it faces the given direction.
 
         The source sprites are assumed to face right. UP and DOWN rotate
@@ -118,13 +118,13 @@ class PlayerRenderer():
             sprite if no transform is needed.
         """
         match dir:
-            case PlayerDir.UP:
+            case Dir.UP:
                 return pygame.transform.rotate(sprite, 90)
-            case PlayerDir.DOWN:
+            case Dir.DOWN:
                 return pygame.transform.rotate(sprite, -90)
-            case PlayerDir.LEFT:
+            case Dir.LEFT:
                 return pygame.transform.flip(sprite, True, False)
-            case PlayerDir.RIGHT:
+            case Dir.RIGHT:
                 return pygame.transform.flip(sprite, False, False)
             case _:
                 return sprite
