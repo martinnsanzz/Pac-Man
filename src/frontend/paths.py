@@ -38,13 +38,11 @@ class FontsPaths(PathsBase):
         ARCADECLASSIC: Path to the ARCADECLASSIC ``.TTF`` font.
         ARCADEBUTTON: Path to the ARCADECLASSIC ``.TTF`` font.
         DIGITAL808: Path to the Digital808 ``.TTF`` font.
-        BARCADE: Path to the barcadenobar ``.ttf`` font.
     """
     CRACKMAN = (FONTS / "CRACKMAN" / "Crackman").with_suffix(".TTF")
     ARCADECLASSIC = (FONTS / "ARCADECLASSIC" / "ARCADECLASSIC") \
         .with_suffix(".TTF")
     DIGITAL808 = (FONTS / "digital808" / "Digital808").with_suffix(".TTF")
-    BARCADE = (FONTS / "barcade" / "barcadenobar").with_suffix(".ttf")
     CAIROPIXEL = (FONTS / "cairopixel" / "Cairopixel") \
         .with_suffix(".ttf")
 

@@ -41,7 +41,7 @@ class CheatsPanel:
     TEXT_SIZE = 32
 
     # Colors
-    BACKGROUND = (255, 255, 255, 18)
+    PANEL_COLOR = (20, 20, 40)
     BORDER_COLOR = (43, 95, 255)
     TITLE_COLOR = (255, 255, 0)
     SHADOW_COLOR = (99, 91, 2)
@@ -114,7 +114,7 @@ class CheatsPanel:
         panel = pygame.Surface(size, pygame.SRCALPHA)
         area = panel.get_rect()
 
-        pygame.draw.rect(panel, self.BACKGROUND, area,
+        pygame.draw.rect(panel, self.PANEL_COLOR, area,
                          border_radius=self.CORNER_RADIUS)
 
         title_rect = self._draw_title(panel)

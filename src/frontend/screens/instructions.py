@@ -1,9 +1,8 @@
 # Installed modules
 import pygame
 
-from ..assets import AssetsLoader
-
 # Local modules
+from ..assets import AssetsLoader
 from .screen import Screen, ScreenAction
 
 # TODO: read values of pacgums from config
@@ -16,35 +15,29 @@ class Instructions(Screen):
     """Instructions screen with controls, rules and cheat codes.
 
     Attributes:
-        sub_title_font: Font used for the title and the section headers.
         sections: Pre-rendered (header, rows) pairs, each row being a
             (key, description) pair of surfaces.
     """
-    # Title
     TITLE_TEXT = "INSTRUCTIONS"
-    SUB_TITLE_SIZE = 50
-    TITLE_Y_RATIO = 0.12      # title height as a fraction of the screen
-    TITLE_GAP = 50            # px between the title and the first section
 
     # Layout
-    MARGIN_RATIO = 0.125      # side margin as a fraction of the screen
-    DESC_X_RATIO = 0.45       # description column, fraction of the screen
-    INDENT = 24               # px the keys are indented from the margin
-    LINE_HEIGHT = 32
-    SECTION_GAP = 24
-
-    # Colors
-    HEADER_COLOR = (255, 255, 0)
-    SHADOW_COLOR = (99, 91, 2)
-    KEY_COLOR = (0, 255, 255)
+    MARGIN_RATIO = 0.1  # Side margin, fraction of the screen width
+    DESC_X_RATIO = 0.45  # Description column, fraction of the screen width
+    INDENT = 5  # px the keys are indented from the margin
+    LINE_HEIGHT = 32  # px between two rows
+    SECTION_GAP = 24  # px between two sections
+    HEADER_GAP = 16  # px between a header and its first row
+    UNDERLINE_GAP = 4  # px between a header and its underline
+    UNDERLINE_WIDTH = 2  # px
 
     # Content: section header -> (key, description) lines
     CONTENT: dict[str, tuple[tuple[str, str], ...]] = {
-        "CONTROLS": (("ARROWS / WASD", "Move Pac-Man"),
+        "CONTROLS": (("WASD / Arrows", "Move Pac-Man"),
                      ("ESC", "Pause / resume"),
                      ("ENTER", "Select / go back")),
         "RULES": (("PAC-GUM", "Gives points"),
-                  ("SUPER PAC-GUM", "Gives points and lets you eat ghosts")),
+                  ("SUPER-GUM", "Lets you eat ghosts + points"),
+                  ("FRUITS", "Gives points")),
         "CHEAT CODES": (("IMMORTAL", "Ghosts can't hurt you"),
                         ("SKIPZONE", "Skip the current level"),
                         ("MORELIFE", "Extra life"),
@@ -56,14 +49,12 @@ class Instructions(Screen):
     # Setup
     # ------------------------------------------------------------------
     def __init__(self, assets: AssetsLoader) -> None:
-        """Load the title font and render every section once.
+        """Render every section once.
 
         Args:
             assets: Loader providing the fonts.
         """
         super().__init__(assets)
-        self.sub_title_font = assets.get_font("ARCADECLASSIC",
-                                              self.SUB_TITLE_SIZE)
         self.sections = self._build_sections()
 
     def _build_sections(self) -> list[tuple[pygame.Surface, list[Row]]]:
@@ -73,13 +64,14 @@ class Instructions(Screen):
             One ``(header, rows)`` pair per entry in ``CONTENT``, where
             each row is a rendered ``(key, description)`` pair.
         """
-        sections = []
+        sections: list[tuple[pygame.Surface, list[Row]]] = []
         for header, rows in self.CONTENT.items():
-            header_text = self.sub_title_font.render(header, True,
-                                                     self.HEADER_COLOR)
+            header_text = self.section_font.render(header, True,
+                                                   self.TITLE_COLOR)
             rendered: list[Row] = []
             for key, description in rows:
-                key_text = self.text_font.render(key, True, self.KEY_COLOR)
+                key_text = self.text_font.render(key, True,
+                                                 self.ACCENT_COLOR)
                 desc_text = self.text_font.render(description, True,
                                                   self.TEXT_COLOR)
                 rendered.append((key_text, desc_text))
@@ -109,26 +101,28 @@ class Instructions(Screen):
     def draw(self, surface: pygame.Surface) -> None:
         """Draw the title, every section and the back button.
 
+        Each section is a header with an underline, followed by its rows:
+        the key at the margin and the description in a second column.
+
         Args:
             surface: The pygame surface to be drawn on.
         """
-        width, height = surface.get_size()
+        width = surface.get_width()
         margin = int(width * self.MARGIN_RATIO)
         desc_x = int(width * self.DESC_X_RATIO)
 
-        title = self.draw_title(surface, self.TITLE_TEXT,
-                                self.sub_title_font, self.HEADER_COLOR,
-                                (width // 2, int(height * self.TITLE_Y_RATIO)),
-                                shadow_color=self.SHADOW_COLOR)
+        title = self._draw_page_title(surface, self.TITLE_TEXT)
         y = title.bottom + self.TITLE_GAP
 
         for header, rows in self.sections:
             rect = header.get_rect(topleft=(margin, y))
             surface.blit(header, rect)
-            pygame.draw.line(surface, self.HEADER_COLOR,
-                             (margin, rect.bottom + 4),
-                             (width - margin, rect.bottom + 4), 2)
-            y = rect.bottom + 16
+
+            line_y = rect.bottom + self.UNDERLINE_GAP
+            pygame.draw.line(surface, self.TITLE_COLOR,
+                             (margin, line_y), (width - margin, line_y),
+                             self.UNDERLINE_WIDTH)
+            y = rect.bottom + self.HEADER_GAP
 
             for key, description in rows:
                 surface.blit(key, (margin + self.INDENT, y))

@@ -4,10 +4,9 @@ from typing import NamedTuple
 # Installed modules
 import pygame
 
+# Local modules
 from ...backend import Highscores
 from ..assets import AssetsLoader
-
-# Local modules
 from .screen import Screen, ScreenAction
 
 
@@ -30,49 +29,38 @@ class HighscoresTable(Screen):
     Show an empty-state message when there are no entries. Rows follow the
     order of ``highscores.table``.
 
-    Args:
-        assets: Loader providing the title and row fonts.
-        highscores: Source of the entries to display.
-
     Attributes:
-        row_font: Font used for the rows and the empty-state message.
-        title: Pre-rendered "HIGHSCORES" title.
         empty_text: Pre-rendered message shown when there are no entries.
         rows: One ``(rank, name, score)`` tuple of rendered text per entry.
     """
-    # Title
-    TITLE_FONT_SIZE = 50
-    TITLE_Y_RATIO = 0.15      # title height as a fraction of the screen
-    TITLE_GAP = 70            # px between the title and the first row
-    HEADER_COLOR = (255, 255, 0)
+    TITLE_TEXT = "HIGHSCORES"
+    EMPTY_TEXT = "NO SCORES YET"
 
     # Rows
-    ROW_FONT_SIZE = 30
-    ROW_HEIGHT = 40
-    MARGIN_RATIO = 0.125      # left margin as a fraction of the screen
-    RANK_X, NAME_X, SCORE_X = 0.15, 0.30, 0.65   # column positions (ratios)
+    ROW_HEIGHT = 40  # px between two rows
+    COLUMNS = (0.15, 0.30, 0.65)  # x of rank, name, score; width fractions
 
     # ------------------------------------------------------------------
     # Setup
     # ------------------------------------------------------------------
     def __init__(self, assets: AssetsLoader,
                  highscores: Highscores) -> None:
-        """Render the title, the empty message and the rows once.
+        """Render the empty message and the rows once.
 
         Args:
-            assets: Loader providing the title and row fonts.
+            assets: Loader providing the fonts.
             highscores: Source of the entries to display.
         """
         super().__init__(assets)
-        title_font = assets.get_font("ARCADECLASSIC", self.TITLE_FONT_SIZE)
-        self.row_font = assets.get_font("DIGITAL808", self.ROW_FONT_SIZE)
-        self.title = title_font.render("HIGHSCORES", True, self.HEADER_COLOR)
-        self.empty_text = self.row_font.render("NO SCORES YET", True,
-                                               self.TEXT_COLOR)
+        self.empty_text = self.text_font.render(self.EMPTY_TEXT, True,
+                                                self.TEXT_COLOR)
         self.rows = self._build_rows(highscores)
 
     def _build_rows(self, highscores: Highscores) -> list[Row]:
         """Render each entry once as rank, name and score text.
+
+        The rank is drawn in the regular text color, the name in the
+        selected color and the score in the accent color.
 
         Args:
             highscores: Source of the entries to render.
@@ -83,12 +71,12 @@ class HighscoresTable(Screen):
         """
         rows = []
         for rank, entry in enumerate(highscores.table, start=1):
-            rank_text = self.row_font.render(f"{rank}.", True,
-                                             self.SELECTED_COLOR)
-            name_text = self.row_font.render(entry.name, True,
-                                             self.SELECTED_COLOR)
-            score_text = self.row_font.render(str(entry.score), True,
+            rank_text = self.text_font.render(f"{rank}.", True,
+                                              self.TEXT_COLOR)
+            name_text = self.text_font.render(entry.name, True,
                                               self.SELECTED_COLOR)
+            score_text = self.text_font.render(str(entry.score), True,
+                                               self.ACCENT_COLOR)
             rows.append(Row(rank_text, name_text, score_text))
         return rows
 
@@ -118,31 +106,32 @@ class HighscoresTable(Screen):
         Args:
             surface: Surface to draw on.
         """
-        width, height = surface.get_size()
-        y = int(height * self.TITLE_Y_RATIO)
-        surface.blit(self.title, self.title.get_rect(
-            midleft=(int(width * self.MARGIN_RATIO), y)))
+        title = self._draw_page_title(surface, self.TITLE_TEXT)
 
         if self.rows:
-            self._draw_rows(surface, y + self.TITLE_GAP)
+            self._draw_rows(surface, title.bottom + self.TITLE_GAP)
         else:
+            width, height = surface.get_size()
             surface.blit(self.empty_text, self.empty_text.get_rect(
                 center=(width // 2, height // 2)))
         self._draw_back_button(surface)
 
-    def _draw_rows(self, surface: pygame.Surface, y: int) -> None:
+    def _draw_rows(self, surface: pygame.Surface, top: int) -> None:
         """Draw every row's rank, name and score in aligned columns.
 
-        Column positions are fractions of the surface width (``RANK_X``,
-        ``NAME_X``, ``SCORE_X``). Rows are spaced ``ROW_HEIGHT`` apart.
+        Column positions are fractions of the surface width (``COLUMNS``).
+        Rows are spaced ``ROW_HEIGHT`` apart and centered vertically in
+        their slot.
 
         Args:
             surface: Surface to draw on.
-            y: Vertical position of the first row.
+            top: Vertical position of the top of the first row.
         """
-        columns = (self.RANK_X, self.NAME_X, self.SCORE_X)
+        width = surface.get_width()
+        center_y = top + self.ROW_HEIGHT // 2
+
         for row in self.rows:
-            for text, ratio in zip(row, columns):
+            for text, ratio in zip(row, self.COLUMNS):
                 surface.blit(text, text.get_rect(
-                    midleft=(int(surface.get_width() * ratio), y)))
-            y += self.ROW_HEIGHT
+                    midleft=(int(width * ratio), center_y)))
+            center_y += self.ROW_HEIGHT
