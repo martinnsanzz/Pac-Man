@@ -3,7 +3,7 @@ import pygame
 
 # Local modules
 from .assets import AssetsLoader
-from ..constants import CHEAT_INFO_WIDTH, CHEAT_INFO_HEIGHT
+from ..constants import CHEAT_INFO_HEIGHT, CHEAT_INFO_WIDTH
 
 
 class CheatsPanel:

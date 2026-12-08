@@ -4,10 +4,11 @@ import time
 # Installed modules
 import pygame
 
+from ...backend import Dir, Ghost, GhostState, GhostStyle
+from ...constants import MAZE_HEIGHT_PX, MAZE_WIDTH_PX
+
 # Local modules
 from ..assets import AssetsLoader
-from ...backend import Ghost, GhostStyle, Dir, GhostState
-from ...constants import MAZE_HEIGHT_PX, MAZE_WIDTH_PX
 
 
 class GhostRenderer():

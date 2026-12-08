@@ -5,9 +5,16 @@ import random
 import pytest
 
 # Local modules
-from src.backend import (Ghost, Level, Dir, TileMap,
-                         GhostState, GhostStyle)
 from src.constants import WALL_ALL, WALL_E, WALL_N, WALL_S, WALL_W, TILE_PX
+
+from src.backend import (
+    Ghost,
+    Level,
+    Dir,
+    TileMap,
+    GhostState,
+    GhostStyle
+)
 
 
 # Hand-made maze

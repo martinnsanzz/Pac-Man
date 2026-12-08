@@ -4,8 +4,9 @@ import pygame
 # Local modules
 from src.frontend.assets import AssetsLoader
 from src.frontend.screens.game import Game
-from .overlay_menu import OverlayMenu, LabelStyle
+
 from ..screen import ScreenAction
+from .overlay_menu import LabelStyle, OverlayMenu
 
 
 class Pause(OverlayMenu):

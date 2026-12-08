@@ -1,15 +1,25 @@
 # Local modules
-from .highscores import Highscores
 from .cheat_codes import CheatCodes
-from .dev_log import DevLog
-from .level import Level
-from .tilemap import TileMap
-from .player import Player
-from .ghost import Ghost
 from .collectibles import Collectibles
-from .enums import (Dir, Cheat, LogKind, PlayerState,
-                    CellRole, CollectibleType, GhostStyle, GhostState,
-                    Fruit, FruitState)
+from .dev_log import DevLog
+from .ghost import Ghost
+from .highscores import Highscores
+from .level import Level
+from .player import Player
+from .tilemap import TileMap
+from .enums import (
+                    CellRole,
+                    Cheat,
+                    CollectibleType,
+                    Dir,
+                    Fruit,
+                    FruitState,
+                    GhostState,
+                    GhostStyle,
+                    LogKind,
+                    PlayerState,
+)
+
 
 __all__ = [
     "Highscores",

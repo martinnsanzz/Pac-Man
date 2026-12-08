@@ -5,9 +5,9 @@ from enum import Enum, auto
 import pygame
 
 # Local modules
-from ..backend import LogKind, DevLog
 from .assets import AssetsLoader
-from .screens.screen import Color, RGBA
+from .screens.screen import RGBA, Color
+from ..backend import DevLog, LogKind
 
 
 class LogInput(Enum):

@@ -1,11 +1,12 @@
 # Built-in modules
 import random
 
+from ..constants import MAZE_COLS, MAZE_ROWS, TILE_PX
+from .enums import Dir, GhostState, GhostStyle
+
 # Local modules
 from .level import Level
-from .enums import Dir, GhostStyle, GhostState
 from .tilemap import TileMap
-from ..constants import TILE_PX, MAZE_COLS, MAZE_ROWS
 
 
 class Ghost:

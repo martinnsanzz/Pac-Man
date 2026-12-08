@@ -1,10 +1,10 @@
 # Local modules
-from .main_menu import MainMenu
-from .screen import Screen, ScreenAction
-from .instructions import Instructions
-from .highscores_table import HighscoresTable
 from .game import Game
-from .overlays import EndMenu, Pause, GameOver, Win
+from .highscores_table import HighscoresTable
+from .instructions import Instructions
+from .main_menu import MainMenu
+from .overlays import EndMenu, GameOver, Pause, Win
+from .screen import Screen, ScreenAction
 
 __all__ = [
     "ScreenAction",

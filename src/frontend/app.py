@@ -6,17 +6,26 @@ from pathlib import Path
 import pygame
 
 # Local modules
-from .screens import (MainMenu, ScreenAction, Screen,
-                      Instructions, Game, HighscoresTable, Pause,
-                      GameOver, Win, EndMenu)
 from .assets import AssetsLoader
-from ..constants import (ARCADE_WIDTH, ARCADE_HEIGHT,
-                         CHEAT_INFO_WIDTH, CHEAT_INFO_HEIGHT)
-from ..exceptions import HighScoreError
-from ..validation import GameConfig
-from ..backend import Highscores, DevLog, LogKind, CheatCodes
-from .log_panel import LogPanel, LogInput
 from .cheats_panel import CheatsPanel
+from .log_panel import LogInput, LogPanel
+from ..validation import GameConfig
+from ..exceptions import HighScoreError
+from ..constants import ARCADE_HEIGHT, ARCADE_WIDTH
+from ..backend import CheatCodes, DevLog, Highscores, LogKind
+
+from .screens import (
+    EndMenu,
+    Game,
+    GameOver,
+    HighscoresTable,
+    Instructions,
+    MainMenu,
+    Pause,
+    Screen,
+    ScreenAction,
+    Win,
+)
 
 
 class App:
@@ -51,25 +60,18 @@ class App:
         running: False once the main loop must stop.
         on_dev_mode: True while dev mode is open and keys go to the log.
     """
-
-    # ------------------------------------------------------------------
-    # Constants
-    # ------------------------------------------------------------------
     # Canvas
-    CANVAS_H = 1080  # Canvas height, in px
-    LOG_GAP = 16  # Gap between the log area and the arcade, in px
-    ARCADE_W = int(ARCADE_WIDTH * CANVAS_H / ARCADE_HEIGHT)  # Keeps ratio
-    ARCADE_DIM = 60  # Per-channel multiplier (0-255) dimming the arcade
+    CANVAS_H = 1080
+    LOG_GAP = 16
+    ARCADE_W = int(ARCADE_WIDTH * CANVAS_H / ARCADE_HEIGHT)
+    ARCADE_DIM = 60
 
     # Display
     FPS = 60
-    FRAME_TIME = 1 / FPS  # Target duration of one frame, in seconds
-    MAX_DT = 0.05  # Longest dt given to the screens, in seconds
-    BACKGROUND = (12, 14, 16)  # Arcade background color
-    INFO_COLOR = (12, 14, 16)  # Cheat info panel color
-
-    # Padding
-    INFO_OFFSET = (15, 20)
+    FRAME_TIME = 1 / FPS
+    MAX_DT = 0.05
+    BACKGROUND = (12, 14, 16)
+    INFO_COLOR = (12, 14, 16)
 
     # Screens
     ENDMENUS: dict[ScreenAction, type[EndMenu]] = {
@@ -105,8 +107,6 @@ class App:
         self._build_canvas()
 
         self.arcade_screen = pygame.Surface((ARCADE_WIDTH, ARCADE_HEIGHT))
-        self.cheat_info_screen = pygame.Surface((CHEAT_INFO_WIDTH,
-                                                 CHEAT_INFO_HEIGHT))
 
         # Assets
         self.assets = AssetsLoader()
@@ -152,7 +152,6 @@ class App:
         if win_w <= 0 or win_h <= 0:
             return
 
-        # Never narrower than the arcade itself.
         self.canvas_w = max(int(win_w / win_h * self.CANVAS_H),
                             self.ARCADE_W)
         self.canvas = pygame.Surface((self.canvas_w, self.CANVAS_H))
@@ -215,7 +214,7 @@ class App:
             dt: Time elapsed since the previous frame, in seconds.
         """
         action = self._handle_events()
-        # An action requested by an event takes priority over the update.
+
         if action is ScreenAction.NONE:
             action = self.current_screen.update(dt)
         self._switch(action)
@@ -285,16 +284,6 @@ class App:
 
         self._draw_arcade()
         self._present()
-
-    def _draw_side_panel(self) -> None:
-        """Draw the cheat info panel inside the side area of the canvas.
-
-        Place the panel at ``INFO_OFFSET`` from the top left corner of the
-        side area.
-        """
-        self.cheat_info_screen.fill(self.INFO_COLOR)
-        dest = self.side_rect.move(*self.INFO_OFFSET).topleft
-        self.canvas.blit(self.cheat_info_screen, dest)
 
     def _draw_arcade(self) -> None:
         """Draw the current screen into the arcade area of the canvas.

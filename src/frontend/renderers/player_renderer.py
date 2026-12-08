@@ -4,10 +4,11 @@ import time
 # Installed modules
 import pygame
 
+from ...backend import Dir, Player, PlayerState
+from ...constants import MAZE_HEIGHT_PX, MAZE_WIDTH_PX
+
 # Local modules
 from ..assets import AssetsLoader
-from ...backend import Player, Dir, PlayerState
-from ...constants import MAZE_HEIGHT_PX, MAZE_WIDTH_PX
 
 
 class PlayerRenderer():

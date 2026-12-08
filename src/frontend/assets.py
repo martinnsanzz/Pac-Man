@@ -5,11 +5,19 @@ from typing import Any, Iterator
 import pygame
 
 # Local modules
-from ..backend import Fruit
-from .paths import SpritesPaths, FontsPaths, TilemapPath, HudPaths
-from ..constants import (TILE_SRC_PX, TILE_PX, TILEMAP_SHEET_COLS,
-                         FRUIT_SHEET_COLS, SPRITE_PX, HUD_PX, SPRITE_SRC_PX)
+from .paths import FontsPaths, HudPaths, SpritesPaths, TilemapPath
 from ..exceptions import LoadAssetsError
+from ..backend import Fruit
+
+from ..constants import (
+    FRUIT_SHEET_COLS,
+    HUD_PX,
+    SPRITE_PX,
+    SPRITE_SRC_PX,
+    TILE_PX,
+    TILE_SRC_PX,
+    TILEMAP_SHEET_COLS,
+)
 
 
 def _public_attrs(cls: type) -> Iterator[tuple[str, Any]]:

@@ -1,6 +1,6 @@
 # Local modules
-from .pause import Pause
 from .end_menu import EndMenu, GameOver, Win
+from .pause import Pause
 
 __all__ = [
     "Pause",

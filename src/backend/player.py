@@ -1,8 +1,8 @@
 # Local modules
-from .level import Level
-from .enums import Dir, PlayerState
-from .tilemap import TileMap
 from ..constants import TILE_PX
+from .enums import Dir, PlayerState
+from .level import Level
+from .tilemap import TileMap
 
 
 class Player():
