@@ -1,6 +1,6 @@
 # Built-in modules
-from pathlib import Path
 import time
+from pathlib import Path
 
 # Installed modules
 import pygame
@@ -10,28 +10,37 @@ from .screens import (MainMenu, ScreenAction, Screen,
                       Instructions, Game, HighscoresTable, Pause,
                       GameOver, Win, EndMenu)
 from .assets import AssetsLoader
-from ..constants import ARCADE_WIDTH, ARCADE_HEIGHT
+from ..constants import (ARCADE_WIDTH, ARCADE_HEIGHT,
+                         CHEAT_INFO_WIDTH, CHEAT_INFO_HEIGHT)
 from ..exceptions import HighScoreError
 from ..validation import GameConfig
 from ..backend import Highscores, DevLog, LogKind, CheatCodes
 from .log_panel import LogPanel, LogInput
+from .cheats_panel import CheatsPanel
 
 
 class App:
     """Pygame window that plays the game and handles user input.
 
+    The window shows a fixed-height canvas split into three areas: the dev
+    log on the left, the arcade in the middle and the cheat info panel on
+    the right. The canvas is scaled to fit the window.
+
     Attributes:
-        game_config: Configuration of game extracted from config.json
-        clock: Pygame clock.
+        game_config: Configuration of game extracted from config.json.
         screen: Pygame window to hold the drawings.
-        arcade_screen: Subwindow to hold arcade related drawings.
-        canvas: Surface CANVAS_H tall, as wide as the window screen.
-        canvas_size: Canvas scaled by the user screen.
-        canvas_w: Width size of the canvas surface.
-        log_rect: Rect for the log window.
-        arcade_rect: Rect for the arcade window.
-        side_rect: Rect for the side window.
-        assets: Loader holding every font, sprite.
+        arcade_screen: Surface the current screen draws on, scaled into
+            the arcade area of the canvas.
+        cheat_info_screen: Surface for the cheat info panel, drawn in the
+            side area of the canvas.
+        canvas: Surface ``CANVAS_H`` tall and ``canvas_w`` wide, where all
+            areas are drawn before being scaled to the window.
+        canvas_w: Width of the canvas surface.
+        canvas_size: Size the canvas is scaled to, to fit the window.
+        log_rect: Rect for the log area, in canvas coordinates.
+        arcade_rect: Rect for the arcade area, in canvas coordinates.
+        side_rect: Rect for the side area, in canvas coordinates.
+        assets: Loader holding every font, sprite and sound.
         dev_log: Warnings, messages and the input line of the dev log.
         cheats: Cheat code lookup and the toggles currently active.
         log_panel: Draws the dev log on the left side of the canvas.
@@ -47,16 +56,20 @@ class App:
     # Constants
     # ------------------------------------------------------------------
     # Canvas
-    CANVAS_H = 1080
-    LOG_GAP = 16
-    ARCADE_W = int(ARCADE_WIDTH * CANVAS_H / ARCADE_HEIGHT)
-    ARCADE_DIM = 60
+    CANVAS_H = 1080  # Canvas height, in px
+    LOG_GAP = 16  # Gap between the log area and the arcade, in px
+    ARCADE_W = int(ARCADE_WIDTH * CANVAS_H / ARCADE_HEIGHT)  # Keeps ratio
+    ARCADE_DIM = 60  # Per-channel multiplier (0-255) dimming the arcade
 
     # Display
     FPS = 60
-    FRAME_TIME = 1 / FPS
-    MAX_DT = 0.05
-    BACKGROUND = (12, 14, 16)
+    FRAME_TIME = 1 / FPS  # Target duration of one frame, in seconds
+    MAX_DT = 0.05  # Longest dt given to the screens, in seconds
+    BACKGROUND = (12, 14, 16)  # Arcade background color
+    INFO_COLOR = (12, 14, 16)  # Cheat info panel color
+
+    # Padding
+    INFO_OFFSET = (15, 20)
 
     # Screens
     ENDMENUS: dict[ScreenAction, type[EndMenu]] = {
@@ -69,36 +82,60 @@ class App:
     # ------------------------------------------------------------------
     def __init__(self, game_config: GameConfig,
                  dev_log: DevLog) -> None:
-        """Open the window, load the assets and the highscores."""
+        """Open the window, load the assets and the highscores.
+
+        Args:
+            game_config: Configuration of the game.
+            dev_log: Dev log that receives warnings and messages.
+        """
         AssetsLoader.validate_assets()
         self.game_config = game_config
 
+        # Window and drawing surfaces
         pygame.init()
         self.screen = self._create_window()
-        self._build_canvas()
-        self.arcade_screen = pygame.Surface((ARCADE_WIDTH, ARCADE_HEIGHT))
 
+        # Set by ``_build_canvas``, which also runs on every resize.
+        self.canvas_w: int
+        self.canvas: pygame.Surface
+        self.canvas_size: tuple[int, int]
+        self.log_rect: pygame.Rect
+        self.arcade_rect: pygame.Rect
+        self.side_rect: pygame.Rect
+        self._build_canvas()
+
+        self.arcade_screen = pygame.Surface((ARCADE_WIDTH, ARCADE_HEIGHT))
+        self.cheat_info_screen = pygame.Surface((CHEAT_INFO_WIDTH,
+                                                 CHEAT_INFO_HEIGHT))
+
+        # Assets
         self.assets = AssetsLoader()
         self.assets.load()
 
+        # Dev tools
         self.dev_log = dev_log
         self.cheats = CheatCodes()
         self.log_panel = LogPanel(self.assets, self.dev_log)
+        self.cheat_panel = CheatsPanel(self.assets)
+        self.on_dev_mode = False
 
+        # Game state
         self.highscores = self._load_highscores()
         self.main_menu: Screen = MainMenu(self.assets)
-
         self.current_screen: Screen = self.main_menu
         self.game: Game | None = None
         self.running = True
-        self.on_dev_mode = False
 
     # ------------------------------------------------------------------
     # Window and Canvas
     # ------------------------------------------------------------------
     @staticmethod
     def _create_window() -> pygame.Surface:
-        """Open the resizable window, set its title and hide the cursor."""
+        """Open the resizable window, set its title and hide the cursor.
+
+        Returns:
+            The window surface.
+        """
         pygame.display.set_caption("Pac-Man")
         pygame.mouse.set_visible(False)
         return pygame.display.set_mode((0, 0), pygame.RESIZABLE)
@@ -107,9 +144,15 @@ class App:
         """Size the canvas to the window ratio and split it into areas.
 
         Called at startup and on every resize so the arcade always fills the
-        window height and the side panels absorb the extra width.
+        window height and the side panels absorb the extra width. Do nothing
+        if the window has no area (for example when it is minimized), so the
+        previous layout is kept.
         """
         win_w, win_h = self.screen.get_size()
+        if win_w <= 0 or win_h <= 0:
+            return
+
+        # Never narrower than the arcade itself.
         self.canvas_w = max(int(win_w / win_h * self.CANVAS_H),
                             self.ARCADE_W)
         self.canvas = pygame.Surface((self.canvas_w, self.CANVAS_H))
@@ -135,7 +178,11 @@ class App:
         return log, arcade, side
 
     def _compute_canvas_size(self) -> tuple[int, int]:
-        """Return the canvas size scaled to fit the window."""
+        """Return the canvas size scaled to fit the window.
+
+        Returns:
+            The ``(width, height)`` in px, keeping the canvas ratio.
+        """
         win_w, win_h = self.screen.get_size()
         factor = min(win_w / self.canvas_w, win_h / self.CANVAS_H)
         return int(self.canvas_w * factor), int(self.CANVAS_H * factor)
@@ -157,19 +204,41 @@ class App:
             dt = min(frame_start - last, self.MAX_DT)
             last = frame_start
 
-            action = self._handle_events()
-            if action == ScreenAction.NONE:
-                action = self._update(dt)
-            self._switch(action)
-            self._draw()
-
-            remaining = self.FRAME_TIME - (time.perf_counter() - frame_start)
-            if remaining > 0:
-                time.sleep(remaining)
+            self._run_frame(dt)
+            self._wait_for_next_frame(frame_start)
         pygame.quit()
 
+    def _run_frame(self, dt: float) -> None:
+        """Run one frame: events, update, screen switch and drawing.
+
+        Args:
+            dt: Time elapsed since the previous frame, in seconds.
+        """
+        action = self._handle_events()
+        # An action requested by an event takes priority over the update.
+        if action is ScreenAction.NONE:
+            action = self.current_screen.update(dt)
+        self._switch(action)
+        self._draw()
+
+    def _wait_for_next_frame(self, frame_start: float) -> None:
+        """Sleep for what is left of the frame to hold ``FPS``.
+
+        Args:
+            frame_start: ``time.perf_counter`` value at the frame start.
+        """
+        remaining = self.FRAME_TIME - (time.perf_counter() - frame_start)
+        if remaining > 0:
+            time.sleep(remaining)
+
+    # ------------------------------------------------------------------
+    # Events
+    # ------------------------------------------------------------------
     def _handle_events(self) -> ScreenAction:
         """Forward events to the current screen.
+
+        Window events (quit, resize) are handled here. In dev mode every
+        event goes to the dev log and the current screen gets none.
 
         Returns:
             The first action a screen asked for, or NONE.
@@ -180,16 +249,22 @@ class App:
                 self.running = False
             elif event.type == pygame.VIDEORESIZE:
                 self._build_canvas()
+
             if self.on_dev_mode:
                 self._handle_dev_input(event)
                 continue
+
             result = self.current_screen.handle_event(event)
-            if action == ScreenAction.NONE:
+            if action is ScreenAction.NONE:
                 action = result
         return action
 
     def _handle_dev_input(self, event: pygame.event.Event) -> None:
-        """Pass a key event to the log panel and act on what it asks."""
+        """Pass an event to the log panel and act on what it asks.
+
+        Args:
+            event: Event to forward to the log panel.
+        """
         match self.log_panel.handle_event(event):
             case LogInput.CLOSE:
                 self.dev_log.text = ""
@@ -197,27 +272,49 @@ class App:
             case LogInput.SUBMIT:
                 self.dev_log.process(self.cheats)
 
-    def _update(self, dt: float) -> ScreenAction:
-        """Advance the current screen by dt seconds."""
-        return self.current_screen.update(dt)
-
+    # ------------------------------------------------------------------
+    # Drawing
+    # ------------------------------------------------------------------
     def _draw(self) -> None:
-        """Draw the screen into the canvas and fit it to the window."""
+        """Draw every area into the canvas and fit it to the window."""
         self.screen.fill((0, 0, 0))
         self.canvas.fill((0, 0, 0))
 
         self.log_panel.draw(self.canvas, self.log_rect, self.on_dev_mode)
+        self.cheat_panel.draw(self.canvas, self.side_rect, self.on_dev_mode)
+
+        self._draw_arcade()
+        self._present()
+
+    def _draw_side_panel(self) -> None:
+        """Draw the cheat info panel inside the side area of the canvas.
+
+        Place the panel at ``INFO_OFFSET`` from the top left corner of the
+        side area.
+        """
+        self.cheat_info_screen.fill(self.INFO_COLOR)
+        dest = self.side_rect.move(*self.INFO_OFFSET).topleft
+        self.canvas.blit(self.cheat_info_screen, dest)
+
+    def _draw_arcade(self) -> None:
+        """Draw the current screen into the arcade area of the canvas.
+
+        The arcade is dimmed while dev mode is open.
+        """
         self.arcade_screen.fill(self.BACKGROUND)
         self.current_screen.draw(self.arcade_screen)
+
         if self.on_dev_mode:
-            self.arcade_screen.fill(
-                    (self.ARCADE_DIM, self.ARCADE_DIM, self.ARCADE_DIM),
-                    special_flags=pygame.BLEND_RGB_MULT)
+            dim = self.ARCADE_DIM
+            self.arcade_screen.fill((dim, dim, dim),
+                                    special_flags=pygame.BLEND_RGB_MULT)
 
         arcade = pygame.transform.scale(self.arcade_screen,
                                         self.arcade_rect.size)
         self.canvas.blit(arcade, self.arcade_rect)
 
+    def _present(self) -> None:
+        """Scale the canvas to the window, center it and show the frame."""
         scaled = pygame.transform.scale(self.canvas, self.canvas_size)
         self.screen.blit(scaled,
                          scaled.get_rect(
@@ -227,8 +324,14 @@ class App:
     # ------------------------------------------------------------------
     # Screen Switching
     # ------------------------------------------------------------------
-    def _switch(self, action: ScreenAction | None) -> None:
-        """Change the current screen according to the action."""
+    def _switch(self, action: ScreenAction) -> None:
+        """Change the current screen according to the action.
+
+        Actions without a case below are ignored.
+
+        Args:
+            action: Action requested by a screen.
+        """
         match action:
             case ScreenAction.QUIT:
                 self.running = False
@@ -273,14 +376,24 @@ class App:
         self.current_screen = Instructions(self.assets)
 
     def _show_pause(self) -> None:
-        """Open the pause menu over the running game."""
+        """Open the pause menu over the running game.
+
+        Do nothing if there is no game in progress.
+        """
         if self.game is None:
             return
         self.current_screen = Pause(ARCADE_WIDTH, ARCADE_HEIGHT, self.assets,
                                     self.game)
 
     def _show_end_menu(self, action: ScreenAction) -> None:
-        """Open the game over or win menu over the finished game."""
+        """Open the game over or win menu over the finished game.
+
+        Do nothing if there is no game in progress.
+
+        Args:
+            action: ``ScreenAction.GAME_OVER`` or ``ScreenAction.WIN``,
+                selecting the menu from ``ENDMENUS``.
+        """
         if self.game is None:
             return
         menu = self.ENDMENUS[action]
@@ -289,7 +402,10 @@ class App:
                                    self.game, is_highscore)
 
     def _resume(self) -> None:
-        """Close the pause menu and go back to the game."""
+        """Close the pause menu and go back to the game.
+
+        Do nothing if there is no game in progress.
+        """
         if self.game is not None:
             self.current_screen = self.game
 
@@ -297,7 +413,11 @@ class App:
     # Highscores
     # ------------------------------------------------------------------
     def _load_highscores(self) -> Highscores:
-        """Load the highscore table; on failure warn in the dev log."""
+        """Load the highscore table; on failure warn in the dev log.
+
+        Returns:
+            The highscore table, empty or partial if loading failed.
+        """
         highscores = Highscores(Path(self.game_config.highscores_path))
         try:
             highscores.load()
@@ -317,11 +437,13 @@ class App:
             self.dev_log.add(str(e), LogKind.WARNING)
 
     def _insert_high_score(self) -> None:
-        """Insert the current score into the table and save it."""
-        if self.game is None or not isinstance(self.current_screen,
-                                               EndMenu):
-            return
-        name = self.current_screen.name
+        """Insert the finished game's score into the table and save it.
 
-        self.highscores.insert(name, self.current_screen.game.score)
+        Do nothing unless the current screen is an end menu.
+        """
+        screen = self.current_screen
+        if not isinstance(screen, EndMenu):
+            return
+
+        self.highscores.insert(screen.name, screen.game.score)
         self._save_highscores()
