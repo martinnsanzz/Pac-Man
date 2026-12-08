@@ -6,7 +6,7 @@ import pygame
 
 # Local modules
 from ..assets import AssetsLoader
-from ...backend import Collectibles, TileMap
+from ...backend import Collectibles, TileMap, FruitState
 from ...constants import MAZE_WIDTH_PX, MAZE_HEIGHT_PX
 
 
@@ -20,6 +20,7 @@ class CollectiblesRenderer():
     PACGUM_COLOR = (233, 235, 204)
     SUPER_GUM_PAD = 10
     PAC_GUM_PAD = 15
+    FRUIT_PAD = 8
 
     # ------------------------------------------------------------------
     # Setup
@@ -38,7 +39,8 @@ class CollectiblesRenderer():
     # Draw
     # ------------------------------------------------------------------
     def display_collectibles(self, surface: pygame.Surface,
-                             collectibles: Collectibles) -> None:
+                             collectibles: Collectibles,
+                             level: int) -> None:
         """Draw every collectible that is still on the board.
 
         Args:
@@ -47,6 +49,9 @@ class CollectiblesRenderer():
         """
         self._display_pacgums(surface, collectibles.pacgum)
         self._display_supergums(surface, collectibles.super_gums)
+
+        if collectibles.fruit_state == FruitState.ACTIVE:
+            self._display_fruit(surface, collectibles, level)
 
     def _display_pacgums(self, surface: pygame.Surface,
                          pacgums: set[tuple[int, int]]) -> None:
@@ -82,6 +87,20 @@ class CollectiblesRenderer():
             screen_x = origin_x + tile_x + self.SUPER_GUM_PAD
             screen_y = origin_y + tile_y + self.SUPER_GUM_PAD
             surface.blit(frame, (screen_x, screen_y))
+
+    def _display_fruit(self, surface: pygame.Surface,
+                       collectibles: Collectibles,
+                       level: int) -> None:
+        origin_x, origin_y = self._maze_origin(surface)
+        col, row = collectibles.fruit_cell
+        tile_x, tile_y = TileMap.tile_to_pixel(col, row)
+        fruit, _ = collectibles.fruit_for_level(level)
+        sprite = self.assets.fruit_sprites[fruit]
+
+        screen_x = origin_x + tile_x + self.FRUIT_PAD
+        screen_y = origin_y + tile_y + self.FRUIT_PAD
+
+        surface.blit(sprite, (screen_x, screen_y))
 
     # ------------------------------------------------------------------
     # Layout

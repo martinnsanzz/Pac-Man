@@ -5,7 +5,7 @@ except (ModuleNotFoundError, ImportError):
     mazegen = None
 
 # Local modules
-from .enums import PlayerDir
+from .enums import Dir
 from .tilemap import TileMap
 from ..exceptions import MazegenError
 from ..constants import (MAZE_COLS, MAZE_ROWS, WALL_N, WALL_S,
@@ -21,19 +21,19 @@ class Level():
 
     Attributes:
         time_left: Remaining time for the level, initialised to
-        120 seconds and decremented by 1 per elapsed second.
+            120 seconds and decremented by 1 per elapsed second.
         grid: Two-dimensional maze grid produced by ``gen_maze``.
         start_time: Time in seconds accumulated towards the next
             one-second timer tick.
     """
 
     # Wall bit of each direction in a cell value. NONE maps to every wall.
-    WALL_BIT: dict[PlayerDir, int] = {
-        PlayerDir.UP: WALL_N,
-        PlayerDir.DOWN: WALL_S,
-        PlayerDir.LEFT: WALL_W,
-        PlayerDir.RIGHT: WALL_E,
-        PlayerDir.NONE: WALL_ALL
+    WALL_BIT: dict[Dir, int] = {
+        Dir.UP: WALL_N,
+        Dir.DOWN: WALL_S,
+        Dir.LEFT: WALL_W,
+        Dir.RIGHT: WALL_E,
+        Dir.NONE: WALL_ALL
     }
 
     # ------------------------------------------------------------------
@@ -116,7 +116,7 @@ class Level():
     # ------------------------------------------------------------------
     # Walls
     # ------------------------------------------------------------------
-    def has_wall(self, col: int, row: int, direction: PlayerDir) -> bool:
+    def has_wall(self, col: int, row: int, direction: Dir) -> bool:
         """Return True if the cell has a wall on the given side.
 
         Cells outside the grid count as fully walled in.
@@ -124,7 +124,7 @@ class Level():
         Args:
             col: Column index of the cell.
             row: Row index of the cell.
-            direction: Side of the cell to check. ``PlayerDir.NONE``
+            direction: Side of the cell to check. ``Dir.NONE``
                 counts as blocked.
 
         Returns:

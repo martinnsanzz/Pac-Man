@@ -7,9 +7,9 @@ from .tilemap import TileMap
 from .player import Player
 from .ghost import Ghost
 from .collectibles import Collectibles
-from .enums import (PlayerDir, Cheat, LogKind, PlayerState,
+from .enums import (Dir, Cheat, LogKind, PlayerState,
                     CellRole, CollectibleType, GhostStyle, GhostState,
-                    Fruit)
+                    Fruit, FruitState)
 
 __all__ = [
     "Highscores",
@@ -20,7 +20,7 @@ __all__ = [
     "Level",
     "TileMap",
     "Player",
-    "PlayerDir",
+    "Dir",
     "Ghost",
     "PlayerState",
     "CellRole",
@@ -28,5 +28,6 @@ __all__ = [
     "CollectibleType",
     "GhostStyle",
     "GhostState",
-    "Fruit"
+    "Fruit",
+    "FruitState"
 ]

@@ -5,7 +5,7 @@ import random
 import pytest
 
 # Local modules
-from src.backend import (Ghost, Level, PlayerDir, TileMap,
+from src.backend import (Ghost, Level, Dir, TileMap,
                          GhostState, GhostStyle)
 from src.constants import WALL_ALL, WALL_E, WALL_N, WALL_S, WALL_W, TILE_PX
 
@@ -46,60 +46,60 @@ class TestOpenDirections:
 
     def test_corridor(self, ghost: Ghost, level: Level) -> None:
         assert set(ghost.open_directions(level, *CORRIDOR)) == {
-                PlayerDir.LEFT, PlayerDir.RIGHT
+                Dir.LEFT, Dir.RIGHT
                 }
 
     def test_intersection(self, ghost: Ghost, level: Level) -> None:
         assert set(ghost.open_directions(level, *CROSS)) == {
-                PlayerDir.UP, PlayerDir.DOWN, PlayerDir.LEFT, PlayerDir.RIGHT
+                Dir.UP, Dir.DOWN, Dir.LEFT, Dir.RIGHT
                 }
 
     def test_closed(self, ghost: Ghost, level: Level) -> None:
         assert ghost.open_directions(level, *CLOSED) == []
 
     def test_never_none(self, ghost: Ghost, level: Level) -> None:
-        assert PlayerDir.NONE not in ghost.open_directions(level, *CROSS)
+        assert Dir.NONE not in ghost.open_directions(level, *CROSS)
 
 
 class TestChooseDirection:
     """Validation of ``Ghost.choose_direction``."""
 
-    @pytest.mark.parametrize("current", [PlayerDir.UP, PlayerDir.DOWN,
-                                         PlayerDir.LEFT, PlayerDir.RIGHT])
+    @pytest.mark.parametrize("current", [Dir.UP, Dir.DOWN,
+                                         Dir.LEFT, Dir.RIGHT])
     def test_never_turns_back(self, ghost: Ghost, level: Level,
-                              current: PlayerDir) -> None:
+                              current: Dir) -> None:
         for _ in range(TRIES):
             ghost.direction = current
             choice = ghost.choose_direction(level, *CROSS, CROSS)
             assert choice is not Ghost.OPPOSITES[current]
 
     def test_corridor_keeps_going(self, ghost: Ghost, level: Level) -> None:
-        ghost.direction = PlayerDir.RIGHT
+        ghost.direction = Dir.RIGHT
         for _ in range(TRIES):
             assert ghost.choose_direction(level, *CORRIDOR,
-                                          CORRIDOR) is PlayerDir.RIGHT
+                                          CORRIDOR) is Dir.RIGHT
 
     def test_dead_end_turns_back(self, ghost: Ghost, level: Level) -> None:
         assert ghost.choose_direction(level, *DEAD_END,
-                                      DEAD_END) is PlayerDir.LEFT
+                                      DEAD_END) is Dir.LEFT
 
     def test_closed_cell(self, ghost: Ghost, level: Level) -> None:
         assert ghost.choose_direction(level, *CLOSED,
-                                      CLOSED) is PlayerDir.NONE
+                                      CLOSED) is Dir.NONE
 
     def test_standing_still_picks_any_exit(self, ghost: Ghost,
                                            level: Level) -> None:
         assert ghost.choose_direction(level, *CORRIDOR, CORRIDOR) in {
-                PlayerDir.LEFT, PlayerDir.RIGHT
+                Dir.LEFT, Dir.RIGHT
                 }
 
     def test_uses_every_exit(self, ghost: Ghost, level: Level) -> None:
         picks = set()
         for _ in range(TRIES):
-            ghost.direction = PlayerDir.NONE
+            ghost.direction = Dir.NONE
             picks.add(ghost.choose_direction(level, *CROSS, CROSS))
-        assert picks == {PlayerDir.UP, PlayerDir.DOWN,
-                         PlayerDir.LEFT, PlayerDir.RIGHT}
+        assert picks == {Dir.UP, Dir.DOWN,
+                         Dir.LEFT, Dir.RIGHT}
 
 
 class TestChase:
@@ -108,26 +108,26 @@ class TestChase:
     def test_goes_toward_target_right(self, ghost: Ghost,
                                       level: Level) -> None:
         choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
-        assert choice is PlayerDir.RIGHT
+        assert choice is Dir.RIGHT
 
     def test_goes_toward_target_up(self, ghost: Ghost,
                                    level: Level) -> None:
         choice = ghost.choose_direction(level, *CROSS, FAR_ABOVE)
-        assert choice is PlayerDir.UP
+        assert choice is Dir.UP
 
     def test_tie_picks_both(self, ghost: Ghost, level: Level) -> None:
         picks = set()
         for _ in range(TRIES):
-            ghost.direction = PlayerDir.NONE
+            ghost.direction = Dir.NONE
             picks.add(ghost.choose_direction(level, *CROSS, UP_RIGHT))
-        assert picks == {PlayerDir.UP, PlayerDir.RIGHT}
+        assert picks == {Dir.UP, Dir.RIGHT}
 
     def test_never_turns_back_to_chase(self, ghost: Ghost,
                                        level: Level) -> None:
         for _ in range(TRIES):
-            ghost.direction = PlayerDir.LEFT
+            ghost.direction = Dir.LEFT
             choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
-            assert choice in {PlayerDir.UP, PlayerDir.DOWN}
+            assert choice in {Dir.UP, Dir.DOWN}
 
 
 class TestTouches:
@@ -176,21 +176,21 @@ class TestFrightened:
                                           level: Level) -> None:
         ghost.frighten()
         choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
-        assert choice is PlayerDir.LEFT
+        assert choice is Dir.LEFT
 
     def test_flees_down_from_target_above(self, ghost: Ghost,
                                           level: Level) -> None:
         ghost.frighten()
         choice = ghost.choose_direction(level, *CROSS, FAR_ABOVE)
-        assert choice is PlayerDir.DOWN
+        assert choice is Dir.DOWN
 
     def test_flee_never_turns_back(self, ghost: Ghost,
                                    level: Level) -> None:
         ghost.frighten()
         for _ in range(TRIES):
-            ghost.direction = PlayerDir.RIGHT
+            ghost.direction = Dir.RIGHT
             choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
-            assert choice in {PlayerDir.UP, PlayerDir.DOWN}
+            assert choice in {Dir.UP, Dir.DOWN}
 
 
 class TestEaten:
@@ -211,7 +211,7 @@ class TestEaten:
     def test_eaten_chases_home(self, style: GhostStyle) -> None:
         ghost = Ghost(CROSS, random.Random(0), style)
         ghost.eat()
-        assert ghost.chase_cell((5, 5), PlayerDir.RIGHT) == ghost.home
+        assert ghost.chase_cell((5, 5), Dir.RIGHT) == ghost.home
 
     def test_respawns_at_home(self, ghost: Ghost, level: Level) -> None:
         ghost.eat()
@@ -251,7 +251,7 @@ class TestUpdate:
         line_ghost.update(tiles(line_ghost, 1), line_level, line_ghost.home)
         assert (line_ghost.pos_x, line_ghost.pos_y) == \
             TileMap.tile_center(1, 0)
-        assert line_ghost.direction is PlayerDir.RIGHT
+        assert line_ghost.direction is Dir.RIGHT
 
     def test_half_tile(self, line_ghost: Ghost, line_level: Level) -> None:
         start_x, start_y = TileMap.tile_center(0, 0)
@@ -271,7 +271,7 @@ class TestUpdate:
         line_ghost.update(tiles(line_ghost, 4), line_level, line_ghost.home)
         assert (line_ghost.pos_x, line_ghost.pos_y) == \
             TileMap.tile_center(2, 0)
-        assert line_ghost.direction is PlayerDir.LEFT
+        assert line_ghost.direction is Dir.LEFT
 
     def test_many_small_steps_stay_on_grid(self, line_ghost: Ghost,
                                            line_level: Level) -> None:
@@ -285,4 +285,4 @@ class TestUpdate:
         start = (ghost.pos_x, ghost.pos_y)
         ghost.update(1.0, level, ghost.home)
         assert (ghost.pos_x, ghost.pos_y) == start
-        assert ghost.direction is PlayerDir.NONE
+        assert ghost.direction is Dir.NONE

@@ -8,7 +8,7 @@ LAST_COL = MAZE_COLS - 1
 LAST_ROW = MAZE_ROWS - 1
 
 
-class PlayerDir(Enum):
+class Dir(Enum):
     """Enumerate the directions in which the player can move.
 
     Attributes:
@@ -92,6 +92,12 @@ class Fruit(IntEnum):
     SHIP = 5
     BELL = 6
     KEY = 7
+
+
+class FruitState(Enum):
+    WAITING = auto()
+    ACTIVE = auto()
+    DONE = auto()
 
 
 class CellRole(Enum):

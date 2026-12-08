@@ -11,7 +11,7 @@ from ..renderers import (MazeRenderer, HudRenderer,
                          PlayerRenderer, GhostRenderer,
                          CollectiblesRenderer)
 from ...validation import GameConfig
-from ...backend import (Level, Player, PlayerDir, CellRole, PlayerState,
+from ...backend import (Level, Player, Dir, CellRole, PlayerState,
                         DevLog, Ghost, Collectibles, CollectibleType,
                         TileMap, GhostStyle, GhostState, Fruit)
 from ...constants import TILE_PX
@@ -30,7 +30,7 @@ class Game(Screen):
 
         # Renderers
         self.maze_renderer = MazeRenderer(assets)
-        self.collectibles_renderer = CollectiblesRenderer(assets)
+        self.coll_renderer = CollectiblesRenderer(assets)
         self.player_renderer = PlayerRenderer(assets)
         self.ghost_renderer = GhostRenderer(assets)
         self.hud_renderer = HudRenderer(assets)
@@ -41,7 +41,7 @@ class Game(Screen):
         self.lives = config.lives
         self.score = 0
         self.highscore = highscore
-        self.fruits_collected: list[Fruit] = [Fruit.APPLE] * 7  # temp
+        self.fruits_collected: list[Fruit] = []
 
         # Level
         self.level = Level(self.current_level)
@@ -90,7 +90,7 @@ class Game(Screen):
 
         On a key press, return ``ScreenAction.PAUSE`` for the Escape key.
         Otherwise, if the player has no current direction
-        (``PlayerDir.NONE``), set the direction from the pressed key.
+        (``Dir.NONE``), set the direction from the pressed key.
         Events that are not key presses are ignored.
 
         Args:
@@ -123,31 +123,31 @@ class Game(Screen):
         direction = self._direction_from_key(key)
         if direction is None or direction == self.player.direction:
             return
-        if self.player.direction == PlayerDir.NONE:
+        if self.player.direction == Dir.NONE:
             self.player.direction = direction
             self.player.view_direction = direction
         else:
             self.player.buffer_direction = direction
 
-    def _direction_from_key(self, key: int) -> PlayerDir | None:
+    def _direction_from_key(self, key: int) -> Dir | None:
         """Return the direction a key stands for, or None if it isn't one."""
         if key in self.UP_KEYS:
-            return PlayerDir.UP
+            return Dir.UP
         if key in self.DOWN_KEYS:
-            return PlayerDir.DOWN
+            return Dir.DOWN
         if key in self.LEFT_KEYS:
-            return PlayerDir.LEFT
+            return Dir.LEFT
         if key in self.RIGHT_KEYS:
-            return PlayerDir.RIGHT
+            return Dir.RIGHT
         return None
 
     def _advance_level(self) -> ScreenAction:
         """Go to the next level, or win if the last one was just cleared.
 
         If ``current_level`` is already the last level, leave the state
-        unchanged. Otherwise, increment ``current_level`` and load a new
-        ``Level`` and ``Collectibles`` and place the player at the
-        spawnpoint.
+        unchanged. Otherwise, increment ``current_level``, load a new
+        ``Level`` and ``Collectibles``, recreate the ghosts, and respawn
+        the player at ``CellRole.PLAYER_SPAWN``.
 
         Returns:
             ``ScreenAction.WIN`` if ``current_level`` is at or beyond
@@ -185,33 +185,24 @@ class Game(Screen):
         self._update_player(dt)
         self._update_ghosts(dt)
         self._check_collisions()
+        self._update_collectibles(dt)
         return self._update_level(dt)
 
     def _update_player(self, dt: float) -> None:
-        """Update the player, collect pacgums and handle its death.
+        """Update the player, collect what it reaches and handle its death.
 
-        Move the player, eat the collectible at each cell in
-        ``player.cells_reached`` and add the points to the score. When
-        ``player.finish_dead()`` is true, remove one life and respawn the
-        player at ``CellRole.PLAYER_SPAWN`` if lives remain.
+        Move the player, collect the collectibles at the cells it reached,
+        and lose a life once its death has finished.
 
         Args:
-            dt (float): Time elapsed since the previous update.
+            dt: Time elapsed since the previous update (assumed to be in
+                seconds).
         """
         self.player.update(dt, self.level)
-
-        for cell in self.player.cells_reached:
-            points, kind = self.collectibles.eat(cell)
-            self.score += points
-            if kind is CollectibleType.SUPER_PACGUM:
-                for ghost in self.ghosts:
-                    ghost.frighten()
+        self._collect_reached_cells()
 
         if self.player.finish_dead():
-            self.lives -= 1
-            if self.lives > 0:
-                self.player.respawn(CellRole.PLAYER_SPAWN.value)
-                self.ghosts = self.init_ghosts()
+            self._lose_life()
 
     def _update_ghosts(self, dt: float) -> None:
         """Update the ghosts.
@@ -249,6 +240,15 @@ class Game(Screen):
                 elif ghost.state is GhostState.CHASING:
                     self.player.die()
                     return
+
+    def _update_collectibles(self, dt: float) -> None:
+        """Advance the collectibles by one time step.
+
+        Args:
+            dt: Time elapsed since the previous update (assumed to be in
+                seconds).
+        """
+        self.collectibles.update(dt)
 
     def _update_level(self, dt: float) -> ScreenAction:
         """Update the level and report whether the screen must change.
@@ -296,8 +296,9 @@ class Game(Screen):
 
     def _display_collectibles(self, surface: pygame.Surface) -> None:
         """Draw the collectibles of the level on the window"""
-        self.collectibles_renderer.display_collectibles(surface,
-                                                        self.collectibles)
+        self.coll_renderer.display_collectibles(surface,
+                                                self.collectibles,
+                                                self.current_level)
 
     def _draw_player(self, surface: pygame.Surface) -> None:
         """Draw the player at its current position on the window"""
@@ -314,3 +315,39 @@ class Game(Screen):
                                       self.score, self.highscore,
                                       self.level.time_left,
                                       self.current_level, self.last_level)
+
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+    def _collect_reached_cells(self) -> None:
+        """Eat the collectible at each cell in ``player.cells_reached``.
+
+        Add the points of each collectible to the score. Eating a super
+        pacgum frightens every ghost. Eating a fruit adds the current
+        level's fruit to ``fruits_collected``.
+        """
+        level = self.current_level
+
+        for cell in self.player.cells_reached:
+            points, kind = self.collectibles.eat(cell, level)
+            self.score += points
+
+            match kind:
+                case CollectibleType.SUPER_PACGUM:
+                    for ghost in self.ghosts:
+                        ghost.frighten()
+                case CollectibleType.FRUIT:
+                    fruit, _ = self.collectibles.fruit_for_level(level)
+                    self.fruits_collected.append(fruit)
+
+    def _lose_life(self) -> None:
+        """Remove one life and restart the round if lives remain.
+
+        If any lives are left, respawn the player at
+        ``CellRole.PLAYER_SPAWN`` and recreate the ghosts.
+        """
+        self.lives -= 1
+
+        if self.lives > 0:
+            self.player.respawn(CellRole.PLAYER_SPAWN.value)
+            self.ghosts = self.init_ghosts()
