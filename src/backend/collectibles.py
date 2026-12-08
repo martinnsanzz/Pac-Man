@@ -2,9 +2,10 @@
 import random
 
 # Local modules
-from .enums import CellRole, CollectibleType, Fruit
+from .enums import CellRole, CollectibleType, Fruit, FruitState
 from ..validation import GameConfig
-from ..constants import WALL_ALL
+from ..constants import WALL_ALL, FRUIT_LIFETIME
+from .dev_log import DevLog
 
 FRUIT_TABLE: dict[int, tuple[Fruit, int]] = {
     1: (Fruit.CHERRY, 100),
@@ -39,6 +40,7 @@ class Collectibles():
         total_pacgum (int): Number of pacgums placed at initialization.
         pacgum_eaten (int): Number of pacgums eaten so far.
     """
+
     # ------------------------------------------------------------------
     # Setup
     # ------------------------------------------------------------------
@@ -59,9 +61,9 @@ class Collectibles():
         self.pacgum: set[tuple[int, int]] = self._init_pacgums()
         self.super_gums: set[tuple[int, int]] = set(CellRole.super_gums())
 
+        self.fruit_state = FruitState.WAITING
         self.fruit_cell: tuple[int, int] = CellRole.FRUIT_SPAWN.value
-        self.fruit_visible = False
-        self.fruit_time_left = 0.0
+        self.fruit_lifetime = random.uniform(*FRUIT_LIFETIME)
 
         self.total_pacgum = len(self.pacgum)
         self.pacgum_eaten = 0
@@ -107,22 +109,47 @@ class Collectibles():
     # ------------------------------------------------------------------
     # Update
     # ------------------------------------------------------------------
-    def update(self, dt: float, level: int) -> None:
-        self._fruit_state(dt)
-        if self.fruit_visible:
-            self.fruit_time_left += dt
+    def update(self, dt: float) -> None:
+        """Advance the fruit by one time step.
 
-    def _fruit_state(self, dt: float) -> None:
-        ...
+        Do nothing once the fruit state is ``FruitState.DONE``. While the
+        fruit is active, decrease its remaining lifetime by ``dt``. Then
+        move the fruit to its next state if its condition is met.
+
+        Args:
+            dt: Time elapsed since the previous update (assumed to be in
+                seconds).
+        """
+        if self.fruit_state is FruitState.DONE:
+            return
+        if self.fruit_state is FruitState.ACTIVE:
+            self.fruit_lifetime -= dt
+        self._update_fruit()
+
+    def _update_fruit(self) -> None:
+        """Move the fruit to its next state when its condition is met.
+
+        A waiting fruit becomes active once at least half of the pacgums
+        have been eaten. An active fruit becomes done once its
+        lifetime is zero or less. Log each change. In any other case,
+        leave the state unchanged.
+        """
+        if (self.fruit_state is FruitState.WAITING
+                and self.pacgum_eaten * 2 >= self.total_pacgum):
+            self.fruit_state = FruitState.ACTIVE
+        elif (self.fruit_state is FruitState.ACTIVE
+                and self.fruit_lifetime <= 0.0):
+            self.fruit_state = FruitState.DONE
 
     # ------------------------------------------------------------------
     # Player Interactions
     # ------------------------------------------------------------------
-    def eat(self, pos: tuple[int, int]) -> tuple[int, CollectibleType]:
+    def eat(self, pos: tuple[int, int], level: int) -> tuple[int, CollectibleType]:
         """Eat whatever is on a cell, removing it from the board.
 
         Args:
             pos: ``(col, row)`` cell the player has reached.
+            level: Current level
 
         Returns:
             The points earned and the kind of collectible eaten, or
@@ -133,8 +160,9 @@ class Collectibles():
             return self._pacgum(pos)
         elif pos in self.super_gums:
             return self._super_gum(pos)
-        elif pos == self.fruit_cell and self.fruit_visible:
-            return self._fruit()
+        elif pos == self.fruit_cell \
+            and self.fruit_state == FruitState.ACTIVE:
+            return self._fruit(level)
 
         return 0, CollectibleType.NONE
 
@@ -164,14 +192,15 @@ class Collectibles():
         self.super_gums.remove(pos)
         return self.config.super_pacgum_points, CollectibleType.SUPER_PACGUM
 
-    def _fruit(self) -> tuple[int, CollectibleType]:
+    def _fruit(self, level: int) -> tuple[int, CollectibleType]:
         """Eat the fruit and turn it invisible
 
         Returns:
             Zero points for now, and ``CollectibleType.FRUIT``.
         """
-        self.fruit_visible = False
-        return 0, CollectibleType.FRUIT
+        self.fruit_state = FruitState.DONE
+        _, score = self.fruit_for_level(level)
+        return score, CollectibleType.FRUIT
 
     # ------------------------------------------------------------------
     # Helpers

@@ -94,6 +94,11 @@ class Fruit(IntEnum):
     KEY = 7
 
 
+class FruitState(Enum):
+    WAITING = auto()
+    ACTIVE = auto()
+    DONE = auto()
+
 class CellRole(Enum):
     """Fixed cells of the maze layout, each as a ``(col, row)`` tuple."""
     PLAYER_SPAWN = (MAZE_COLS // 2, MAZE_ROWS // 2)

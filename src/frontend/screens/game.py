@@ -30,7 +30,7 @@ class Game(Screen):
 
         # Renderers
         self.maze_renderer = MazeRenderer(assets)
-        self.collectibles_renderer = CollectiblesRenderer(assets)
+        self.coll_renderer = CollectiblesRenderer(assets)
         self.player_renderer = PlayerRenderer(assets)
         self.ghost_renderer = GhostRenderer(assets)
         self.hud_renderer = HudRenderer(assets)
@@ -41,7 +41,7 @@ class Game(Screen):
         self.lives = config.lives
         self.score = 0
         self.highscore = highscore
-        self.fruits_collected: list[Fruit] = [Fruit.APPLE] * 7  # temp
+        self.fruits_collected: list[Fruit] = []
 
         # Level
         self.level = Level(self.current_level)
@@ -185,6 +185,7 @@ class Game(Screen):
         self._update_player(dt)
         self._update_ghosts(dt)
         self._check_collisions()
+        self._update_collectibles(dt)
         return self._update_level(dt)
 
     def _update_player(self, dt: float) -> None:
@@ -201,11 +202,15 @@ class Game(Screen):
         self.player.update(dt, self.level)
 
         for cell in self.player.cells_reached:
-            points, kind = self.collectibles.eat(cell)
+            points, kind = self.collectibles.eat(cell,
+                                                 self.current_level)
             self.score += points
             if kind is CollectibleType.SUPER_PACGUM:
                 for ghost in self.ghosts:
                     ghost.frighten()
+            elif kind is CollectibleType.FRUIT:
+                fruit, _ = self.collectibles.fruit_for_level(self.current_level)
+                self.fruits_collected.append(fruit)
 
         if self.player.finish_dead():
             self.lives -= 1
@@ -249,6 +254,15 @@ class Game(Screen):
                 elif ghost.state is GhostState.CHASING:
                     self.player.die()
                     return
+
+    def _update_collectibles(self, dt: float) -> None:
+        """Advance the collectibles by one time step.
+
+        Args:
+            dt: Time elapsed since the previous update (assumed to be in
+                seconds).
+        """
+        self.collectibles.update(dt)
 
     def _update_level(self, dt: float) -> ScreenAction:
         """Update the level and report whether the screen must change.
@@ -296,8 +310,9 @@ class Game(Screen):
 
     def _display_collectibles(self, surface: pygame.Surface) -> None:
         """Draw the collectibles of the level on the window"""
-        self.collectibles_renderer.display_collectibles(surface,
-                                                        self.collectibles)
+        self.coll_renderer.display_collectibles(surface,
+                                                self.collectibles,
+                                                self.current_level)
 
     def _draw_player(self, surface: pygame.Surface) -> None:
         """Draw the player at its current position on the window"""

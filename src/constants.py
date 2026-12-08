@@ -35,3 +35,6 @@ FRUIT_SHEET_COLS: int = 4
 # Arcade screen settings
 ARCADE_WIDTH = 672
 ARCADE_HEIGHT = 864
+
+# Fruit settings
+FRUIT_LIFETIME = (9.0, 10.0)
