@@ -6,6 +6,8 @@ import pygame
 
 from ...backend import (
     CellRole,
+    Cheat,
+    CheatCodes,
     Collectibles,
     CollectibleType,
     DevLog,
@@ -40,7 +42,7 @@ class Game(Screen):
     # Setup
     # ------------------------------------------------------------------
     def __init__(self, assets: AssetsLoader, config: GameConfig,
-                 highscore: int, dev_log: DevLog) -> None:
+                 highscore: int, dev_log: DevLog, cheats: CheatCodes) -> None:
         super().__init__(assets, dev_log)
         self.config = config
         self.assets = assets
@@ -59,6 +61,7 @@ class Game(Screen):
         self.score = 0
         self.highscore = highscore
         self.fruits_collected: list[Fruit] = []
+        self.cheats = cheats
 
         # Level
         self.level = Level(self.current_level)
@@ -239,7 +242,7 @@ class Game(Screen):
         """Resolve every ghost touching the player this frame.
 
         What happens depends on the ghost's state:
-        CHASING: the player dies and the check stops.
+        CHASING: the player dies (unless IMMORTAL is on) and the check stops.
         FRIGHTENED: the ghost is eaten and ``ghost_points`` are added to the
         score. The check goes on, so more ghosts can be eaten.
         EATEN: nothing, eyes are harmless.
@@ -255,6 +258,8 @@ class Game(Screen):
                     ghost.eat()
                     self.score += self.config.ghost_points
                 elif ghost.state is GhostState.CHASING:
+                    if self.cheats.is_active(Cheat.IMMORTAL):
+                        continue
                     self.player.die()
                     return
 
