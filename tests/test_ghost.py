@@ -225,6 +225,11 @@ class TestEaten:
         ghost.update(0.01, level, ghost.home)
         assert ghost.state is GhostState.CHASING
 
+    def test_frighten_ignoes_eaten(self, ghost: Ghost) -> None:
+        ghost.eat()
+        ghost.frighten()
+        assert ghost.state is GhostState.EATEN
+
 
 # Straight corridor of 4 cells, closed at both ends:
 #   (0, 0) only exit RIGHT ... (3, 0) only exit LEFT
