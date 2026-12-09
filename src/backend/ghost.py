@@ -253,6 +253,20 @@ class Ghost:
         self.state = GhostState.FRIGHTENED
         self.frightened_timer = self.FRIGHTENED_DURATION
 
+    def update_fear(self, dt: float) -> None:
+        """Count down the fear and go back to chasing when it runs out.
+
+        Called by ``update`` every step and on its own while the ghosts are
+        frozen, so frozen ghosts don't stay frightened forever.
+
+        Args:
+            dt: Time elapsed since the previous update, in seconds.
+        """
+        if self.state is GhostState.FRIGHTENED:
+            self.frightened_timer -= dt
+            if self.frightened_timer <= 0:
+                self.state = GhostState.CHASING
+
     def update(self, dt: float, level: Level,
                chase_cell: tuple[int, int]) -> None:
         """Move the ghost for a time step.
@@ -264,10 +278,7 @@ class Ghost:
             dt: Time elapsed since the previous update, in seconds.
             level: Level used to look up walls.
         """
-        if self.state is GhostState.FRIGHTENED:
-            self.frightened_timer -= dt
-            if self.frightened_timer <= 0:
-                self.state = GhostState.CHASING
+        self.update_fear(dt)
 
         speed = (self.EATEN_SPEED if self.state is GhostState.EATEN
                  else self.speed)
