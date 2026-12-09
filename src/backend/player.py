@@ -32,6 +32,8 @@ class Player():
     TURN_TOLERANCE_PX = 10   # How early before a center a turn may happen
     DEATH_DURATION = 1.0  # Seconds
 
+    ZOOM_FACTOR = 2  # Extra speed for cheat code
+
     # ------------------------------------------------------------------
     # Setup
     # ------------------------------------------------------------------
@@ -62,7 +64,7 @@ class Player():
     # ------------------------------------------------------------------
     # Update
     # ------------------------------------------------------------------
-    def update(self, dt: float, level: Level) -> None:
+    def update(self, dt: float, level: Level, zoom: bool = False) -> None:
         """Move the player for a time step, stopping at walls and turning.
 
         Clear ``cells_reached``. If the player is dead
@@ -81,13 +83,15 @@ class Player():
             dt: Time elapsed since the previous update (assumed to be in
                 seconds).
             level: Level used to look up walls.
+            zoom: Boolean flag for active cheat code.
         """
         self.cells_reached.clear()
 
         if self.state == PlayerState.DEAD:
             self.death_timer += dt
             return
-        remaining = self.speed * dt * TILE_PX
+        speed = self.speed * self.ZOOM_FACTOR if zoom else self.speed
+        remaining = speed * dt * TILE_PX
 
         while remaining > 0 and self.direction != Dir.NONE:
             if self._stop_at_wall(level):
