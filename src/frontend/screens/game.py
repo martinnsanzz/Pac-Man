@@ -218,7 +218,8 @@ class Game(Screen):
             dt: Time elapsed since the previous update (assumed to be in
                 seconds).
         """
-        self.player.update(dt, self.level)
+        zoom = self.cheats.is_active(Cheat.ZOOMZOOM)
+        self.player.update(dt, self.level, zoom)
         self._collect_reached_cells()
 
         if self.player.finish_dead():
