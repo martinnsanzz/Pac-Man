@@ -202,7 +202,9 @@ class Game(Screen):
             lives are left; the value returned by ``_advance_level`` once
             all pacgums have been eaten; otherwise ``ScreenAction.NONE``.
         """
-        self._apply_one_shots()
+        action = self._apply_one_shots()
+        if action is not ScreenAction.NONE:
+            return action
         self._update_player(dt)
         self._update_ghosts(dt)
         self._check_collisions()
@@ -382,14 +384,24 @@ class Game(Screen):
             self.player.respawn(CellRole.PLAYER_SPAWN.value)
             self.ghosts = self.init_ghosts()
 
-    def _apply_one_shots(self) -> None:
-        """Apply every one-shot cheat typed since the last frame."""
+    def _apply_one_shots(self) -> ScreenAction:
+        """Apply every one-shot cheat typed since the last frame.
+
+        Returns:
+            ``ScreenAction.WIN`` if SKIPZONE was used on the last level,
+            otherwise ``ScreenAction.NONE``.
+        """
         for cheat in self.cheats.take_pending():
             match cheat:
                 case Cheat.MORELIFE:
                     self.lives += 1
                 case Cheat.SUPERPAC:
                     self._frighten_ghosts()
+                case Cheat.SKIPZONE:
+                    action = self._advance_level()
+                    if action is not ScreenAction.NONE:
+                        return action
+        return ScreenAction.NONE
 
     def _frighten_ghosts(self) -> None:
         """Frighten every ghost, as when a super-pacgum is eaten.
