@@ -388,3 +388,13 @@ class Game(Screen):
             match cheat:
                 case Cheat.MORELIFE:
                     self.lives += 1
+                case Cheat.SUPERPAC:
+                    self._frighten_ghosts()
+
+    def _frighten_ghosts(self) -> None:
+        """Frighten every ghost, as when a super-pacgum is eaten.
+
+        Eaten ghosts are not affected (see ``Ghost.frighten``).
+        """
+        for ghost in self.ghosts:
+            ghost.frighten()
