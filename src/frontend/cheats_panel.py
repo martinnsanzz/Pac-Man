@@ -28,6 +28,7 @@ class CheatsPanel:
     # Content: cheat code and what it does, in display order
     CONTENT: dict[str, str] = {
         "IMMORTAL": "Ghosts can't hurt you",
+        "FREEZEUP": "Freeze all the ghosts",
         "SKIPZONE": "Skip the current level",
         "MORELIFE": "Extra life",
         "ZOOMZOOM": "Pac-Man moves faster",

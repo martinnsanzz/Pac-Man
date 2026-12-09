@@ -229,8 +229,14 @@ class Game(Screen):
 
         Move the ghosts chasing the current position of pac-man at each
         intersection.
+        If pac-man death animation is on or Cheat.FREEZEUP is active the
+        ghosts don't move but their fear still counts down.
         """
         if self.player.state is PlayerState.DEAD:
+            return
+        if self.cheats.is_active(Cheat.FREEZEUP):
+            for ghost in self.ghosts:
+                ghost.update_fear(dt)
             return
         player_cell = TileMap.pixel_to_tile(self.player.pos_x,
                                             self.player.pos_y)
