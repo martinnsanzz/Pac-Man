@@ -50,3 +50,30 @@ class TestToggles:
         cheats.submit("/" + "ZOOMZOOM")
         cheats.submit("/" + "NOCHEATS")
         assert cheats.active == set()
+
+
+class TestOneShots:
+    """Validation of the pending one-shot cheats."""
+
+    def test_one_shot_is_pending(self, cheats: CheatCodes) -> None:
+        cheats.submit("/MORELIFE")
+        assert cheats.pending == [Cheat.MORELIFE]
+
+    def test_take_empties(self, cheats: CheatCodes) -> None:
+        cheats.submit("/MORELIFE")
+        assert cheats.take_pending() == [Cheat.MORELIFE]
+        assert cheats.take_pending() == []
+
+    def test_toggle_never_pending(self, cheats: CheatCodes) -> None:
+        cheats.submit("/IMMORTAL")
+        assert cheats.pending == []
+
+    def test_typed_twice_twice(self, cheats: CheatCodes) -> None:
+        cheats.submit("/MORELIFE")
+        cheats.submit("/MORELIFE")
+        assert cheats.take_pending() == [Cheat.MORELIFE, Cheat.MORELIFE]
+
+    def test_nocheats_clears_pending(self, cheats: CheatCodes) -> None:
+        cheats.submit("/MORELIFE")
+        cheats.submit("/NOCHEATS")
+        assert cheats.pending == []

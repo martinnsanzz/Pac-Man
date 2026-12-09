@@ -202,6 +202,7 @@ class Game(Screen):
             lives are left; the value returned by ``_advance_level`` once
             all pacgums have been eaten; otherwise ``ScreenAction.NONE``.
         """
+        self._apply_one_shots()
         self._update_player(dt)
         self._update_ghosts(dt)
         self._check_collisions()
@@ -380,3 +381,10 @@ class Game(Screen):
         if self.lives > 0:
             self.player.respawn(CellRole.PLAYER_SPAWN.value)
             self.ghosts = self.init_ghosts()
+
+    def _apply_one_shots(self) -> None:
+        """Apply every one-shot cheat typed since the last frame."""
+        for cheat in self.cheats.take_pending():
+            match cheat:
+                case Cheat.MORELIFE:
+                    self.lives += 1

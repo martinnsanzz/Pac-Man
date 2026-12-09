@@ -11,6 +11,7 @@ class CheatCodes:
 
     Attributes:
         active: Toggle cheats that are currently on.
+        pending: One-shot cheats are never stored, applied once only.
     """
     # Cheats applied once and never stored in ``active``
     ONE_SHOTS: frozenset[Cheat] = frozenset([Cheat.SKIPZONE,
@@ -24,6 +25,7 @@ class CheatCodes:
     def __init__(self) -> None:
         """Create the cheat state with every toggle off."""
         self.active: set[Cheat] = set()
+        self.pending: list[Cheat] = []
 
     # ------------------------------------------------------------------
     # Submitting codes
@@ -52,12 +54,27 @@ class CheatCodes:
 
         if cheat is Cheat.NOCHEATS:
             self.active.clear()
-        elif cheat not in self.ONE_SHOTS:
+            self.pending = []
+        elif cheat in self.ONE_SHOTS:
+            self.pending.append(cheat)
+        else:
             if cheat not in self.active:
                 self.active.add(cheat)
             else:
                 self.active.discard(cheat)
         return cheat
+
+    def take_pending(self) -> list[Cheat]:
+        """Hand over the one-shot cheats typed since the last call.
+
+        The pending list is emptied, so each one-shot is applied once.
+
+        Returns:
+            The pending one-shots, in the order they were typed.
+        """
+        taken = self.pending
+        self.pending = []
+        return taken
 
     # ------------------------------------------------------------------
     # Queries
