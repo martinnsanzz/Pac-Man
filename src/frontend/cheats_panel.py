@@ -37,8 +37,8 @@ class CheatsPanel:
     }
 
     # Fonts
-    TITLE_FONT = "ARCADECLASSIC"
-    TITLE_SIZE = 64
+    TITLE_FONT = "SNOWBELL"
+    TITLE_SIZE = 32
     TEXT_FONT = "CAIROPIXEL"
     TEXT_SIZE = 32
 

@@ -35,16 +35,15 @@ class FontsPaths(PathsBase):
 
     Attributes:
         CRACKMAN: Path to the Crackman ``.TTF`` font.
-        ARCADECLASSIC: Path to the ARCADECLASSIC ``.TTF`` font.
-        ARCADEBUTTON: Path to the ARCADECLASSIC ``.TTF`` font.
         DIGITAL808: Path to the Digital808 ``.TTF`` font.
+        CAIROPIXEL: Path to the CairoPixel ``.ttf`` font.
+        SNOWBELL: Path to the SnowBell ``.ttf`` font.
     """
     CRACKMAN = (FONTS / "CRACKMAN" / "Crackman").with_suffix(".TTF")
-    ARCADECLASSIC = (FONTS / "ARCADECLASSIC" / "ARCADECLASSIC") \
-        .with_suffix(".TTF")
     DIGITAL808 = (FONTS / "digital808" / "Digital808").with_suffix(".TTF")
     CAIROPIXEL = (FONTS / "cairopixel" / "Cairopixel") \
         .with_suffix(".ttf")
+    SNOWBELL = (FONTS / "snowbell" / "Snowbell-Wp4g9").with_suffix(".ttf")
 
 
 class TilemapPath(PathsBase):
