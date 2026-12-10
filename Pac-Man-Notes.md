@@ -503,7 +503,7 @@ Output goes to `dist/` (the result), `build/` (temp files) and `<name>.spec` (th
 |---|---|
 | `-F` / `--onefile` | one executable |
 | `-D` / `--onedir` | folder bundle (default) |
-| `-w` / `--windowed` | no console window (use for games) |
+| `--noconsole` | no console window (use for games) |
 | `-n NAME` | name of the app and the output |
 | `--add-data "src:dest"` | bundle files or folders (`;` instead of `:` on Windows) |
 | `--icon FILE` | app icon (`.ico` on Windows, `.icns` on macOS) |
@@ -541,3 +541,79 @@ A Python-like file with the full recipe (entry script, data files, hidden import
 - **Crash with `--windowed` and no message:** build without `-w` first to see the traceback in the terminal.
 - **Antivirus false positives:** more common with `--onefile`. Onedir is safer, and also starts faster.
 - **Stale results:** run with `--clean` and delete `build/` and `dist/`.
+
+### PyInstaller spec files
+
+## What it is
+- A Python-based config file that PyInstaller reads to build the executable.
+- It stores the build settings (name, icon, data files...), so you don't retype a long command.
+
+## Generate one
+- Run `pyinstaller` with `--name`, `--specpath` and your script. This writes a `.spec` with defaults.
+- Treat the result as a starting point and edit it.
+
+## Structure
+
+| Section | Purpose |
+|---|---|
+| `block_cipher` | Encryption setting, `None` by default |
+| `Analysis` | Entry script plus inputs (`pathex`, `binaries`, `datas`, `hiddenimports`, `excludes`) |
+| `PYZ` | Compressed archive of the Python modules |
+| `EXE` | The executable itself (name, console, icon, upx...) |
+| `COLLECT` | Gathers exe, binaries and data into the output folder (onedir layout) |
+| `BUNDLE` | macOS `.app` section (not covered in the article) |
+
+## Key options
+
+### Analysis
+
+| Option | Meaning |
+|---|---|
+| `pathex` | Directories to search for modules, usually the script's folder |
+| `binaries` | Extra binary files, placed next to the exe at runtime |
+| `datas` | List of `(source, destination)` tuples |
+| `hiddenimports` | Modules PyInstaller can't detect (dynamic imports) |
+| `excludes` | Modules to leave out (smaller size, fewer conflicts) |
+| `noarchive` | Keep `.py` files loose instead of in an archive |
+| `win_no_prefer_redirects`, `win_private_assemblies` | Windows DLL handling |
+
+**About `datas`:**
+- A destination of `"."` puts the file in the root of the build.
+- A destination like `"./Images"` means the code must load it from that path.
+
+### EXE
+
+| Option | Meaning |
+|---|---|
+| `name` | Name of the executable |
+| `console` | `False` hides the console window (= `--noconsole`) |
+| `icon` | Path to the icon file (= `--icon`) |
+| `debug`, `strip`, `upx`, `exclude_binaries` | Build and binary handling |
+| `uac_admin` | Asks for admin rights (Windows only) |
+
+## CLI flags to spec
+
+| CLI flag | Spec equivalent |
+|---|---|
+| `--icon` | `icon=` in `EXE` |
+| `--add-data` | `datas=[(src, dst)]` in `Analysis` |
+| `--noconsole` | `console=False` in `EXE` |
+
+## Build from a spec
+
+```bash
+pyinstaller myspec.spec
+```
+
+- The article says `--onefile` still goes on the command line.
+- A reader comment says `pyinstaller --onefile file.spec` errors out. Check your version's docs.
+- In practice, onefile is set inside the spec: pass `a.binaries` and `a.datas` directly into `EXE` and remove `COLLECT`.
+
+## Gotchas
+- **Windows paths:** use forward slashes or escaped backslashes.
+- **`cipher` / `block_cipher`:** behaviour varies by version, and the article's examples don't match the default template. Trust the official docs.
+- **Version control:** keep the `.spec` file in git.
+
+## For my Pac-Man project (macOS)
+- `.ico` is Windows-only. macOS needs `.icns`, or Pillow installed so PyInstaller can convert it.
+- The spec is plain Python, so you can pick the icon by platform with `sys.platform`.

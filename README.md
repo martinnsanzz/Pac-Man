@@ -238,6 +238,13 @@ This is a list of multiple resources use throughout the life-cycle of the projec
 - [How to create a text input box with Pygame](https://www.geeksforgeeks.org/python/how-to-create-a-text-input-box-with-pygame/)
 - [Pygame - Character Animation](https://www.geeksforgeeks.org/python/pygame-character-animation/)
 
+#### Pyinstaller
+- [A Guide to Python Packaging](https://www.the-odd-dataguy.com/en/blog/2026/03/24/python-package-how-to/)
+- [Four Ways to Package a Python Project into an executable EXE program](https://medium.com/@tubelwj/four-ways-to-package-a-python-project-into-an-executable-exe-program-fe75b079ee84)
+- [PyInstaller vs Nuitka](https://medium.com/@mpyatishev/python-on-the-go-pyinstaller-and-nuitka-d76e18650763)
+- [Pyinstaller Spec File Tutorial](https://coderslegacy.com/pyinstaller-spec-file-tutorial/)
+- [Pyinstaller docs](https://pyinstaller.org/en/stable/index.html)
+
 ### 😺 GitHub
 - [GitHub Branching Name Best Practices](https://dev.to/jps27cse/github-branching-name-best-practices-49ei)
 - [GitHub Issues Documentation](https://docs.github.com/en/issues)
@@ -250,9 +257,6 @@ This is a list of multiple resources use throughout the life-cycle of the projec
 - [The Pac-Man Dossier by Jamey Pittman](https://pacman.holenet.info/)
 - [Input buffering](https://www.geeksforgeeks.org/compiler-design/input-buffering-in-compiler-design/)
 - [How To Play](https://pacmanonline.org/guide)
-- [A Guide to Python Packaging](https://www.the-odd-dataguy.com/en/blog/2026/03/24/python-package-how-to/)
-- [Four Ways to Package a Python Project into an executable EXE program](https://medium.com/@tubelwj/four-ways-to-package-a-python-project-into-an-executable-exe-program-fe75b079ee84)
-- [PyInstaller vs Nuitka](https://medium.com/@mpyatishev/python-on-the-go-pyinstaller-and-nuitka-d76e18650763)
 
 ## 🤖 AI Usage
 
