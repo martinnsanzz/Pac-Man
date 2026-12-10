@@ -377,3 +377,19 @@ class TestUpdate:
         ghost.update(1.0, level, ghost.home)
         assert (ghost.pos_x, ghost.pos_y) == start
         assert ghost.direction is Dir.NONE
+
+class TestFrightenedSettings:
+    """Validation of ``Ghost.frightened_settings``."""
+
+    @pytest.mark.parametrize("level, expected", [
+        (1, (6.0, 5)),
+        (5, (2.0, 5)),
+        (6, (5.0, 5)),
+        (9, (1.0, 3)),
+        (10, (0.0, 0)),
+        (19, (0.0, 0)),
+        (100, (0.0, 0)),
+    ])
+    def test_settings_per_level(self, level: int,
+                                expected: tuple[float, int]) -> None:
+        assert Ghost.frightened_settings(level) == expected

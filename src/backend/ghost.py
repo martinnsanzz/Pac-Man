@@ -4,7 +4,7 @@ import random
 
 
 # Local modules
-from ..constants import MAZE_COLS, MAZE_ROWS, TILE_PX
+from ..constants import MAZE_COLS, MAZE_ROWS, TILE_PX, FRIGHTENED_TABLE
 from .enums import Dir, GhostState, GhostStyle
 from .level import Level
 from .tilemap import TileMap
@@ -119,6 +119,23 @@ class Ghost:
         col_gap = to_cell[0] - from_cell[0]
         row_gap = to_cell[1] - from_cell[1]
         return col_gap * col_gap + row_gap * row_gap
+
+    @staticmethod
+    def frightened_settings(level: int) -> tuple[float, int]:
+        """Return how long ghosts stay frightened on ``level`` and how often
+        they flash.
+
+        Levels past the end of ``FRIGHTENED_TABLE`` use its last entry.
+
+        Args:
+            level: Current level, starting at 1.
+
+        Returns:
+            A tuple ``(seconds, flashes)``. ``0`` seconds means ghosts are
+            not frightened at all on that level.
+        """
+        index = min(level, len(FRIGHTENED_TABLE)) - 1
+        return FRIGHTENED_TABLE[index]
 
     def _maze_distances(self,
                         level: Level,
