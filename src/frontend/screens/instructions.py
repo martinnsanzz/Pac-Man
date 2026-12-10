@@ -5,8 +5,6 @@ import pygame
 from ..assets import AssetsLoader
 from .screen import Screen, ScreenAction
 
-# TODO: read values of pacgums from config
-
 # One rendered line: (key text, description text)
 Row = tuple[pygame.Surface, pygame.Surface]
 

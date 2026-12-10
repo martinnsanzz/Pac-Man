@@ -1,10 +1,10 @@
 # Installed modules
 import pygame
 
-from ..assets import AssetsLoader
 
 # Local modules
 from .screen import Screen, ScreenAction
+from ..assets import AssetsLoader
 
 
 class MainMenu(Screen):
@@ -18,11 +18,26 @@ class MainMenu(Screen):
     UP_KEYS = (pygame.K_UP, pygame.K_w)
     DOWN_KEYS = (pygame.K_DOWN, pygame.K_s)
 
-    # Title
-    TITLE_TEXT = "PAC MAN"
+    # Title panel
     TITLE_COLOR = (255, 255, 0)
     TITLE_SHADOW = (120, 100, 0)
-    TITLE_Y = 0.30            # title height as a fraction of the screen
+    TITLE_Y = 0.20              # panel centre height, fraction of the screen
+    PANEL_SIZE = (600, 280)     # (width, height) in pixels
+
+    # Fonts
+    TITLE_FONT = "SNOWBELL"
+    SUBTITLE_FONT = "SNOWBELL"
+
+    # Title text
+    TITLE_LABEL = "PAC-MAN"
+    TITLE_FONT_SIZE = 80
+    TITLE_SHADOW_OFFSET = 6
+    TITLE_TEXT_Y = 0.38         # text centre, fraction of the panel height
+
+    # Subtitle
+    SUBTITLE_LABEL = "Daniel & Martin"
+    SUBTITLE_FONT_SIZE = 32
+    SUBTITLE_TEXT_Y = 0.68      # text centre, fraction of the panel height
 
     # Options
     OPTIONS_Y = 0.55          # first option height, fraction of the screen
@@ -45,6 +60,15 @@ class MainMenu(Screen):
             ("Instructions", ScreenAction.INSTRUCTIONS),
             ("Exit", ScreenAction.QUIT))
         self.selected: int = 0
+
+        # Logo Setup
+        big = assets.get_font(self.TITLE_FONT, self.TITLE_FONT_SIZE)
+        small = assets.get_font(self.SUBTITLE_FONT, self.SUBTITLE_FONT_SIZE)
+        self._title = big.render(self.TITLE_LABEL, True, self.TITLE_COLOR)
+        self._title_shadow = big.render(self.TITLE_LABEL, True,
+                                        self.TITLE_SHADOW)
+        self._subtitle = small.render(self.SUBTITLE_LABEL, True,
+                                      self.TEXT_COLOR)
 
     # ------------------------------------------------------------------
     # Events
@@ -91,12 +115,28 @@ class MainMenu(Screen):
         Args:
             surface: The pygame surface to be drawn on.
         """
-        width, height = surface.get_size()
-        self.draw_title(surface, self.TITLE_TEXT, self.title_font,
-                        self.TITLE_COLOR,
-                        (width // 2, int(height * self.TITLE_Y)),
-                        shadow_color=self.TITLE_SHADOW)
+        self._draw_banner(surface)
         self._draw_options(surface)
+
+    def _draw_banner(self, surface: pygame.Surface) -> None:
+        """Draw the title panel in the same style as the buttons.
+
+        Args:
+            surface: The pygame surface to be drawn on.
+        """
+        width, height = surface.get_size()
+        panel = pygame.Rect((0, 0), self.PANEL_SIZE)
+        panel.center = (width // 2, int(height * self.TITLE_Y))
+        pygame.draw.rect(surface, self.TITLE_COLOR, panel, width=2)
+
+        off = self.TITLE_SHADOW_OFFSET
+        title_rect = self._title.get_rect(
+            center=(panel.centerx, panel.top + int(panel.height * 0.38)))
+        surface.blit(self._title_shadow, title_rect.move(off, off))
+        surface.blit(self._title, title_rect)
+
+        surface.blit(self._subtitle, self._subtitle.get_rect(
+            center=(panel.centerx, panel.top + int(panel.height * 0.68))))
 
     def _draw_options(self, surface: pygame.Surface) -> None:
         """Draw every option as an outlined button, highlighting the
