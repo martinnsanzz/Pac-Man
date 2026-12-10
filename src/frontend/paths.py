@@ -1,10 +1,6 @@
 # Built-in modules
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[2]
-ASSETS = ROOT / "assets"
-HUD = ASSETS / "hud"
-FONTS = ASSETS / "fonts"
+import sys
 
 
 class PathsBase():
@@ -13,6 +9,12 @@ class PathsBase():
     Subclasses declare ``pathlib.Path`` class attributes. Call
     ``validate()`` on a subclass to check that those files exist on disk.
     """
+
+    ROOT = Path(getattr(sys, "_MEIPASS", Path.cwd()))
+    ASSETS = ROOT / "assets"
+    FONTS = ASSETS / "fonts"
+    HUD = ASSETS / "hud"
+
     @classmethod
     def validate(cls) -> list[str]:
         """Return a description of each missing path declared on the class.
@@ -25,7 +27,7 @@ class PathsBase():
             not exist, with the path relative to ``ROOT`` in POSIX form. The
             list is empty when every path exists.
         """
-        return [f"{name}: {value.relative_to(ROOT).as_posix()}"
+        return [f"{name}: {value.relative_to(cls.ROOT).as_posix()}"
                 for name, value in vars(cls).items()
                 if isinstance(value, Path) and not value.exists()]
 
@@ -38,10 +40,12 @@ class FontsPaths(PathsBase):
         CAIROPIXEL: Path to the CairoPixel ``.ttf`` font.
         SNOWBELL: Path to the SnowBell ``.ttf`` font.
     """
-    DIGITAL808 = (FONTS / "digital808" / "Digital808").with_suffix(".TTF")
-    CAIROPIXEL = (FONTS / "cairopixel" / "Cairopixel") \
+    DIGITAL808 = (PathsBase.FONTS / "digital808" / "Digital808") \
+        .with_suffix(".TTF")
+    CAIROPIXEL = (PathsBase.FONTS / "cairopixel" / "Cairopixel") \
         .with_suffix(".ttf")
-    SNOWBELL = (FONTS / "snowbell" / "Snowbell-Wp4g9").with_suffix(".ttf")
+    SNOWBELL = (PathsBase.FONTS / "snowbell" / "Snowbell-Wp4g9") \
+        .with_suffix(".ttf")
 
 
 class TilemapPath(PathsBase):
@@ -50,7 +54,7 @@ class TilemapPath(PathsBase):
     Attributes:
         TILEMAP: Path to the tilemap ``.png`` file.
     """
-    TILEMAP = (ASSETS / "tilemap" / "tilemap").with_suffix(".png")
+    TILEMAP = (PathsBase.ASSETS / "tilemap" / "tilemap").with_suffix(".png")
 
 
 class HudPaths(PathsBase):
@@ -59,7 +63,8 @@ class HudPaths(PathsBase):
     Attributes:
         LIVE: Path to hud live symbol ``.png`` file.
     """
-    LIVE = (HUD / "live").with_suffix(".png")
+
+    LIVE = (PathsBase.HUD / "live").with_suffix(".png")
 
 
 class SpritesPaths(PathsBase):
@@ -79,20 +84,27 @@ class SpritesPaths(PathsBase):
         GHOST_SCARED: Path to the scared ghost spritesheet ``.png`` file.
         GHOST_EATEN: Path to the eaten ghost spritesheet ``.png`` file.
     """
-    PAC_MAN_MOVING = (ASSETS / "player" /
+    PAC_MAN_MOVING = (PathsBase.ASSETS / "player" /
                       "PacMan-Moving-SpriteSheet").with_suffix(".png")
-    PAC_MAN_DEAD = (ASSETS / "player" /
+    PAC_MAN_DEAD = (PathsBase.ASSETS / "player" /
                     "PacMan-Dead-SpriteSheet").with_suffix(".png")
-    FRUITS = (ASSETS / "collectibles" /
+    FRUITS = (PathsBase.ASSETS / "collectibles" /
               "Fruits-SpriteSheet").with_suffix(".png")
-    PAC_GUM = (ASSETS / "collectibles" / "Pac-Gum").with_suffix(".png")
-    SUPER_GUM = (ASSETS / "collectibles" /
+    PAC_GUM = (PathsBase.ASSETS / "collectibles" / "Pac-Gum") \
+        .with_suffix(".png")
+    SUPER_GUM = (PathsBase.ASSETS / "collectibles" /
                  "Super-Gum-SpriteSheet").with_suffix(".png")
-    BLINKY = (ASSETS / "ghost" / "Blinky-SpriteSheet").with_suffix(".png")
-    CLYDE = (ASSETS / "ghost" / "Clyde-SpriteSheet").with_suffix(".png")
-    INKY = (ASSETS / "ghost" / "Inky-SpriteSheet").with_suffix(".png")
-    PINKY = (ASSETS / "ghost" / "Pinky-SpriteSheet").with_suffix(".png")
-    GHOST_SCARED = (ASSETS / "ghost" /
-                    "Ghost-Scared-SpriteSheet").with_suffix(".png")
-    GHOST_EATEN = (ASSETS / "ghost" /
-                   "Ghost-Eaten-SpriteSheet").with_suffix(".png")
+    BLINKY = (PathsBase.ASSETS / "ghost" / "Blinky-SpriteSheet") \
+        .with_suffix(".png")
+    CLYDE = (PathsBase.ASSETS / "ghost" / "Clyde-SpriteSheet") \
+        .with_suffix(".png")
+    INKY = (PathsBase.ASSETS / "ghost" / "Inky-SpriteSheet") \
+        .with_suffix(".png")
+    PINKY = (PathsBase.ASSETS / "ghost" / "Pinky-SpriteSheet") \
+        .with_suffix(".png")
+    GHOST_SCARED = (PathsBase.ASSETS / "ghost" /
+                    "Ghost-Scared-SpriteSheet") \
+        .with_suffix(".png")
+    GHOST_EATEN = (PathsBase.ASSETS / "ghost" /
+                   "Ghost-Eaten-SpriteSheet") \
+        .with_suffix(".png")
