@@ -378,6 +378,7 @@ class TestUpdate:
         assert (ghost.pos_x, ghost.pos_y) == start
         assert ghost.direction is Dir.NONE
 
+
 class TestFrightenedSettings:
     """Validation of ``Ghost.frightened_settings``."""
 
