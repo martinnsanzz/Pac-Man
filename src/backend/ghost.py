@@ -1,10 +1,11 @@
 # Built-in modules
+from collections import deque
 import random
 
-from ..constants import MAZE_COLS, MAZE_ROWS, TILE_PX
-from .enums import Dir, GhostState, GhostStyle
 
 # Local modules
+from ..constants import MAZE_COLS, MAZE_ROWS, TILE_PX
+from .enums import Dir, GhostState, GhostStyle
 from .level import Level
 from .tilemap import TileMap
 
@@ -34,6 +35,7 @@ class Ghost:
     FRIGHTENED_DURATION = 7.0
     EATEN_SPEED = 8
 
+    UNREACHABLE = MAZE_COLS * MAZE_ROWS
     OPPOSITES = {Dir.UP: Dir.DOWN,
                  Dir.DOWN: Dir.UP,
                  Dir.LEFT: Dir.RIGHT,
@@ -45,6 +47,7 @@ class Ghost:
             Dir.RIGHT: (1, 0)}
     AMBUSH_DISTANCE = 4
     SHY_DISTANCE = 4
+    FLEE_RANGE = 6
 
     def __init__(self, home: tuple[int, int], rng: random.Random,
                  style: GhostStyle = GhostStyle.HUNTER,
@@ -117,6 +120,34 @@ class Ghost:
         row_gap = to_cell[1] - from_cell[1]
         return col_gap * col_gap + row_gap * row_gap
 
+    def _maze_distances(self,
+                        level: Level,
+                        start: tuple[int, int]) -> dict[tuple[int, int], int]:
+        """Return how many steps each reachable cell is from ``start``.
+
+        BFS through the open sides of the cells, so a distance is the length
+        of the shortest path in the maze.
+
+        Args:
+            level: Level used to look up walls.
+            start: Cell the distances are measured from, as ``(col, row)``.
+
+        Returns:
+            A dict from each reachable cell to its number of steps from
+            ``start``. Cells that cannot be reached are not in it.
+        """
+        distances = {start: 0}
+        queue = deque([start])
+        while queue:
+            cell = queue.popleft()
+            for direction in self.open_directions(level, *cell):
+                col_step, row_step = self.OFFSETS[direction]
+                next_cell = (cell[0] + col_step, cell[1] + row_step)
+                if next_cell not in distances:
+                    distances[next_cell] = distances[cell] + 1
+                    queue.append(next_cell)
+        return distances
+
     def chase_cell(self, player_cell: tuple[int, int],
                    player_direction: Dir) -> tuple[int, int]:
         """Return the cell this ghost heads for, based on its style.
@@ -146,6 +177,8 @@ class Ghost:
 
                 column = player_col + col_step * self.AMBUSH_DISTANCE
                 row = player_row + row_step * self.AMBUSH_DISTANCE
+                column = min(max(column, 0), MAZE_COLS - 1)
+                row = min(max(row, 0), MAZE_ROWS - 1)
                 return (column, row)
             case GhostStyle.WANDERER:
                 return (self.rng.randrange(MAZE_COLS),
@@ -185,8 +218,8 @@ class Ghost:
 
         Excludes the way back unless it is the only exit (dead end).
         Among the remaining directions, keeps the ones whose next cell is
-        closest to ``chase_cell`` or farthest from it when the ghost is
-        frightened and picks one of them at random.
+        closest to ``chase_cell``. Frightened ghosts flee only when player is
+        whitin ``FLEE_RANGE`` steps, otherwise they wander randomly.
 
         Args:
             level: Level used to look up walls.
@@ -204,12 +237,16 @@ class Ghost:
         if len(candidates) > 1 and back in candidates:
             candidates.remove(back)
 
+        maze = self._maze_distances(level, chase_cell)
+        player_far = maze.get((col, row), self.UNREACHABLE) > self.FLEE_RANGE
+        if self.state is GhostState.FRIGHTENED and player_far:
+            return self.rng.choice(candidates)
         distances: dict[Dir, int] = {}
         for direction in candidates:
             col_step, row_step = self.OFFSETS[direction]
             next_cell = (col + col_step, row + row_step)
-            distances[direction] = self._distance_squared(next_cell,
-                                                          chase_cell)
+            distances[direction] = maze.get(next_cell, self.UNREACHABLE)
+
         pick = max if self.state is GhostState.FRIGHTENED else min
         best = pick(distances.values())
         best_directions = [direction for direction, distance in
