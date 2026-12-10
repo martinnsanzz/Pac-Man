@@ -14,6 +14,7 @@ PURPLE				:= \033[1;95m
 CYAN				:= \033[1;96m
 
 # ------------------ Tools  ------------------ #
+OS					:= $(shell uname -s)
 VENV				:= .venv
 UV					:= uv
 RUN_COMM			:= ${UV} run python
@@ -22,6 +23,7 @@ DEBUGGER			:= pdb
 # ------------------ Variables  ------------------ #
 ENTRY				:= pac-man.py
 CONFIG				:= config.json
+SPEC				:= pac-man.spec
 
 # ------------------ Flags ------------------ #
 MYPY_FLAGS			:= . --warn-return-any --warn-unused-ignores \
@@ -29,12 +31,15 @@ MYPY_FLAGS			:= . --warn-return-any --warn-unused-ignores \
 						--check-untyped-defs --explicit-package-bases
 
 MYPY_STRICT_FLAGS	:= . --strict --explicit-package-bases
+PYINSTALLER_FLAGS	:= --clean --noconfirm --log-level ERROR
 
 # ------------------ Commands ------------------ #
 help:
 	@echo "$(YELLOW)Available Commands:$(RESET)"
 	@echo "$(CYAN)  install	->$(RESET) Sync the virtual environment from uv.lock"
 	@echo "$(CYAN)  run		->$(RESET) Run Pac-Man program"
+	@echo "$(CYAN)  package	->$(RESET) Builds the app from '$(SPEC)'"
+	@echo "$(CYAN)  zip		->$(RESET) Zips the package '$(SPEC)'"
 	@echo "$(CYAN)  debug		->$(RESET) Run Pac-Man with pdb for debugging"
 	@echo "$(CYAN)  clean		->$(RESET) Clean repo from unwanted files "
 	@echo "$(CYAN)  fclean	->$(RESET) Remove caches and virtual environment"
@@ -57,6 +62,21 @@ install: check_uv
 run: install
 	@echo "${GREEN}\nRunning program... !!\n${RESET}"
 	@${RUN_COMM} $(ENTRY) $(CONFIG)
+
+package: install
+	@echo "${GREEN}\nBuilding the app... !!\n${RESET}"
+	@$(UV) run pyinstaller $(PYINSTALLER_FLAGS) $(SPEC)
+	@echo "${GREEN}\nDone! Find it in dist/\n${RESET}"
+
+zip: package
+	@echo "${GREEN}\nZipping the app... !!\n${RESET}"
+	@if [ "$(OS)" = "Darwin" ]; then \
+		ditto -c -k --keepParent dist/Pac-Man.app pac-man-macos.zip; \
+		echo "${GREEN}\nDone! Created pac-man-macos.zip\n${RESET}"; \
+	else \
+		cd dist && zip -r ../pac-man-linux.zip pac-man -x "*.DS_Store"; \
+		echo "${GREEN}\nDone! Created pac-man-linux.zip\n${RESET}"; \
+	fi
 
 debug: install
 	@echo "${GREEN}\nRunning program in debug mode... !!\n${RESET}"
@@ -84,14 +104,17 @@ clean:
 	@echo "${RED}Removing 'build' folder.${RESET}"
 	@rm -rf build
 
-	@echo "${RED}Removing '.spec' file.${RESET}"
-	@rm -rf *.spec
+	@echo "${RED}Removing '.zip' folder.${RESET}"
+	@rm -rf *.zip
+
 
 
 fclean: clean
 	@echo "${RED}Removing '.venv'.${RESET}"
 	@rm -rf $(VENV)
 
+	@echo "${RED}Removing '.spec' file.${RESET}"
+	@rm -rf *.spec
 
 	@echo "${YELLOW}\nMAKE SURE YOU EXIT VENV 'deactivate'.${RESET}"
 
@@ -109,4 +132,4 @@ lint-strict:
 	@echo "${YELLOW}\nRunning mypy --strict...${RESET}"
 	-@${UV} run mypy ${MYPY_STRICT_FLAGS} && echo "${GREEN}✓ mypy --strict passed${RESET}"|| true
 
-.PHONY: help install run debug clean fclean lint lint-strict
+.PHONY: help install run package debug clean fclean lint lint-strict

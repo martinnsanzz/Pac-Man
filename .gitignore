@@ -16,9 +16,9 @@ __pycache__/
 venv/
 
 # Packaging stuff
-*.spec
 build/
 dist/
+*.zip
 
 # Extra Stuff
 .DS_Store
