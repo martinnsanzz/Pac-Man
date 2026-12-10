@@ -25,10 +25,16 @@ class HudRenderer():
     PAD = 10                  # spacing between HUD elements
     COUNTER_Y_OFFSET = 5      # vertical nudge for the counters
 
-    # Text style
-    TEXT_FONT_SIZE = 48
-    NUM_FONT_SIZE = 48
-    TXT_COLOR = (255, 255, 255)
+    # Fonts (names are the keys of ``FontsPaths``)
+    TEXT_FONT = "DIGITAL808"
+    NUMBERS_FONT = "DIGITAL808"
+
+    # Font sizes
+    TEXT_FONT_SIZE = 32
+    NUM_FONT_SIZE = 64
+
+    # Colors
+    TEXT_COLOR = (255, 255, 255)
 
     # Icon limits
     MAX_LIFE_ICONS = 3        # most life icons drawn
@@ -51,8 +57,8 @@ class HudRenderer():
             assets: Loader providing the fonts, HUD icons and fruit icons.
         """
         self.assets = assets
-        self.text_font = assets.get_font("DIGITAL808", self.TEXT_FONT_SIZE)
-        self.num_font = assets.get_font("CAIROPIXEL", self.NUM_FONT_SIZE)
+        self.text_font = assets.get_font(self.TEXT_FONT, self.TEXT_FONT_SIZE)
+        self.num_font = assets.get_font(self.NUMBERS_FONT, self.NUM_FONT_SIZE)
 
     # ------------------------------------------------------------------
     # Draw
@@ -100,7 +106,7 @@ class HudRenderer():
         y = surface.get_height() - step
 
         if lives > self.MAX_LIFE_ICONS:
-            counter = self.num_font.render(f"x{lives}", True, self.TXT_COLOR)
+            counter = self.num_font.render(f"x{lives}", True, self.TEXT_COLOR)
             surface.blit(counter, (x, y - self.COUNTER_Y_OFFSET))
             x += counter.get_width() + self.PAD
 
@@ -118,7 +124,7 @@ class HudRenderer():
             last_level: Number of the final level.
         """
         level_txt = f"{current_level}/{last_level}"
-        level_info = self.num_font.render(level_txt, True, self.TXT_COLOR)
+        level_info = self.num_font.render(level_txt, True, self.TEXT_COLOR)
 
         x = surface.get_width() // 2
         y = surface.get_height() - ((self.PAD * 2) + HUD_PX)
@@ -165,8 +171,8 @@ class HudRenderer():
                 (``"topleft"``, ``"midtop"`` or ``"topright"``).
             pos: Position of the label's ``anchor`` point, in pixels.
         """
-        label_surf = self.text_font.render(label, True, self.TXT_COLOR)
-        value_surf = self.num_font.render(value, True, self.TXT_COLOR)
+        label_surf = self.text_font.render(label, True, self.TEXT_COLOR)
+        value_surf = self.num_font.render(value, True, self.TEXT_COLOR)
         label_rect = label_surf.get_rect(**{anchor: pos})
 
         value_anchor, label_point = self.STAT_ALIGN[anchor]

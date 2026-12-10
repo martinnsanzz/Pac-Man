@@ -32,7 +32,7 @@ class OverlayMenu(Screen):
     HEADLINE_SHADOW: Color = Screen.TITLE_SHADOW
 
     # Panel
-    PANEL_SIZE = (550, 250)
+    PANEL_SIZE = (500, 250)
     PANEL_COLOR: Color = (20, 20, 40)
     BORDER_COLOR: Color = (43, 95, 255)  # Same blue as the maze walls
     BORDER_WIDTH = 4
@@ -41,16 +41,20 @@ class OverlayMenu(Screen):
     CENTER_OFFSET = 15  # Content starts this far below the panel center
 
     # Title
-    TITLE_TOP_PAD = 30
+    TITLE_TOP_PAD = 5
+    OVERLAY_TITLE_FONT = "DIGITAL808"
+    OVERLAY_TITLE_SIZE = 128
 
     # Buttons
-    BUTTON_HEIGHT = 50
-    BUTTON_MIN_WIDTH = 120
+    BUTTON_HEIGHT = 40
+    BUTTON_MIN_WIDTH = 100
     BUTTON_PAD_X = 20
+    BUTTON_PAD_Y = 25
     BUTTON_GAP = 20
+    BORDER_RADIUS = 10
 
     # Fonts
-    BUTTON_FONT = "CAIROPIXEL"
+    BUTTON_FONT = "DIGITAL808"
     BUTTON_FONT_SIZE = 32
 
     # ------------------------------------------------------------------
@@ -76,6 +80,8 @@ class OverlayMenu(Screen):
 
         self.button_font = assets.get_font(self.BUTTON_FONT,
                                            self.BUTTON_FONT_SIZE)
+        self.heading_font = assets.get_font(self.OVERLAY_TITLE_FONT,
+                                            self.OVERLAY_TITLE_SIZE)
 
         # Render every label once, in its normal and its selected color.
         self._labels = [
@@ -98,14 +104,14 @@ class OverlayMenu(Screen):
                   for normal, _ in self._labels]
         total = sum(widths) + (len(widths) - 1) * self.BUTTON_GAP
         x = self.panel.centerx - total // 2
-        bottom = self.panel.bottom - self.BUTTON_GAP
+        y = self.panel.bottom - self.BUTTON_PAD_Y
 
         buttons = []
         for width in widths:
             rect = pygame.Rect(0, 0, width, self.BUTTON_HEIGHT)
-            rect.bottomleft = (x, bottom)
+            rect.bottomleft = (x, y)
             buttons.append(rect)
-            x += width + self.BUTTON_GAP
+            x += width + self.BUTTON_PAD_X
         return buttons
 
     # ------------------------------------------------------------------

@@ -26,8 +26,8 @@ class MainMenu(Screen):
 
     # Options
     OPTIONS_Y = 0.55          # first option height, fraction of the screen
-    LINE_HEIGHT = Screen.BUTTON_FONT_SIZE + 40
-    BUTTON_SIZE = (320, 56)
+    LINE_HEIGHT = Screen.BUTTON_FONT_SIZE + 50
+    BUTTON_SIZE = (350, 60)
 
     # ------------------------------------------------------------------
     # Setup
@@ -111,11 +111,10 @@ class MainMenu(Screen):
         for index, (label, _) in enumerate(self.options):
             selected = index == self.selected
             color = self.SELECTED_COLOR if selected else self.TEXT_COLOR
+            text = self.button_font.render(label, True, color)
 
             box = pygame.Rect((0, 0), self.BUTTON_SIZE)
             box.center = (width // 2, start_y + index * self.LINE_HEIGHT)
 
-            pygame.draw.rect(surface, color, box, width=2,
-                             border_radius=self.BORDER_RADIUS)
-            text = self.button_font.render(label, True, color)
+            pygame.draw.rect(surface, color, box, width=2)
             surface.blit(text, text.get_rect(center=box.center))

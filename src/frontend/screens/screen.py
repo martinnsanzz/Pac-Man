@@ -79,13 +79,14 @@ class Screen(ABC):
 
     # Fonts (names are the keys of ``FontsPaths``)
     LOGO_FONT = "CRACKMAN"
-    HEADING_FONT = "ARCADECLASSIC"  # Titles, headers and buttons
-    TEXT_FONT = "CAIROPIXEL"  # Regular text
+    HEADING_FONT = "SNOWBELL"
+    BUTTON_FONT = "SNOWBELL"
+    TEXT_FONT = "CAIROPIXEL"
 
     # Font sizes
     MAIN_TITLE_SIZE = 128  # Logo
-    PAGE_TITLE_SIZE = 72
-    SECTION_TITLE_SIZE = 44
+    PAGE_TITLE_SIZE = 64
+    SECTION_TITLE_SIZE = 32
     BUTTON_FONT_SIZE = 32
     TEXT_FONT_SIZE = 32
 
@@ -98,13 +99,12 @@ class Screen(ABC):
     HIGHLIGHT_FILL: Color = (28, 32, 38)  # Background of the selected button
 
     # Page title layout
-    TITLE_Y_RATIO = 0.02  # Top of the page title, fraction of the height
-    TITLE_GAP = 25  # Gap between the page title and the content, px
+    TITLE_Y_RATIO = 0.05  # Top of the page title, fraction of the height
+    TITLE_GAP = 42  # Gap between the page title and the content, px
 
     # Button box layout (pixels)
     BOX_PADDING_X = 80
-    BOX_PADDING_Y = 10
-    BORDER_RADIUS = 15
+    BOX_PADDING_Y = 20
     BACK_BUTTON_MARGIN = 50  # Distance of the back button from the edge
 
     # ------------------------------------------------------------------
@@ -126,7 +126,7 @@ class Screen(ABC):
                                             self.PAGE_TITLE_SIZE)
         self.section_font = assets.get_font(self.HEADING_FONT,
                                             self.SECTION_TITLE_SIZE)
-        self.button_font = assets.get_font(self.HEADING_FONT,
+        self.button_font = assets.get_font(self.BUTTON_FONT,
                                            self.BUTTON_FONT_SIZE)
         self.text_font = assets.get_font(self.TEXT_FONT,
                                          self.TEXT_FONT_SIZE)
@@ -205,7 +205,7 @@ class Screen(ABC):
         rect = text.get_rect(center=(x, y))
         box = rect.inflate(self.BOX_PADDING_X, self.BOX_PADDING_Y)
         pygame.draw.rect(surface, self.SELECTED_COLOR, box,
-                         width=2, border_radius=self.BORDER_RADIUS)
+                         width=2)
         surface.blit(text, rect)
 
     def draw_title(self, surface: pygame.Surface, text: str,
