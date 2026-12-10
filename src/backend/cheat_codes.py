@@ -53,8 +53,7 @@ class CheatCodes:
             return None
 
         if cheat is Cheat.NOCHEATS:
-            self.active.clear()
-            self.pending = []
+            self.reset()
         elif cheat in self.ONE_SHOTS:
             self.pending.append(cheat)
         else:
@@ -75,6 +74,11 @@ class CheatCodes:
         taken = self.pending
         self.pending = []
         return taken
+
+    def reset(self) -> None:
+        """Turn every toggle off and drop any pending one-shot."""
+        self.active.clear()
+        self.pending = []
 
     # ------------------------------------------------------------------
     # Queries
