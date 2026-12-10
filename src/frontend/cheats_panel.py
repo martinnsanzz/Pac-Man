@@ -32,6 +32,7 @@ class CheatsPanel:
         "SKIPZONE": "Skip the current level",
         "MORELIFE": "Extra life",
         "ZOOMZOOM": "Pac-Man moves faster",
+        "SUPERPAC": "Ghosts run away",
         "NOCHEATS": "Turn off all cheats"
     }
 

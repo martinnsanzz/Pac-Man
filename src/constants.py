@@ -61,7 +61,7 @@ ARCADE_HEIGHT = 864
 
 # Cheats info screen settings
 CHEAT_INFO_WIDTH = 500
-CHEAT_INFO_HEIGHT = 410
+CHEAT_INFO_HEIGHT = 500
 
 # Fruit settings
 FRUIT_LIFETIME = (9.0, 10.0)

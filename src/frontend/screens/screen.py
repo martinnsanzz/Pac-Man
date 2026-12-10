@@ -98,8 +98,8 @@ class Screen(ABC):
     HIGHLIGHT_FILL: Color = (28, 32, 38)  # Background of the selected button
 
     # Page title layout
-    TITLE_Y_RATIO = 0.06  # Top of the page title, fraction of the height
-    TITLE_GAP = 40  # Gap between the page title and the content, px
+    TITLE_Y_RATIO = 0.02  # Top of the page title, fraction of the height
+    TITLE_GAP = 25  # Gap between the page title and the content, px
 
     # Button box layout (pixels)
     BOX_PADDING_X = 80
