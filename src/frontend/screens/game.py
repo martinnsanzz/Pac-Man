@@ -366,8 +366,7 @@ class Game(Screen):
 
             match kind:
                 case CollectibleType.SUPER_PACGUM:
-                    for ghost in self.ghosts:
-                        ghost.frighten()
+                    self._frighten_ghosts()
                 case CollectibleType.FRUIT:
                     fruit, _ = self.collectibles.fruit_for_level(level)
                     self.fruits_collected.append(fruit)
@@ -404,9 +403,11 @@ class Game(Screen):
         return ScreenAction.NONE
 
     def _frighten_ghosts(self) -> None:
-        """Frighten every ghost, as when a super-pacgum is eaten.
+        """Frighten every ghost for the current level's duration.
 
-        Eaten ghosts are not affected (see ``Ghost.frighten``).
+        Used by super-pacgums and the SUPERPAC cheat. Eaten ghosts are not
+        affected (see ``Ghost.frighten``).
         """
+        seconds, _ = Ghost.frightened_settings(self.current_level)
         for ghost in self.ghosts:
-            ghost.frighten()
+            ghost.frighten(seconds)
