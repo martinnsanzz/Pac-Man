@@ -78,13 +78,11 @@ class Screen(ABC):
     RIGHT_KEYS = (pygame.K_RIGHT, pygame.K_d)
 
     # Fonts (names are the keys of ``FontsPaths``)
-    LOGO_FONT = "CRACKMAN"
     HEADING_FONT = "SNOWBELL"
     BUTTON_FONT = "SNOWBELL"
     TEXT_FONT = "CAIROPIXEL"
 
     # Font sizes
-    MAIN_TITLE_SIZE = 128  # Logo
     PAGE_TITLE_SIZE = 64
     SECTION_TITLE_SIZE = 32
     BUTTON_FONT_SIZE = 32
@@ -120,8 +118,6 @@ class Screen(ABC):
         """
         self.assets = assets
         self.dev_log = dev_log
-        self.title_font = assets.get_font(self.LOGO_FONT,
-                                          self.MAIN_TITLE_SIZE)
         self.heading_font = assets.get_font(self.HEADING_FONT,
                                             self.PAGE_TITLE_SIZE)
         self.section_font = assets.get_font(self.HEADING_FONT,
