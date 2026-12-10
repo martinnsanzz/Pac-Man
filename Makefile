@@ -78,6 +78,16 @@ clean:
 	@echo "${RED}Removing 'data' folder and its contents.${RESET}"
 	@rm -rf data
 
+	@echo "${RED}Removing 'dist' folder.${RESET}"
+	@rm -rf dist
+
+	@echo "${RED}Removing 'build' folder.${RESET}"
+	@rm -rf build
+
+	@echo "${RED}Removing '.spec' file.${RESET}"
+	@rm -rf *.spec
+
+
 fclean: clean
 	@echo "${RED}Removing '.venv'.${RESET}"
 	@rm -rf $(VENV)
