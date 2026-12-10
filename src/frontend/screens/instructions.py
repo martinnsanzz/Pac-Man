@@ -26,7 +26,7 @@ class Instructions(Screen):
     INDENT = 5  # px the keys are indented from the margin
     LINE_HEIGHT = 32  # px between two rows
     SECTION_GAP = 24  # px between two sections
-    HEADER_GAP = 16  # px between a header and its first row
+    HEADER_GAP = 8  # px between a header and its first row
     UNDERLINE_GAP = 4  # px between a header and its underline
     UNDERLINE_WIDTH = 2  # px
 
@@ -42,6 +42,8 @@ class Instructions(Screen):
                         ("SKIPZONE", "Skip the current level"),
                         ("MORELIFE", "Extra life"),
                         ("ZOOMZOOM", "Pac-Man moves faster"),
+                        ("FREEZEUP", "Freezes the ghosts"),
+                        ("SUPERPAC", "Ghosts run away"),
                         ("NOCHEATS", "Turn off all cheats"))
     }
 
