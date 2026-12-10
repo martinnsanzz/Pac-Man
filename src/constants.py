@@ -41,3 +41,9 @@ CHEAT_INFO_HEIGHT = 500
 
 # Fruit settings
 FRUIT_LIFETIME = (9.0, 10.0)
+
+# Frightened settings per level: (seconds, flashes)
+FRIGHTENED_TABLE: tuple[tuple[float, int], ...] = (
+        (6.0, 5), (5.0, 5), (5.0, 5), (3.0, 5), (2.0, 5),
+        (5.0, 5), (2.0, 5), (2.0, 5), (1.0, 3), (0.0, 0),
+        )
