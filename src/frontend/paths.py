@@ -43,7 +43,7 @@ class FontsPaths(PathsBase):
     DIGITAL808 = (FONTS / "digital808" / "Digital808").with_suffix(".TTF")
     CAIROPIXEL = (FONTS / "cairopixel" / "Cairopixel") \
         .with_suffix(".ttf")
-    SNOWBELL = (FONTS / "snowbell"/ "Snowbell-Wp4g9").with_suffix(".ttf")
+    SNOWBELL = (FONTS / "snowbell" / "Snowbell-Wp4g9").with_suffix(".ttf")
 
 
 class TilemapPath(PathsBase):
