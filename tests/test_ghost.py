@@ -22,9 +22,6 @@ CORRIDOR = (0, 0)
 DEAD_END = (1, 0)
 CLOSED = (2, 0)
 CROSS = (0, 1)
-FAR_RIGHT = (10, 1)
-FAR_ABOVE = (0, -10)
-UP_RIGHT = (1, 0)
 
 GRID = [
         [WALL_N | WALL_S, WALL_N | WALL_E | WALL_S, WALL_ALL],
@@ -109,32 +106,134 @@ class TestChooseDirection:
                          Dir.LEFT, Dir.RIGHT}
 
 
-class TestChase:
-    """Validation of the greedy choice in ``choose_direction``."""
+# Ring of cells around a wall, with HOME on the other side of a column of
+# walls. Straight-line distance sends a ghost around the ring forever; the
+# real path leaves the ring through (2, 3).
+#
+#   col:   0 1 2 3 4
+#   row 0: . . . # H
+#   row 1: . # . # .
+#   row 2: . . . # .
+#   row 3: # # . . .
+RING = ["...#.",
+        ".#.#.",
+        "...#.",
+        "##..."]
+HOME = (4, 0)
+RING_EXIT = (2, 2)
 
-    def test_goes_toward_target_right(self, ghost: Ghost,
-                                      level: Level) -> None:
-        choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
-        assert choice is Dir.RIGHT
 
-    def test_goes_toward_target_up(self, ghost: Ghost,
-                                   level: Level) -> None:
-        choice = ghost.choose_direction(level, *CROSS, FAR_ABOVE)
+def grid_from_map(rows: list[str]) -> list[list[int]]:
+    """Build a wall grid from a text map.
+
+    ``#`` is a closed cell. A ``.`` cell gets a wall on every side whose
+    neighbor is ``#`` or outside the map.
+
+    Args:
+        rows: Map rows, all the same length.
+
+    Returns:
+        The grid, one wall value per cell.
+    """
+    def blocked(col: int, row: int) -> bool:
+        inside = 0 <= row < len(rows) and 0 <= col < len(rows[0])
+        return not inside or rows[row][col] == "#"
+
+    grid: list[list[int]] = []
+    for row, line in enumerate(rows):
+        cells: list[int] = []
+        for col, char in enumerate(line):
+            if char == "#":
+                cells.append(WALL_ALL)
+                continue
+            walls = 0
+            if blocked(col, row - 1):
+                walls |= WALL_N
+            if blocked(col + 1, row):
+                walls |= WALL_E
+            if blocked(col, row + 1):
+                walls |= WALL_S
+            if blocked(col - 1, row):
+                walls |= WALL_W
+            cells.append(walls)
+        grid.append(cells)
+    return grid
+
+
+@pytest.fixture
+def ring_level() -> Level:
+    """Level whose maze is the RING map."""
+    lvl = Level(1)
+    lvl.grid = grid_from_map(RING)
+    return lvl
+
+
+@pytest.fixture
+def ring_ghost() -> Ghost:
+    """Ghost whose home is HOME, in the RING maze."""
+    return Ghost(HOME, random.Random(0))
+
+
+class TestPathfinding:
+    """Validation of the maze distance used by ``choose_direction``."""
+
+    def test_distances_count_steps(self, ring_ghost: Ghost,
+                                   ring_level: Level) -> None:
+        distances = ring_ghost._maze_distances(ring_level, HOME)
+        assert distances[HOME] == 0
+        assert distances[(2, 3)] == 5
+        assert distances[(2, 1)] == 7
+
+    def test_walls_are_not_cells(self, ring_ghost: Ghost,
+                                 ring_level: Level) -> None:
+        distances = ring_ghost._maze_distances(ring_level, HOME)
+        assert (1, 1) not in distances
+
+    def test_goes_around_the_wall(self, ring_ghost: Ghost,
+                                  ring_level: Level) -> None:
+        ring_ghost.direction = Dir.RIGHT
+        choice = ring_ghost.choose_direction(ring_level, *RING_EXIT, HOME)
+        assert choice is Dir.DOWN
+
+    def test_flees_the_long_way(self, ring_ghost: Ghost,
+                                ring_level: Level) -> None:
+        ring_ghost.direction = Dir.RIGHT
+        ring_ghost.frighten()
+        choice = ring_ghost.choose_direction(ring_level, *RING_EXIT, HOME)
         assert choice is Dir.UP
 
-    def test_tie_picks_both(self, ghost: Ghost, level: Level) -> None:
+    def test_no_turn_back(self, ring_ghost: Ghost,
+                          ring_level: Level) -> None:
         picks = set()
         for _ in range(TRIES):
-            ghost.direction = Dir.NONE
-            picks.add(ghost.choose_direction(level, *CROSS, UP_RIGHT))
-        assert picks == {Dir.UP, Dir.RIGHT}
+            ring_ghost.direction = Dir.UP
+            picks.add(ring_ghost.choose_direction(ring_level, *RING_EXIT,
+                                                  HOME))
+        assert picks == {Dir.UP, Dir.LEFT}
 
-    def test_never_turns_back_to_chase(self, ghost: Ghost,
-                                       level: Level) -> None:
-        for _ in range(TRIES):
-            ghost.direction = Dir.LEFT
-            choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
-            assert choice in {Dir.UP, Dir.DOWN}
+    def test_eyes_reach_home(self, ring_ghost: Ghost,
+                             ring_level: Level) -> None:
+        ring_ghost.pos_x, ring_ghost.pos_y = TileMap.tile_center(0, 2)
+        ring_ghost.target = (ring_ghost.pos_x, ring_ghost.pos_y)
+        ring_ghost.direction = Dir.RIGHT
+        ring_ghost.eat()
+        for _ in range(600):
+            if ring_ghost.state is not GhostState.EATEN:
+                break
+            ring_ghost.update(1 / 60, ring_level, ring_ghost.home)
+        assert ring_ghost.state is GhostState.CHASING
+
+
+class TestChaseCell:
+    """Validation of the ambusher target in ``Ghost.chase_cell``."""
+
+    def test_ambush_clamped_right(self) -> None:
+        ghost = Ghost(CROSS, random.Random(0), GhostStyle.AMBUSHER)
+        assert ghost.chase_cell((10, 5), Dir.RIGHT) == (11, 5)
+
+    def test_ambush_clamped_top(self) -> None:
+        ghost = Ghost(CROSS, random.Random(0), GhostStyle.AMBUSHER)
+        assert ghost.chase_cell((1, 1), Dir.UP) == (1, 0)
 
 
 class TestTouches:
@@ -160,7 +259,7 @@ class TestTouches:
 
 
 class TestFrightened:
-    """Validation of the frightened state: timer and flee."""
+    """Validation of the frightened timer."""
 
     def test_frighten_sets_state_and_timer(self, ghost: Ghost) -> None:
         ghost.frighten()
@@ -178,26 +277,6 @@ class TestFrightened:
         ghost.frighten()
         ghost.update(Ghost.FRIGHTENED_DURATION + 0.1, level, CLOSED)
         assert ghost.state is GhostState.CHASING
-
-    def test_flees_left_from_target_right(self, ghost: Ghost,
-                                          level: Level) -> None:
-        ghost.frighten()
-        choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
-        assert choice is Dir.LEFT
-
-    def test_flees_down_from_target_above(self, ghost: Ghost,
-                                          level: Level) -> None:
-        ghost.frighten()
-        choice = ghost.choose_direction(level, *CROSS, FAR_ABOVE)
-        assert choice is Dir.DOWN
-
-    def test_flee_never_turns_back(self, ghost: Ghost,
-                                   level: Level) -> None:
-        ghost.frighten()
-        for _ in range(TRIES):
-            ghost.direction = Dir.RIGHT
-            choice = ghost.choose_direction(level, *CROSS, FAR_RIGHT)
-            assert choice in {Dir.UP, Dir.DOWN}
 
 
 class TestEaten:
@@ -225,7 +304,7 @@ class TestEaten:
         ghost.update(0.01, level, ghost.home)
         assert ghost.state is GhostState.CHASING
 
-    def test_frighten_ignoes_eaten(self, ghost: Ghost) -> None:
+    def test_frighten_ignores_eaten(self, ghost: Ghost) -> None:
         ghost.eat()
         ghost.frighten()
         assert ghost.state is GhostState.EATEN
