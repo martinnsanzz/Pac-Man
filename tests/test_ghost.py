@@ -29,6 +29,7 @@ GRID = [
         ]
 
 TRIES = 50
+FEAR_SECONDS = 7.0
 
 
 @pytest.fixture
@@ -198,7 +199,7 @@ class TestPathfinding:
     def test_flees_the_long_way(self, ring_ghost: Ghost,
                                 ring_level: Level) -> None:
         ring_ghost.direction = Dir.RIGHT
-        ring_ghost.frighten()
+        ring_ghost.frighten(FEAR_SECONDS)
         choice = ring_ghost.choose_direction(ring_level, *RING_EXIT, HOME)
         assert choice is Dir.UP
 
@@ -262,21 +263,26 @@ class TestFrightened:
     """Validation of the frightened timer."""
 
     def test_frighten_sets_state_and_timer(self, ghost: Ghost) -> None:
-        ghost.frighten()
+        ghost.frighten(FEAR_SECONDS)
         assert ghost.state is GhostState.FRIGHTENED
-        assert ghost.frightened_timer == Ghost.FRIGHTENED_DURATION
+        assert ghost.frightened_timer == FEAR_SECONDS
 
     def test_still_frightened_before_the_end(self, level: Level) -> None:
         ghost = Ghost(CLOSED, random.Random(0))
-        ghost.frighten()
-        ghost.update(Ghost.FRIGHTENED_DURATION - 1, level, CLOSED)
+        ghost.frighten(FEAR_SECONDS)
+        ghost.update(FEAR_SECONDS - 1, level, CLOSED)
         assert ghost.state is GhostState.FRIGHTENED
 
     def test_back_to_chasing_after_the_end(self, level: Level) -> None:
         ghost = Ghost(CLOSED, random.Random(0))
-        ghost.frighten()
-        ghost.update(Ghost.FRIGHTENED_DURATION + 0.1, level, CLOSED)
+        ghost.frighten(FEAR_SECONDS)
+        ghost.update(FEAR_SECONDS + 0.1, level, CLOSED)
         assert ghost.state is GhostState.CHASING
+
+    def test_zero_seconds_does_not_frighten(self, ghost: Ghost) -> None:
+        ghost.frighten(0.0)
+        assert ghost.state is GhostState.CHASING
+        assert ghost.frightened_timer == 0.0
 
 
 class TestEaten:
@@ -288,7 +294,7 @@ class TestEaten:
         assert ghost.frightened_timer == 0.0
 
     def test_eat_stops_the_fear(self, ghost: Ghost) -> None:
-        ghost.frighten()
+        ghost.frighten(FEAR_SECONDS)
         ghost.eat()
         assert ghost.state is GhostState.EATEN
         assert ghost.frightened_timer == 0.0
@@ -306,7 +312,7 @@ class TestEaten:
 
     def test_frighten_ignores_eaten(self, ghost: Ghost) -> None:
         ghost.eat()
-        ghost.frighten()
+        ghost.frighten(FEAR_SECONDS)
         assert ghost.state is GhostState.EATEN
 
 

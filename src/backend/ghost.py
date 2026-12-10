@@ -32,7 +32,6 @@ class Ghost:
     """
     DEFAULT_SPEED = 4
     HIT_RADIUS = TILE_PX // 2
-    FRIGHTENED_DURATION = 7.0
     EATEN_SPEED = 8
 
     UNREACHABLE = MAZE_COLS * MAZE_ROWS
@@ -296,16 +295,22 @@ class Ghost:
         return (gap_x * gap_x + gap_y * gap_y
                 < self.HIT_RADIUS * self.HIT_RADIUS)
 
-    def frighten(self) -> None:
-        """Make the ghost flee for ``FRIGHTENED_DURATION`` seconds.
+    def frighten(self, seconds: float) -> None:
+        """Make the ghosts flee for ``seconds`` seconds.
 
-        Calling it again while already frightened restarts the timer,
-        EATEN ghosts are not affected.
+        Calling it again while already frightened restarts the timer. EATEN
+        ghosts are not affected and ``seconds <= 0`` does nothing (levels
+        where ghosts are no longer frightened).
+
+        Args:
+            seconds: How long the fear lasts, from ``frightened_settings``.
         """
         if self.state is GhostState.EATEN:
             return
+        if seconds <= 0:
+            return
         self.state = GhostState.FRIGHTENED
-        self.frightened_timer = self.FRIGHTENED_DURATION
+        self.frightened_timer = seconds
 
     def update_fear(self, dt: float) -> None:
         """Count down the fear and go back to chasing when it runs out.
