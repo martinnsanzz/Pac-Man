@@ -472,3 +472,72 @@ class Screen:
 | FPS / dt | `clock.tick(fps)` |
 | Scale | `pygame.transform.scale(...)` |
 | Collision | `rect.colliderect(other)` |
+
+
+### Project Packaging (itch.io)
+
+**PyInstaller** is one of the most popular tools for packaging `Python` program into *.exe*
+files.
+
+## What it does
+PyInstaller packages a Python program, the Python interpreter and all the libraries it needs into something users can run **without installing Python**. It builds for the OS it runs on, so no cross-compiling.
+
+## How it works
+1. **Analysis:** it reads your entry script and follows the `import` statements to find every module and library the program needs.
+2. **Collection:** it gathers those modules, the interpreter, shared libraries and any data files you list.
+3. **Bootloader:** it adds a small compiled launcher. When the user runs the app, the bootloader sets up the environment and starts your Python code.
+4. **Output:** a **onedir** bundle (a folder with an executable and its files, the default) or a **onefile** executable (one file that unpacks itself into a temp folder each launch, so it starts slower).
+
+## Basic commands
+```bash
+pyinstaller main.py                    # folder build (default)
+pyinstaller --onefile main.py          # single executable
+uv run pyinstaller main.py             # when it's installed in a uv project
+pyinstaller game.spec                  # rebuild from a spec file
+```
+
+Output goes to `dist/` (the result), `build/` (temp files) and `<name>.spec` (the build recipe).
+
+## Useful flags
+| Flag | Meaning |
+|---|---|
+| `-F` / `--onefile` | one executable |
+| `-D` / `--onedir` | folder bundle (default) |
+| `-w` / `--windowed` | no console window (use for games) |
+| `-n NAME` | name of the app and the output |
+| `--add-data "src:dest"` | bundle files or folders (`;` instead of `:` on Windows) |
+| `--icon FILE` | app icon (`.ico` on Windows, `.icns` on macOS) |
+| `--hidden-import MOD` | include a module PyInstaller failed to detect |
+| `--collect-all PKG` | include everything from a package |
+| `--clean` | clear caches before building |
+| `-y` / `--noconfirm` | overwrite the old output without asking |
+
+Example for a game with assets:
+```bash
+pyinstaller --onefile --windowed -n PacMan \
+  --add-data "assets:assets" --clean -y main.py
+```
+
+## Data files at runtime
+Bundled files are not next to your source in a frozen build. In a onefile build they are unpacked to a temp folder, which is available as `sys._MEIPASS`.
+
+```python
+import sys
+from pathlib import Path
+
+def resource_path(rel: str) -> Path:
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
+    return base / rel
+```
+
+`getattr(sys, "frozen", False)` tells you whether you're running as a built app.
+
+## Spec file
+A Python-like file with the full recipe (entry script, data files, hidden imports, flags). Edit it for repeatable builds, then run `pyinstaller game.spec`. Command-line flags are ignored when you build from a `.spec`.
+
+## Common problems
+- **`ModuleNotFoundError` in the built app:** add `--hidden-import` or `--collect-all`.
+- **Missing assets or fonts:** you forgot `--add-data`, or the path code doesn't use `_MEIPASS`.
+- **Crash with `--windowed` and no message:** build without `-w` first to see the traceback in the terminal.
+- **Antivirus false positives:** more common with `--onefile`. Onedir is safer, and also starts faster.
+- **Stale results:** run with `--clean` and delete `build/` and `dist/`.
