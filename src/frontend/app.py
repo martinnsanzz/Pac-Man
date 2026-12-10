@@ -350,6 +350,7 @@ class App:
 
     def _start_game(self) -> None:
         """Create a new game and make it the current screen."""
+        self.cheats.reset()
         self.game = Game(self.assets, self.game_config,
                          self.highscores.get_high_score(),
                          self.dev_log, self.cheats)
