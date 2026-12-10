@@ -338,7 +338,8 @@ class Game(Screen):
 
     def _draw_ghosts(self, surface: pygame.Surface) -> None:
         """Draw the ghosts at their current position on the window."""
-        self.ghost_renderer.display_ghosts(surface, self.ghosts)
+        _, flashes = Ghost.frightened_settings(self.current_level)
+        self.ghost_renderer.display_ghosts(surface, self.ghosts, flashes)
 
     def _draw_hub(self, surface: pygame.Surface) -> None:
         """Draw the hub on the window"""
