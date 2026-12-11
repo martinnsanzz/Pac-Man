@@ -131,14 +131,14 @@ class App:
     # ------------------------------------------------------------------
     @staticmethod
     def _create_window() -> pygame.Surface:
-        """Open the resizable window, set its title and hide the cursor.
+        """Open the full screen window, set its title and hide the cursor.
 
         Returns:
             The window surface.
         """
         pygame.display.set_caption("Pac-Man")
         pygame.mouse.set_visible(False)
-        return pygame.display.set_mode((0, 0), pygame.RESIZABLE)
+        return pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
     def _build_canvas(self) -> None:
         """Size the canvas to the window ratio and split it into areas.
