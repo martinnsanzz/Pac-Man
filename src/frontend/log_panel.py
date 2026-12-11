@@ -246,8 +246,9 @@ class LogPanel:
     def _wrap(self, text: str, max_w: int) -> list[str]:
         """Split text into lines that fit inside max_w pixels.
 
-        Words are added to the current line until the next one would
-        make it wider than max_w, then a new line starts.
+        Line breaks in the text always start a new line. Words are added to
+        the current line until the next one would make it wider than max_w,
+        then a new line starts.
 
         Args:
             text: The message to split.
@@ -256,15 +257,16 @@ class LogPanel:
         Returns:
             The lines in reading order, at least one, even for empty text.
         """
-        words = text.split(" ")
-        current_line = words[0]
         lines: list[str] = []
-        for word in words[1:]:
-            candidate = current_line + " " + word
-            if self.font.size(candidate)[0] <= max_w:
-                current_line = candidate
-            else:
-                lines.append(current_line)
-                current_line = word
-        lines.append(current_line)
+        for paragraph in text.split("\n"):
+            words = paragraph.split(" ")
+            current_line = words[0]
+            for word in words[1:]:
+                candidate = current_line + " " + word
+                if self.font.size(candidate)[0] <= max_w:
+                    current_line = candidate
+                else:
+                    lines.append(current_line)
+                    current_line = word
+            lines.append(current_line)
         return lines
