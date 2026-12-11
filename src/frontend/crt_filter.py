@@ -5,20 +5,20 @@ import pygame
 class CrtFilter:
     """Makes the arcade look like an old CRT screen.
 
-        Attributes:
-            overlay: Image multiplied over the screen. White keeps a pixel
-            unchanged, darker colors dim it.
+    Attributes:
+        overlay: Image multiplied over the screen. White keeps a pixel
+        unchanged, darker colors dim it.
     """
     LINE_GAP = 3  # px between dark lines
     LINE_COLOR = (150, 150, 150)
     VIGNETTE_SIZE = 64
-    CORNER_LIGHT = 150
+    CORNER_LIGHT = 100
 
     def __init__(self, size: tuple[int, int]) -> None:
         self.overlay = self._build_overlay(size)
 
     def _build_overlay(self, size: tuple[int, int]) -> pygame.Surface:
-        """Build the overlay: white with a dark line every ``LINE_GAP`` rows.
+        """Build the overlay: scanlines plus dark corners.
 
         Args:
             size: Width and height of the area to cover, in px.

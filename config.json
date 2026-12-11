@@ -5,5 +5,6 @@
     "total_pacgum": 42,
     "pacgum_points": 10,
     "super_pacgum_points": 50,
-    "ghost_points": 200
+    "ghost_points": 200,
+    "retro_shader": "on"
 }
