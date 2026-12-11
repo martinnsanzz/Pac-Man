@@ -1,26 +1,144 @@
 # Built-in modules
 import json
+import sys
 from pathlib import Path
 
 # Installed modules
 import pytest
 
 # Local modules
+import src.backend.highscores as highscores_module
 from src.backend import Highscores
+from src.backend.highscores import highscore_path
 from src.exceptions import HighScoreError
+
+FILE_NAME = Path("scores.json")
+
+
+@pytest.fixture(autouse=True)
+def storage_dir(tmp_path: Path,
+                monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Redirect highscore storage to a ``data/`` folder inside ``tmp_path``.
+
+    ``Highscores`` resolves its file through ``highscore_path``, which points
+    into the real project (or the user's app data folder) and creates folders.
+    Tests must never touch those, so it is replaced by a version that only
+    joins the name onto a temporary ``data/`` folder. The folder is not
+    created, fresh per test.
+    """
+    data_dir = tmp_path / "data"
+    monkeypatch.setattr(highscores_module, "highscore_path",
+                        lambda relative: data_dir / relative)
+    return data_dir
 
 
 @pytest.fixture
-def highscores(tmp_path: Path) -> Highscores:
-    """Empty table backed by a file in a ``data/`` folder that doesn't exist
-    yet, fresh per test."""
-    return Highscores(tmp_path / "data" / "scores.json")
+def highscores() -> Highscores:
+    """Empty table backed by ``scores.json`` in a ``data/`` folder that
+    doesn't exist yet, fresh per test."""
+    return Highscores(FILE_NAME)
 
 
 def write_raw(path: Path, content: str) -> None:
     """Write `content` to `path`, creating its folder first."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content)
+
+
+class TestHighscorePath:
+    """Validation of ``highscore_path``, where the file is stored."""
+
+    @pytest.fixture
+    def fake_home(self, tmp_path: Path,
+                  monkeypatch: pytest.MonkeyPatch) -> Path:
+        """Point the home folder and the per-OS env variables to tmp_path."""
+        home = tmp_path / "home"
+        home.mkdir()
+        monkeypatch.setenv("HOME", str(home))
+        monkeypatch.setenv("USERPROFILE", str(home))
+        for var in ("LOCALAPPDATA", "XDG_DATA_HOME"):
+            monkeypatch.delenv(var, raising=False)
+        return home
+
+    def test_source_uses_project_data_folder(
+            self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delattr(sys, "frozen", raising=False)
+        monkeypatch.setattr(Path, "mkdir", lambda *args, **kwargs: None)
+        project_root = Path(highscores_module.__file__).resolve().parents[2]
+        assert highscore_path(FILE_NAME) == project_root / "data" / FILE_NAME
+
+    def test_source_ignores_working_directory(
+            self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delattr(sys, "frozen", raising=False)
+        monkeypatch.setattr(Path, "mkdir", lambda *args, **kwargs: None)
+        before = highscore_path(FILE_NAME)
+        monkeypatch.chdir(tmp_path)
+        assert highscore_path(FILE_NAME) == before
+
+    def test_frozen_macos(self, fake_home: Path,
+                          monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(sys, "frozen", True, raising=False)
+        monkeypatch.setattr(sys, "platform", "darwin")
+        path = highscore_path(FILE_NAME)
+        support = fake_home / "Library" / "Application Support"
+        expected_dir = support / "Pac-Man"
+        assert path == expected_dir / FILE_NAME
+        assert expected_dir.is_dir()
+
+    def test_frozen_windows(self, fake_home: Path, tmp_path: Path,
+                            monkeypatch: pytest.MonkeyPatch) -> None:
+        local = tmp_path / "local"
+        monkeypatch.setenv("LOCALAPPDATA", str(local))
+        monkeypatch.setattr(sys, "frozen", True, raising=False)
+        monkeypatch.setattr(sys, "platform", "win32")
+        path = highscore_path(FILE_NAME)
+        assert path == local / "Pac-Man" / FILE_NAME
+        assert path.parent.is_dir()
+
+    def test_frozen_windows_without_env(
+            self, fake_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(sys, "frozen", True, raising=False)
+        monkeypatch.setattr(sys, "platform", "win32")
+        expected = fake_home / "AppData" / "Local" / "Pac-Man" / FILE_NAME
+        assert highscore_path(FILE_NAME) == expected
+
+    def test_frozen_linux(self, fake_home: Path, tmp_path: Path,
+                          monkeypatch: pytest.MonkeyPatch) -> None:
+        xdg = tmp_path / "xdg"
+        monkeypatch.setenv("XDG_DATA_HOME", str(xdg))
+        monkeypatch.setattr(sys, "frozen", True, raising=False)
+        monkeypatch.setattr(sys, "platform", "linux")
+        path = highscore_path(FILE_NAME)
+        assert path == xdg / "Pac-Man" / FILE_NAME
+        assert path.parent.is_dir()
+
+    def test_frozen_linux_without_env(
+            self, fake_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(sys, "frozen", True, raising=False)
+        monkeypatch.setattr(sys, "platform", "linux")
+        expected = fake_home / ".local" / "share" / "Pac-Man" / FILE_NAME
+        assert highscore_path(FILE_NAME) == expected
+
+    def test_creates_missing_folder_only(
+            self, fake_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(sys, "frozen", True, raising=False)
+        monkeypatch.setattr(sys, "platform", "linux")
+        path = highscore_path(FILE_NAME)
+        assert path.parent.is_dir()
+        assert not path.exists()    # the folder is created, not the file
+
+
+class TestInit:
+    """Validation of ``Highscores.__init__``."""
+
+    def test_path_comes_from_highscore_path(self, highscores: Highscores,
+                                            storage_dir: Path) -> None:
+        assert highscores.path == storage_dir / FILE_NAME
+
+    def test_starts_empty_and_does_not_read(self,
+                                            highscores: Highscores) -> None:
+        assert highscores.table == []
+        assert not highscores.path.exists()
 
 
 class TestInsert:
@@ -82,7 +200,7 @@ class TestLoadSave:
         highscores.insert("Daniel", 42)
         highscores.insert("Martin", 67)
         highscores.save()
-        new_table = Highscores(highscores.path)
+        new_table = Highscores(FILE_NAME)
         new_table.load()
         assert new_table.table == highscores.table
 
@@ -118,6 +236,14 @@ class TestLoadSave:
             highscores.load()
         assert highscores.table == []
 
+    def test_missing_file_error_shows_name_only(
+            self, highscores: Highscores) -> None:
+        with pytest.raises(HighScoreError) as error:
+            highscores.load()
+        message = str(error.value)
+        assert FILE_NAME.name in message
+        assert str(highscores.path.parent) not in message
+
     @pytest.mark.parametrize("content", [
         "{bad",
         "42",
@@ -130,6 +256,15 @@ class TestLoadSave:
             highscores.load()
         assert highscores.table == []
 
+    def test_invalid_file_error_shows_name_only(
+            self, highscores: Highscores) -> None:
+        write_raw(highscores.path, '[{"name": "Bad!", "score": 1}]')
+        with pytest.raises(HighScoreError) as error:
+            highscores.load()
+        message = str(error.value)
+        assert FILE_NAME.name in message
+        assert str(highscores.path.parent) not in message
+
     def test_failed_load_clears_table(self, highscores: Highscores) -> None:
         highscores.insert("MrPac", 100)
         highscores.save()
@@ -138,16 +273,15 @@ class TestLoadSave:
             highscores.load()
         assert highscores.table == []
 
-    def test_save_failure_path_is_folder(self, tmp_path: Path) -> None:
-        highscores = Highscores(tmp_path)
+    def test_save_failure_path_is_folder(self, highscores: Highscores) -> None:
+        highscores.path.mkdir(parents=True)     # a folder where the file goes
         highscores.insert("Pac", 10)
         with pytest.raises(HighScoreError):
             highscores.save()
 
-    def test_save_failure_parent_is_file(self, tmp_path: Path) -> None:
-        blocker = tmp_path / "data"
-        blocker.write_text("not a folder")
-        highscores = Highscores(blocker / "scores.json")
+    def test_save_failure_parent_is_file(self, storage_dir: Path) -> None:
+        storage_dir.write_text("not a folder")  # blocks the ``data/`` folder
+        highscores = Highscores(FILE_NAME)
         highscores.insert("Pac", 10)
         with pytest.raises(HighScoreError):
             highscores.save()

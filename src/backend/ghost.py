@@ -2,7 +2,6 @@
 from collections import deque
 import random
 
-
 # Local modules
 from ..constants import MAZE_COLS, MAZE_ROWS, TILE_PX, FRIGHTENED_TABLE
 from .enums import Dir, GhostState, GhostStyle

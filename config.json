@@ -1,5 +1,5 @@
 {
-    "highscores_path": "data/highscore.json",
+    "highscore_file_name": "highscore.json",
     "lives": 3,
     "total_levels": 10,
     "total_pacgum": 42,
