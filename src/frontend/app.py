@@ -1,6 +1,7 @@
 # Built-in modules
 import time
 from pathlib import Path
+from .crt_filter import CrtFilter
 
 # Installed modules
 import pygame
@@ -105,6 +106,7 @@ class App:
         self.arcade_rect: pygame.Rect
         self.side_rect: pygame.Rect
         self._build_canvas()
+        self.crt_filter = CrtFilter(self.arcade_rect.size)
 
         self.arcade_screen = pygame.Surface((ARCADE_WIDTH, ARCADE_HEIGHT))
 
@@ -301,6 +303,7 @@ class App:
         arcade = pygame.transform.scale(self.arcade_screen,
                                         self.arcade_rect.size)
         self.canvas.blit(arcade, self.arcade_rect)
+        self.crt_filter.apply(self.canvas, self.arcade_rect.topleft)
 
     def _present(self) -> None:
         """Scale the canvas to the window, center it and show the frame."""
