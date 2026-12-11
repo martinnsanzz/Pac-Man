@@ -20,6 +20,9 @@ build/
 dist/
 *.zip
 
+# Data folder
+data
+
 # Extra Stuff
 .DS_Store
 .ruff_cache
