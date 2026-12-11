@@ -1,7 +1,6 @@
 # Built-in modules
 import time
 from pathlib import Path
-from .crt_filter import CrtFilter
 
 # Installed modules
 import pygame
@@ -9,6 +8,7 @@ import pygame
 # Local modules
 from .assets import AssetsLoader
 from .cheats_panel import CheatsPanel
+from .crt_filter import CrtFilter
 from .log_panel import LogInput, LogPanel
 from ..validation import GameConfig
 from ..exceptions import HighScoreError
