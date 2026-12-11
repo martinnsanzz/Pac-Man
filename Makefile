@@ -25,6 +25,7 @@ DEBUGGER			:= pdb
 ENTRY				:= pac-man.py
 CONFIG				:= config.json
 SPEC				:= pac-man.spec
+VERSION				:= $(shell awk -F'"' '/^version/ {print $$2; exit}' pyproject.toml)
 
 # ------------------ Flags ------------------ #
 MYPY_FLAGS			:= . --warn-return-any --warn-unused-ignores \
@@ -64,20 +65,26 @@ run: install
 	@printf "${GREEN}\nRunning program... !!${RESET}\n"
 	@${RUN_COMM} ${ENTRY} ${CONFIG}
 
-package: install
+package:
+	@test -f ${SPEC} || { \
+		printf "${RED}\nError: '${SPEC}' not found in the project root.${RESET}\n" >&2; \
+		exit 1; \
+	}
 	@printf "${GREEN}\nBuilding the app... !!${RESET}\n"
-	@${UV} run pyinstaller ${PYINSTALLER_FLAGS} ${SPEC}
+	@${UV} sync --group build --quiet
+	@rm -rf build dist
+	@${UV} run --group build pyinstaller ${PYINSTALLER_FLAGS} ${SPEC}
 	@printf "${GREEN}\nDone! Find it in dist/${RESET}\n"
 
 zip:
 	@[ -e "${APP}" ] || ${MAKE} --no-print-directory package
 	@printf "${GREEN}\nZipping the app... !!${RESET}\n"
 	@if [ "${OS}" = "Darwin" ]; then \
-		ditto -c -k --keepParent dist/Pac-Man.app pac-man-macos.zip; \
-		printf "${GREEN}\nDone! Created pac-man-macos.zip${RESET}\n"; \
+		ditto -c -k --keepParent dist/Pac-Man.app pac-man-${VERSION}-macos.zip; \
+		printf "${GREEN}\nDone! Created pac-man-${VERSION}-macos.zip${RESET}\n"; \
 	else \
-		cd dist && zip -r ../pac-man-linux.zip pac-man -x "*.DS_Store"; \
-		printf "${GREEN}\nDone! Created pac-man-linux.zip${RESET}\n"; \
+		cd dist && zip -r ../pac-man-${VERSION}-linux.zip pac-man -x "*.DS_Store"; \
+		printf "${GREEN}\nDone! Created pac-man-${VERSION}-linux.zip${RESET}\n"; \
 	fi
 
 debug: install
@@ -137,4 +144,4 @@ lint-strict:
 	@printf "${YELLOW}\nRunning mypy --strict...${RESET}\n"
 	-@${UV} run mypy ${MYPY_STRICT_FLAGS} && printf "${GREEN}✓ mypy --strict passed${RESET}\n"|| true
 
-.PHONY: help install run package debug clean fclean lint lint-strict
+.PHONY: help install run package zip debug clean fclean lint lint-strict

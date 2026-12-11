@@ -103,6 +103,7 @@ class Screen(ABC):
     # Button box layout (pixels)
     BOX_PADDING_X = 80
     BOX_PADDING_Y = 20
+    BUTTON_GAP_X = 40
     BACK_BUTTON_MARGIN = 50  # Distance of the back button from the edge
 
     # ------------------------------------------------------------------
@@ -189,20 +190,45 @@ class Screen(ABC):
                                (width // 2, int(height * self.TITLE_Y_RATIO)),
                                shadow_color=self.TITLE_SHADOW)
 
-    def _draw_back_button(self, surface: pygame.Surface) -> None:
+    def _button_box_width(self, label: str) -> int:
+        """Width of a button's box for ``label``, padding included."""
+        return self.button_font.size(label)[0] + self.BOX_PADDING_X
+
+    def _draw_button(self, surface: pygame.Surface, label: str,
+                     offset: tuple[int, int] = (0, 0),
+                     selected: bool = True) -> None:
+        """Draw a bottom-aligned button, shifted by ``offset``.
+
+        Like the back button, the offset is subtracted from the centered
+        position, so a positive x moves the button to the left.
+
+        Args:
+            surface: The pygame surface to be drawn on.
+            label: Text of the button.
+            offset: Shift from the bottom-center position, in pixels.
+            selected: Draw it highlighted (``SELECTED_COLOR``) or muted
+                (``TEXT_COLOR``).
+        """
+        x = surface.get_width() // 2
+        y = surface.get_height() - self.BACK_BUTTON_MARGIN
+        color = self.SELECTED_COLOR if selected else self.TEXT_COLOR
+        text = self.button_font.render(label, True, color)
+        rect = text.get_rect(center=(x - offset[0], y - offset[1]))
+        box = rect.inflate(self.BOX_PADDING_X, self.BOX_PADDING_Y)
+        pygame.draw.rect(surface, color, box, width=2)
+        surface.blit(text, rect)
+
+    def _draw_back_button(self, surface: pygame.Surface,
+                          offset: tuple[int, int] = (0, 0),
+                          selected: bool = True) -> None:
         """Draw a centered "Back" button near the bottom of the surface.
 
         Args:
             surface: The pygame surface to be drawn on.
+            offset: Shift from the default position, in pixels.
+            selected: Draw it highlighted or muted.
         """
-        x = surface.get_width() // 2
-        y = surface.get_height() - self.BACK_BUTTON_MARGIN
-        text = self.button_font.render("Back", True, self.SELECTED_COLOR)
-        rect = text.get_rect(center=(x, y))
-        box = rect.inflate(self.BOX_PADDING_X, self.BOX_PADDING_Y)
-        pygame.draw.rect(surface, self.SELECTED_COLOR, box,
-                         width=2)
-        surface.blit(text, rect)
+        self._draw_button(surface, "Back", offset, selected)
 
     def draw_title(self, surface: pygame.Surface, text: str,
                    font: pygame.font.Font, color: Color,

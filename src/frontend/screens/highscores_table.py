@@ -54,7 +54,9 @@ class HighscoresTable(Screen):
         super().__init__(assets)
         self.empty_text = self.text_font.render(self.EMPTY_TEXT, True,
                                                 self.TEXT_COLOR)
+        self.highscores = highscores
         self.rows = self._build_rows(highscores)
+        self.selected = "back"
 
     def _build_rows(self, highscores: Highscores) -> list[Row]:
         """Render each entry once as rank, name and score text.
@@ -84,17 +86,35 @@ class HighscoresTable(Screen):
     # Events
     # ------------------------------------------------------------------
     def handle_event(self, event: pygame.event.Event) -> ScreenAction:
-        """Return BACK when Enter is pressed, NONE otherwise.
+        """Switch between Back and Reset and activate the selected one.
+
+        Left/Right (arrows or A/D) change the selection, Enter activates
+        it and Escape always goes back.
 
         Args:
             event: The pygame event to process.
 
         Returns:
-            ``ScreenAction.BACK`` if Enter was pressed, otherwise
+            ``ScreenAction.BACK`` to leave the screen, otherwise
             ``ScreenAction.NONE``.
         """
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN:
+        if event.type != pygame.KEYDOWN:
+            return ScreenAction.NONE
+
+        if event.key in self.LEFT_KEYS:
+            self.selected = "back"
+        elif event.key in self.RIGHT_KEYS:
+            self.selected = "reset"
+        elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            return self._activate_selected()
+        return ScreenAction.NONE
+
+    def _activate_selected(self) -> ScreenAction:
+        """Run the action of the selected button."""
+        if self.selected == "back":
             return ScreenAction.BACK
+        self.highscores.reset()
+        self.rows = self._build_rows(self.highscores)
         return ScreenAction.NONE
 
     # ------------------------------------------------------------------
@@ -114,7 +134,12 @@ class HighscoresTable(Screen):
             width, height = surface.get_size()
             surface.blit(self.empty_text, self.empty_text.get_rect(
                 center=(width // 2, height // 2)))
-        self._draw_back_button(surface)
+
+        back_offset, reset_offset = self._button_offsets()
+        self._draw_button(surface, "Back", (back_offset, 0),
+                          self.selected == "back")
+        self._draw_button(surface, "Reset", (reset_offset, 0),
+                          self.selected == "reset")
 
     def _draw_rows(self, surface: pygame.Surface, top: int) -> None:
         """Draw every row's rank, name and score in aligned columns.
@@ -135,3 +160,32 @@ class HighscoresTable(Screen):
                 surface.blit(text, text.get_rect(
                     midleft=(int(width * ratio), center_y)))
             center_y += self.ROW_HEIGHT
+
+    def _draw_reset_button(self, surface: pygame.Surface,
+                           offset: tuple[int, int]) -> None:
+        x = surface.get_width() // 2 + offset[0]
+        y = surface.get_height() - self.BACK_BUTTON_MARGIN + offset[1]
+        color = (self.SELECTED_COLOR if self.selected == "reset"
+                 else self.TEXT_COLOR)
+        text = self.button_font.render("Reset", True, color)
+        rect = text.get_rect(center=(x, y))
+        box = rect.inflate(self.BOX_PADDING_X, self.BOX_PADDING_Y)
+        pygame.draw.rect(surface, color, box, width=2)
+        surface.blit(text, rect)
+
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+    def _button_offsets(self) -> tuple[int, int]:
+        """Horizontal offsets from the screen center for Back and Reset.
+
+        Returns:
+            ``(back_dx, reset_dx)``, chosen so the two boxes are centered
+            together with ``BUTTON_GAP`` between them.
+        """
+        back_w = self._button_box_width("Back")
+        reset_w = self._button_box_width("Reset")
+        total = back_w + self.BUTTON_GAP_X + reset_w
+        back_dx = total // 2 - back_w // 2
+        reset_dx = -total // 2 + reset_w // 2
+        return back_dx, reset_dx

@@ -175,6 +175,24 @@ class Highscores:
         self._sort_and_trim()
         return True
 
+    def reset(self) -> None:
+        """Remove every entry and overwrite the highscore file with
+        an empty table.
+
+        If the file can't be written, the table keeps its previous entries,
+        so the table in memory always matches what is on disk.
+
+        Raises:
+            HighScoreError: If the file can't be written.
+        """
+        previous = self.table
+        self.table = []
+        try:
+            self.save()
+        except HighScoreError:
+            self.table = previous
+            raise
+
     # ------------------------------------------------------------------
     # Queries
     # ------------------------------------------------------------------
