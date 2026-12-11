@@ -285,3 +285,29 @@ class TestLoadSave:
         highscores.insert("Pac", 10)
         with pytest.raises(HighScoreError):
             highscores.save()
+
+    def test_reset_clears_table_and_file(self, highscores: Highscores) -> None:
+        highscores.insert("Pac", 10)
+        highscores.save()
+        highscores.reset()
+        assert highscores.table == []
+        assert highscores.path.read_text() == "[]\n"
+
+    def test_reset_then_load_gives_empty_table(
+            self, highscores: Highscores) -> None:
+        highscores.insert("Pac", 10)
+        highscores.save()
+        highscores.reset()
+        highscores.load()
+        assert highscores.table == []
+
+    def test_reset_without_existing_file(self, highscores: Highscores) -> None:
+        highscores.reset()
+        assert highscores.path.read_text() == "[]\n"
+
+    def test_reset_failure_keeps_table(self, highscores: Highscores) -> None:
+        highscores.insert("Pac", 10)
+        highscores.path.mkdir(parents=True)     # a folder where the file goes
+        with pytest.raises(HighScoreError):
+            highscores.reset()
+        assert len(highscores.table) == 1
