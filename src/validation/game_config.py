@@ -12,7 +12,7 @@ class GameConfig(BaseModel):
     Values outside the documented bounds raise a validation error.
 
     Attributes:
-        highscore_path: Name of the file used to store the high score.
+        highscore_file_name: Name of the file used to store the high score.
             Must end with ``.json``.
         lives: Number of lives the player starts with (1 to 100).
         total_levels: Maximum amount of levels (1, 100).
@@ -24,7 +24,7 @@ class GameConfig(BaseModel):
             configuration as ``"on"`` or ``"off"``.
     """
 
-    highscores_path: str = Field(default="data/highscores.json")
+    highscore_file_name: str = Field(default="highscores.json")
     lives: PositiveInt = Field(default=3, gt=0, le=100)
     total_levels: PositiveInt = Field(default=10, ge=1, le=100)
     total_pacgum: PositiveInt = Field(default=42, gt=0, le=128)
@@ -57,12 +57,12 @@ class GameConfig(BaseModel):
         raise ValueError("Incorrect mode for 'retro_shader'.\n"
                          "  - Accepted: 'on'/'off'")
 
-    @field_validator("highscores_path", mode="after")
+    @field_validator("highscore_file_name", mode="after")
     @classmethod
     def validate_highscores_path(cls, value: str) -> str:
         """Validate the high score file path.
 
-        The path must be relative, stay inside ``data/``, end in ``.json``,
+        The path must be relative, and end in ``.json``,
         and its file name must have a non-empty stem with no spaces.
 
         Args:
@@ -88,7 +88,8 @@ class GameConfig(BaseModel):
         if path.is_absolute() or ".." in path.parts:
             raise ValueError("Highscore path must be relative and cannot "
                              f"contain '..'.\n - Path provided: {value}")
-        if path.parts[0] != "data":
-            raise ValueError("Highscore file must be inside 'data/'.\n"
+        if path.name != str(path):
+            raise ValueError("Highscore path must be a file name only, "
+                             "without directories.\n"
                              f" - Path provided: {value}")
         return value

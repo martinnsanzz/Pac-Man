@@ -1,11 +1,11 @@
 # Built-in modules
 import random
 
-from ..constants import FRUIT_LIFETIME, WALL_ALL
-from ..validation import GameConfig
 
 # Local modules
 from .enums import CellRole, CollectibleType, Fruit, FruitState
+from ..constants import FRUIT_LIFETIME, WALL_ALL
+from ..validation import GameConfig
 
 FRUIT_TABLE: dict[int, tuple[Fruit, int]] = {
     1: (Fruit.CHERRY, 100),

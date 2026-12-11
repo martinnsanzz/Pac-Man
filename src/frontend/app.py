@@ -408,7 +408,7 @@ class App:
         Returns:
             The highscore table, empty or partial if loading failed.
         """
-        highscores = Highscores(Path(self.game_config.highscores_path))
+        highscores = Highscores(Path(self.game_config.highscore_file_name))
         try:
             highscores.load()
         except HighScoreError as e:

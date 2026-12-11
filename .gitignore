@@ -22,4 +22,5 @@ dist/
 
 # Extra Stuff
 .DS_Store
+.ruff_cache
 

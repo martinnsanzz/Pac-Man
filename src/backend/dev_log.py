@@ -2,10 +2,9 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+# Local modules
 if TYPE_CHECKING:
     from .cheat_codes import CheatCodes
-
-# Local modules
 from .enums import LogKind
 
 
