@@ -8,6 +8,7 @@ import pygame
 # Local modules
 from .assets import AssetsLoader
 from .cheats_panel import CheatsPanel
+from .crt_filter import CrtFilter
 from .log_panel import LogInput, LogPanel
 from ..validation import GameConfig
 from ..exceptions import HighScoreError
@@ -105,6 +106,7 @@ class App:
         self.arcade_rect: pygame.Rect
         self.side_rect: pygame.Rect
         self._build_canvas()
+        self.crt_filter = CrtFilter(self.arcade_rect.size)
 
         self.arcade_screen = pygame.Surface((ARCADE_WIDTH, ARCADE_HEIGHT))
 
@@ -288,7 +290,8 @@ class App:
     def _draw_arcade(self) -> None:
         """Draw the current screen into the arcade area of the canvas.
 
-        The arcade is dimmed while dev mode is open.
+        The arcade is dimmed while dev mode is open. The CRT filter is drawn
+        on top unless ``retro_shader`` is off.
         """
         self.arcade_screen.fill(self.BACKGROUND)
         self.current_screen.draw(self.arcade_screen)
@@ -301,6 +304,8 @@ class App:
         arcade = pygame.transform.scale(self.arcade_screen,
                                         self.arcade_rect.size)
         self.canvas.blit(arcade, self.arcade_rect)
+        if self.game_config.retro_shader:
+            self.crt_filter.apply(self.canvas, self.arcade_rect.topleft)
 
     def _present(self) -> None:
         """Scale the canvas to the window, center it and show the frame."""
