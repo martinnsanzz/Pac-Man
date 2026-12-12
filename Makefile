@@ -77,6 +77,11 @@ package:
 	@printf "${GREEN}\nDone! Find it in dist/${RESET}\n"
 
 zip:
+	@case "${OS}" in \
+		(MINGW*|MSYS*|CYGWIN*) \
+			printf "${RED}\nWindows is not supported by 'make zip'. Use the GitHub Actions build instead.${RESET}\n" >&2; \
+			exit 1 ;; \
+	esac
 	@[ -e "${APP}" ] || ${MAKE} --no-print-directory package
 	@printf "${GREEN}\nZipping the app... !!${RESET}\n"
 	@if [ "${OS}" = "Darwin" ]; then \
