@@ -253,6 +253,7 @@ This is a list of multiple resources use throughout the life-cycle of the projec
 - [Managing remote repositories](https://docs.github.com/en/get-started/git-basics/managing-remote-repositories)
 - [Push 2 different githubs](https://www.youtube.com/watch?v=mIH_heuc1Y0)
 - [Matrix Builds](https://www.geeksforgeeks.org/git/the-matrix-strategy-in-github-actions/)
+- [Github Actions](https://docs.github.com/en/actions/get-started/understand-github-actions)
 
 ### 📋 Other Stuff
 - [The Pac-Man Dossier by Jamey Pittman](https://pacman.holenet.info/)
