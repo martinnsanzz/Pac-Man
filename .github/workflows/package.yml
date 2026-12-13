@@ -3,18 +3,46 @@ name: Build zips
 on:
     push:
         branches: [task/237-Multi-Platform]
+    workflow_dispatch:
 
 jobs:
     build:
+        name: build (${{ matrix.os}})
         strategy:
             matrix:
                 os:
                     - ubuntu-latest
-                    - windows-latest
                     - macos-latest
 
         runs-on: ${{ matrix.os }}
 
         steps:
-            - name: Print OS name
-              run: echo "Running on ${{ matrix.os }}"
+            - uses: actions/checkout@v4
+            - uses: astral-sh/setup-uv@v5
+
+            - name: Build (Mac and Linux)
+              if: runner.os != 'Windows'
+              run: make package
+            
+            # - name: Build (Windows)
+            #   if: runner.os == 'Windows'
+            #   run:
+            
+            - name: Get version
+              id: version
+              shell: bash
+              run: echo "value=$(uv version --short)" >> "$GITHUB_OUTPUT"
+
+            - name: Zip (Mac and Linux)
+              if: runner.os != 'Windows'
+              run: make zip
+
+            # - name: Zip (Windows)
+            #   if: runner.os == 'Windows'
+            #   run:
+            
+            - uses: actions/upload-artifact@v4
+              with:
+                name: pac-man-${{ steps.version.outputs.value}}-${{ matrix.os }}
+                path: pac-man-*.zip
+                if-no-files-found: error
