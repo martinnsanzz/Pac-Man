@@ -33,7 +33,8 @@ class CheatsPanel:
         "MORELIFE": "Extra life",
         "ZOOMZOOM": "Pac-Man moves faster",
         "SUPERPAC": "Ghosts run away",
-        "NOCHEATS": "Turn off all cheats"
+        "NOCHEATS": "Turn off all cheats",
+        "PACMINER": "``SPACE`` breaks walls"
     }
 
     # Fonts

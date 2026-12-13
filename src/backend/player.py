@@ -32,7 +32,7 @@ class Player():
     TURN_TOLERANCE_PX = 10   # How early before a center a turn may happen
     DEATH_DURATION = 1.0  # Seconds
 
-    ZOOM_FACTOR = 2  # Extra speed for cheat code
+    ZOOM_FACTOR = 1.5  # Extra speed for cheat code
 
     # ------------------------------------------------------------------
     # Setup

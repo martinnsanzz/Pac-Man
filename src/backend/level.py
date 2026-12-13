@@ -42,6 +42,18 @@ class Level():
         Dir.RIGHT: WALL_E,
         Dir.NONE: WALL_ALL
     }
+    OFFSETS: dict[Dir, tuple[int, int]] = {
+            Dir.UP: (0, -1),
+            Dir.DOWN: (0, 1),
+            Dir.LEFT: (-1, 0),
+            Dir.RIGHT: (1, 0)
+    }
+    OPPOSITE_WALL: dict[Dir, int] = {
+            Dir.UP: WALL_S,
+            Dir.DOWN: WALL_N,
+            Dir.LEFT: WALL_E,
+            Dir.RIGHT: WALL_W
+    }
 
     # ------------------------------------------------------------------
     # Setup
@@ -56,7 +68,7 @@ class Level():
         Raises:
             MazegenError: If the ``mazegen`` library is not available.
         """
-        self.time_left = 120
+        self.time_left = 999
         self.grid = self.gen_maze(level)
         self.start_time = 0.0
 
@@ -139,3 +151,28 @@ class Level():
         """
         tile = TileMap.get_tile(self.grid, col, row)
         return bool(tile & self.WALL_BIT[direction])
+
+    def break_wall(self, col: int, row: int, direction: Dir) -> bool:
+        """Remove the wall on one side of a cell from both cells it separates.
+
+        Walls on the edge of the grid are never removed, so the maze stays
+        closed.
+
+        Args:
+            col: Column index of the cell.
+            row: Row index of the cell.
+            direction: Side of the cell to open.
+
+        Returns:
+            True if the wall was removed, False if it is on the border.
+        """
+        if direction is Dir.NONE:
+            return False
+        col_step, row_step = self.OFFSETS[direction]
+        next_col, next_row = col + col_step, row + row_step
+        if not (0 <= next_col < len(self.grid[0])
+                and 0 <= next_row < len(self.grid)):
+            return False
+        self.grid[row][col] &= ~self.WALL_BIT[direction]
+        self.grid[next_row][next_col] &= ~self.OPPOSITE_WALL[direction]
+        return True
