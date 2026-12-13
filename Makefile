@@ -130,9 +130,6 @@ fclean: clean
 	@printf "${RED}Removing '.venv'.${RESET}\n"
 	@rm -rf ${VENV}
 
-	@printf "${RED}Removing '.spec' file.${RESET}\n"
-	@rm -rf *.spec
-
 	@printf "${YELLOW}\nMAKE SURE YOU EXIT VENV 'deactivate'.${RESET}\n"
 
 lint:
