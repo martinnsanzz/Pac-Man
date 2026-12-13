@@ -254,6 +254,7 @@ This is a list of multiple resources use throughout the life-cycle of the projec
 - [Push 2 different githubs](https://www.youtube.com/watch?v=mIH_heuc1Y0)
 - [Matrix Builds](https://www.geeksforgeeks.org/git/the-matrix-strategy-in-github-actions/)
 - [Github Actions](https://docs.github.com/en/actions/get-started/understand-github-actions)
+- [Running GitHub Actions on Multiple Operating Systems](https://medium.com/@ath.bapat/run-github-actions-on-multiple-operating-systems-using-matrix-strategy-60840f551a09)
 
 ### 📋 Other Stuff
 - [The Pac-Man Dossier by Jamey Pittman](https://pacman.holenet.info/)
