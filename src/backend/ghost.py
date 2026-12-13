@@ -29,9 +29,9 @@ class Ghost:
         state: State of the ghost as GhostState.
         frightened_timer: Time left as frightened mode for the ghost to flee.
     """
-    DEFAULT_SPEED = 4
+    DEFAULT_SPEED = 3.75
     HIT_RADIUS = TILE_PX // 2
-    EATEN_SPEED = 8
+    EATEN_SPEED = 6
 
     UNREACHABLE = MAZE_COLS * MAZE_ROWS
     OPPOSITES = {Dir.UP: Dir.DOWN,
