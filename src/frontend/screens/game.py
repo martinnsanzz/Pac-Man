@@ -125,6 +125,8 @@ class Game(Screen):
                 return ScreenAction.PAUSE
 
             self._handle_player_input(event.key)
+            if event.key == pygame.K_SPACE:
+                self._dig()
 
             #  temp to be deleted
             if event.key == pygame.K_8:
@@ -148,6 +150,21 @@ class Game(Screen):
             self.player.view_direction = direction
         else:
             self.player.buffer_direction = direction
+
+    def _dig(self) -> None:
+        """Break the wall the player is facing, while PACMINER is active.
+
+        Uses the cell under the player and ``view_direction``, so it works
+        both while moving and when stopped against a wall. The outer border
+        never breaks.
+        """
+        if not self.cheats.is_active(Cheat.PACMINER):
+            return
+        elif self.player.state is PlayerState.DEAD:
+            return
+        col, row = TileMap.pixel_to_tile(self.player.pos_x,
+                                         self.player.pos_y)
+        self.level.break_wall(col, row, self.player.view_direction)
 
     def _direction_from_key(self, key: int) -> Dir | None:
         """Return the direction a key stands for, or None if it isn't one."""
