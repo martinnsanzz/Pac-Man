@@ -74,6 +74,7 @@ class Cheat(Enum):
     IMMORTAL = "IMMORTAL"
     ZOOMZOOM = "ZOOMZOOM"
     FREEZEUP = "FREEZEUP"
+    PACMINER = "PACMINER"
 
     # One-shots: applied once when typed
     SKIPZONE = "SKIPZONE"
