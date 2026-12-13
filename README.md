@@ -1,25 +1,185 @@
 *This project has been created as part of the 42 curriculum by masanz-s and danmorei*
 
-[Martin GitHub](https://github.com/martinnsanzz)
-[Daniel Github](https://github.com/Danitell0)
+[Martin GitHub](https://github.com/martinnsanzz) \ [Daniel Github](https://github.com/Danitell0)
 
 # Pac-Man
 *Ghosts! More ghosts!*
 
 ## 📂 Description
+**Pac-Man** is a Python remake of the classic arcade game, built as part of the 42 curriculum at Codam. You guide Pac-Man through a maze, eat
+every pac-gum, and avoid the ghosts, across several levels with a highscores table.
 
+### Goal
+The goal of the project is to build a complete, playable game from scratch in Python, applying
+what we learned about game loops, object-oriented design, input handling, configuration, testing
+and packaging. The result should run from the command line with a single command, be configurable
+without touching the code, and be distributable as a standalone app.
+
+### Overview
+- **Gameplay:** classic Pac-Man rules with levels, lives, pac-gums, super pac-gums, fruits and ghosts that can be eaten for points.
+- **Generated mazes:** levels are created with the **Mazegen** library, which provides the
+  maze-generation algorithm.
+- **Configurable:** lives, points, number of levels, highscore file and the retro shader are set in
+  `config.json`, and validated with **Pydantic** (see [Parameters](#parameters)).
+- **Graphics and input:** built with **Pygame-ce**, with an optional retro (CRT) shader.
+- **Highscores:** a persistent top-10 table, stored per user and reset from inside the game.
+- **Cheat codes:** a set of codes for testing and fun (see [Cheat Codes](#cheat-codes-1)).
+- **Quality:** typed code checked with `flake8` and `mypy --strict`, a `pytest` test suite, and a
+  GitHub Actions CI on every pull request.
+- **Packaging:** standalone builds for **macOS, Linux and Windows** made with PyInstaller, built
+  by a GitHub Actions workflow from the same commit.
+
+>This is an unofficial, non-commercial fan project made for educational purposes. Pac-Man is a
+>trademark of Bandai Namco.
+
+## 🎮 How To Play
+
+Guide Pac-Man through each maze, eat every pac-gum and fruit, and avoid the ghosts. Clear all the levels
+to win, and try to get your name on the highscores table.
+
+### Goal
+- Eat all the **pac-gums** in the maze to complete the level.
+- Eat a **super pac-gum** to turn the tables for a short time and eat the ghosts.
+- Eat the **fruit** of each level for extra points.
+- You start with a number of **lives** (3 by default). Touching a ghost costs one life, and
+  you lose when none are left.
+- Your score is saved in the highscores table (see [Highscores](#highscores)).
+
+### Scoring
+| Item | Points (default) |
+|---|---|
+| Pac-gum | 10 |
+| Super pac-gum | 50 |
+| Fruit | Depends on level |
+| Ghost | 200 |
+
+The values, the number of lives and the number of levels can be changed in `config.json`
+(see [Parameters](#parameters)).
+
+### Controls
+| Action | Keys |
+|---|---|
+| Move | Arrow keys / `WASD` |
+| Select / Go back | `Enter` |
+| Pause / Resume | `Esc` |
+
+### Cheat codes
+Cheats are for testing and for fun. On pause press `Ctrl + T` to activate the dev-log panel
+and type the cheats (see [Cheat Codes](#cheat-codes-1)).
+
+### Highscores
+- The highscores screen shows the best scores, and you can reset them with the **Reset** button.
+- Run from source, they are saved in `data/`. In the packaged app, they are saved in your
+  user data folder (see [Packaging](#packaging)).
 
 ## 🔷 Instructions
 
+> **Notes:** This project uses `uv` as the package manager. Make sure it is installed, or
+> the Makefile won't let you run the project. The runtime dependencies are **Pydantic**,
+> **Pygame-ce** and the **Mazegen** `.whl` at the root of the project.
 
+### Requirements
+- Python **3.10 or newer**
+- [`uv`](https://docs.astral.sh/uv/) installed and available in your `PATH`
+- `make` (macOS and Linux; on Windows see [Windows without make](#windows-without-make))
 
+### Installation
+Install the dependencies (creates the `.venv` and syncs it with `uv.lock`):
+
+```bash
+make install
+```
+
+You don't need to run this before the other commands. `make run` calls it automatically.
+
+### Execution
+You can run the game using the command `make run` or manually
+`uv run python pac-man.py config.json`. Both will launch the game in a full-size window.
+
+The game reads its settings from `config.json`. See [Parameters](#parameters) for every
+option and its accepted values.
+
+To debug with `pdb`:
+
+```bash
+make debug
+```
+
+### Windows without make
+`make` is not installed on Windows by default. Use the `uv` commands directly (PowerShell):
+
+```powershell
+uv sync
+uv run python pac-man.py config.json
+```
+
+### Packaging
+The game can be packaged into a standalone app with PyInstaller (configured in `pac-man.spec`).
+PyInstaller **cannot cross-compile**, so each OS has to be built on that OS.
+
+**macOS and Linux**
+
+```bash
+make package    # builds the app into dist/
+make zip        # zips it as pac-man-<version>-macos.zip or pac-man-<version>-linux.zip
+```
+
+**Windows** (PowerShell)
+```powershell
+uv sync --group build
+uv run --group build pyinstaller pac-man.spec --clean --noconfirm
+Compress-Archive -Path dist\pac-man -DestinationPath pac-man-<version>-windows.zip -Force
+```
+
+**All three at once:** the GitHub Actions workflow builds and zips every OS from the same commit.
+See the [Build zips](#build-zips) section for how to trigger it and download the zips.
+
+**Running the packaged app**
+
+| OS | Output | How to run |
+|---|---|---|
+| macOS | `dist/Pac-Man.app` | `open dist/Pac-Man.app` |
+| Linux | `dist/pac-man/` | `./dist/pac-man/pac-man` |
+| Windows | `dist\pac-man\` | `dist\pac-man\pac-man.exe` |
+
+### Code quality
+```bash
+make lint           # flake8 + mypy with the required flags
+make lint-strict    # flake8 + mypy --strict
+uv run pytest       # run the tests
+```
+
+#### Make commands
+Run `make <command>` from the project root. Running plain `make` does the same as `make run`.
+
+| Command | What it does |
+|---|---|
+| `make help` | Lists the available commands |
+| `make install` | Syncs the virtual environment from `uv.lock` (only installs if something is missing) |
+| `make run` | Installs if needed, then runs Pac-Man with `config.json` |
+| `make debug` | Same as `run`, but starts the game under `pdb` for debugging |
+| `make package` | Builds the app from `pac-man.spec` into `dist/` (deletes old `build/` and `dist/` first) |
+| `make zip` | Builds the package if missing, then zips it as `pac-man-<version>-macos.zip` or `pac-man-<version>-linux.zip` |
+| `make lint` | Runs `flake8` and `mypy` with the required flags |
+| `make lint-strict` | Runs `flake8` and `mypy --strict` |
+| `make clean` | Removes caches (`.mypy_cache`, `__pycache__`, `.pytest_cache`, `.ruff_cache`), `*.pyc`, `data/`, `dist/`, `build/` and `*.zip` |
+| `make fclean` | Runs `clean`, then also removes `.venv` |
+
+**Notes**
+
+- `install` needs [`uv`](https://docs.astral.sh/uv/). All commands check for it first.
+- `package` installs the `build` dependency group (PyInstaller and Pillow) by itself.
+- `zip` works on **macOS and Linux only**. On Windows it stops with a message, because the
+  Windows build comes from the GitHub Actions workflow.
+- The version in the zip name is read from `pyproject.toml`.
+- `clean` deletes `data/`, which holds the highscores when you run from source. Highscores of the
+  packaged app are stored elsewhere and are not touched.
+- After `fclean`, run `deactivate` if the virtual environment is still active.
 
 ## ➕ Additional requirements
-
 In this section additional requirements mentioned on the `subject.pdf` will be added:
 
 ### ⚒️ Configuration 
-
 The game is configured with a JSON file passed as the only command-line argument:
 
 ```bash
@@ -28,44 +188,41 @@ uv run python pac-man.py config.json
 
 ```json
 {
-    "highscore_filename": "highscore.json",
-    "lives": 4,
+    "highscore_file_name": "highscore.json",
+    "lives": 3,
+    "total_levels": 10,
     "total_pacgum": 42,
     "pacgum_points": 10,
     "super_pacgum_points": 50,
     "ghost_points": 200,
-    "level_time_limit": 90
+    "retro_shader": "on"
 }
 ```
 
 #### Parameters
-
 | Key | Description | Default | Accepted values |
 |---|---|---|---|
-| `highscore_filename` | File used to store the high score | `highscore.json` | Name ending in `.json`, non-empty, no `/` or spaces |
+| `highscore_file_name` | File used to store the high score | `highscores.json` | File name only, ending in `.json`, non-empty, no spaces, no directories (`/`), not absolute, no `..` |
 | `lives` | Starting lives | `3` | Integer, 1 to 100 |
-| `total_pacgum` | Total number of pac-gums | `42` | Integer, 1 to 10 |
-| `pacgum_points` | Points per pac-gum | `10` | Integer, 1 to 100 |
-| `super_pacgum_points` | Points per super pac-gum | `50` | Integer, 1 to 500 |
-| `ghost_points` | Points per ghost | `200` | Integer, 1 to 2000 |
-| `level_time_limit` | Time limit of a level | `90` | Integer, 1 to 1000 |
+| `total_levels` | Maximum number of levels | `10` | Integer, 1 to 100 |
+| `total_pacgum` | Total number of pac-gums | `42` | Integer, 1 to 128 |
+| `pacgum_points` | Points per pac-gum | `10` | Integer, 1 to 1000 |
+| `super_pacgum_points` | Points per super pac-gum | `50` | Integer, 1 to 5000 |
+| `ghost_points` | Points per ghost | `200` | Integer, 1 to 10000 |
 | `retro_shader` | Enables the retro shader | `on` | `"on"` or `"off"` |
 
 #### File format
-
 - The file must have the `.json` extension and be encoded in UTF-8.
 - Full-line comments are allowed: `# ...`, `// ...` and `/* ... */`.
 - Multi-line `/* ... */` blocks are allowed and must be closed.
 - Blank lines are ignored.
 
 #### Missing and unknown values
-
 - Every key is optional. A key that is absent takes its default value from the table above, so a partial file (or `{}`) is valid.
 - Defaults are not checked by the validators. Only values written in the file are.
 - Unknown keys are ignored.
 
 #### Validation and errors
-
 The file is parsed and then validated against the `GameConfig` model (Pydantic). The program stops with a `PacManError` if:
 
 - the file cannot be opened or read, is empty, is not UTF-8, or is not valid JSON;
@@ -75,18 +232,35 @@ The file is parsed and then validated against the `GameConfig` model (Pydantic).
 Only the first invalid field is reported, with the reason.
 
 #### Storage
-
 The validated values are stored in a single typed `GameConfig` object, with each key as an attribute. It is built once at startup, after validation and after defaults are filled in.
 
 #### Missing config
-
 If `config.json` is missing on the repository or file can't be read the program will print
 a *warning message* to the dev console, and it will use **default values** instead of 
 finishing the program.
 
 ### 🏆 Highscores
-Highscores are saved in a JSON file. Its name is set by `highscore_filename` in the config file (default: `highscore.json`).
-The file is created on the first save, in the folder the game is run from.
+Highscores are saved in a JSON file. Its name is set by `highscore_file_name` in the config file
+(default: `highscores.json`). The file is created on the first save.
+
+**Where the file is stored**
+
+| How you run the game | Location |
+|---|---|
+| From source (`make run`) | `data/` in the project root |
+| Packaged app, macOS | `~/Library/Application Support/Pac-Man/` |
+| Packaged app, Linux | `~/.local/share/Pac-Man/` (or `$XDG_DATA_HOME/Pac-Man/`) |
+| Packaged app, Windows | `%LOCALAPPDATA%\Pac-Man\` |
+
+- The packaged app never writes inside its own folder, so scores survive moving, updating or
+  replacing the app. Source runs always use the project's `data/` folder, wherever you launch
+  the command from.
+- The folder is created automatically if it doesn't exist.
+- `highscore_file_name` must be a plain file name (for example `scores.json`). Paths with folders
+  are rejected in the config.
+- To delete the scores, use the **Reset** button on the highscores screen, or delete the file
+  by hand. Deleting or uninstalling the app does **not** remove the scores in the user data
+  folder. `make clean` removes `data/` (source runs only).
 
 **Format:** a list of entries, sorted from highest to lowest score.
 
@@ -105,8 +279,9 @@ The file is created on the first save, in the folder the game is run from.
 
 **Error handling:**
 - Missing file -> the game starts with an empty table
-- Corrupted or invalid file -> the table is emptied and a warning is printed in the terminal
-- File can-t be written -> a warning is printed in the terminal and the game keeps running
+- Corrupted or invalid file -> the table is emptied and a warning is printed in the dev-log
+  (only the file name is shown, not the full path)
+- Editing the file while on game doesn't update the table
 
 ### 🛠️ Dev Mode
 A log panel on the left side of the screen is always visible. It shows warnings
@@ -119,16 +294,18 @@ Older messages fade out at the top to make room for new ones.
 - `Enter` -> submit the typed line
 - `Esc` or `Ctrl + T` -> close dev mode and go back to the pause menu
 
+#### Cheat codes
 **Cheat codes:** type `/` followed by the code (case doesn't matter), then `Enter`.
 
 | Code | Effect | Type |
 |---|---|---|
 | `/IMMORTAL` | Ghosts can't hurt you | Toggle |
 | `/ZOOMZOOM` | Pac-Man moves faster | Toggle |
-| `/FREEZEUP` | Ghosts stop moving | Toggle |
+| `/FREEZEUP` | Freezes the ghosts | Toggle |
+| `/PACMINER` | `SPACE` breaks walls | Toggle |
 | `/SKIPZONE` | Skip the current level | One-shot |
 | `/MORELIFE` | Extra life | One-shot |
-| `/SUPERPAC` |ible | One-shot |
+| `/SUPERPAC` | Ghosts run away | One-shot |
 | `/NOCHEATS` | Turn off every active cheat | One-shot |
 
 - **Toggle** cheats stay on until typed again or until
@@ -138,11 +315,9 @@ Older messages fade out at the top to make room for new ones.
 - Text without `/` is shown as a plain message
 
 ### 🔋 Maze Generation
-
 > Work in progress: the maze is currently generated once, when the game is entered, with fixed parameters.
 
-### Generation
-
+#### Generation
 Mazes come from the `MazeGenerator` class of the `mazegen` package (the A-Maze-ing project), used by `MazeGen`:
 
 ```python
@@ -155,8 +330,7 @@ grid = generator.maze
 - `generator.maze` is a 2D list of integers, indexed as `grid[row][col]`.
 - Each integer describes one cell (see below). The grid is passed unchanged to `MazeRenderer`.
 
-### Cell encoding
-
+#### Cell encoding
 Each cell value is a 4-bit mask, one bit per direction:
 
 | Bit | Value | Direction |
@@ -168,9 +342,7 @@ Each cell value is a 4-bit mask, one bit per direction:
 
 Binary is read as `W S E N` (bit 3 to bit 0). A set bit means there is a wall on that side of the cell. A value of `0` has no walls and `15` is closed on all four sides.
 
-### Tilemap
-
-
+#### Tilemap
 `assets/tilemap/tilemap.png` is a 64x64 px image holding 16 tiles of 16x16 px, in a 4x4 grid. `AssetsLoader._load_tiles` slices it in reading order (left to right, top to bottom):
 
 - `col = index % 4`, `row = index // 4`
@@ -198,8 +370,7 @@ The cell value is therefore used directly as the tile index:
 | 14 | 1110 | E, S, W | (3, 2) |
 | 15 | 1111 | N, E, S, W | (3, 3) |
 
-### Rendering
-
+#### Rendering
 `MazeRenderer` draws the grid on a surface:
 
 1. **Layout:** the maze is centered on the surface. `start_x` and `start_y` are computed from the surface size and the maze size in tiles (`tile_px` = 48).
@@ -211,8 +382,7 @@ The cell value is therefore used directly as the tile index:
    - bottom-left cell: `N` or `E`
    - bottom-right cell: `N` or `W`
 
-### Level Generation
-
+#### Level Generation
 The game screen creates a `Level` object, passing it the **config** and the **current level number**.
 
 The first level is always generated with a fixed seed (`42`), so it is identical on every run.
@@ -223,6 +393,100 @@ If the `mazegen` library is not installed, the game stops with a clear error mes
     ------ERROR FOUND------
     Level can't be loaded. Missing mazegen library in 'venv'
 
+### 📐 General Software Architecture
+
+### ▶️ Github Actions
+
+Two workflows live in `.github/workflows/`. GitHub runs them on its own machines, not on yours.
+
+#### CI
+
+File: `ci.yml` | Runs on: every **pull request** to `main`
+
+It installs the project with `uv sync --locked` and then runs the checks:
+
+- `flake8`: style
+- `mypy --strict`: type checking
+- `pytest`: tests
+
+The pull request can only be merged when the check is green. A failing run shows the exact
+error with `gh run view --log-failed`.
+
+#### Build Zips
+
+File: `package.yml` | Runs: **manually** (`workflow_dispatch`)
+
+PyInstaller can't cross-compile, so one job per operating system builds the app on a machine
+running that system. All three are built from the same commit:
+
+| Runner | Result |
+|---|---|
+| `ubuntu-latest` | `pac-man-<version>-linux.zip` (x86_64) |
+| `windows-latest` | `pac-man-<version>-windows.zip` (x64) |
+| `macos-latest` | `pac-man-<version>-macos.zip` (Apple Silicon) |
+
+**How it works:** for each OS the job checks out the code, installs `uv`, builds the app
+(`make package` on macOS and Linux, the equivalent `uv` and PyInstaller commands on Windows),
+zips the result, and uploads the zip as an **artifact**. The version in the file name is read
+from `pyproject.toml`.
+
+**Run it**
+
+- On GitHub: **Actions** tab → *Build zips* → **Run workflow**.
+- From the terminal:
+
+```sh
+gh workflow run package.yml --ref <branch>
+gh run watch
+```
+
+**Get the zips**
+
+- On GitHub: open the finished run and download the files from **Artifacts** at the bottom.
+- From the terminal:
+
+```sh
+gh run download <run-id> -D ./builds
+```
+
+>Artifacts expire after 90 days (the GitHub default). Each download is a zip containing the real
+>zip, so extract the outer one once. A build only runs on the CPU type of its runner: the Linux
+>zip is x86_64, so it won't run on an ARM machine.
+
+### 🏗️ Project Management
+
+We managed the project with **GitHub Projects**.
+
+- **Weekly meetings:** we met every week to review progress and plan the next tasks.
+- **Communication:** day-to-day communication went through WhatsApp.
+- **Issues:** every task was written as an issue, split into sub-issues where needed.
+- **Branches:** each issue was developed on its own branch, never on `main`.
+- **Merging:** a branch was merged into `main` through a pull request, only once the issue was
+  finished and `flake8`, `mypy` and `pytest` passed in the CI.
+
+More details can be found on the project: [Project](https://github.com/users/martinnsanzz/projects/3).
+
+#### Task division
+
+| Task | Martin | Daniel |
+|---|---|---|
+| GitHub repository and GitHub Project setup | ✅ | |
+| Config parsing | ✅ | |
+| Makefile setup | | ✅ |
+| Pygame setup (window, screen, buttons, canvas) | | ✅ |
+| Player (movement, sprite) | ✅ | |
+| Maze generation | ✅ | |
+| Collectibles (pac-gums, super pac-gums, fruit system) | ✅ | |
+| Ghosts (algorithm, player death sprites, afraid state) | | ✅ |
+| Dev mode screen | | ✅ |
+| Cheats | | ✅ |
+| Shader | | ✅ |
+| Project packaging | ✅ | |
+| GitHub workflows | ✅ | |
+| Game sprites | ✅ | ✅ |
+| UI and frontend design | ✅ | ✅ |
+| Fonts | ✅ | ✅ |
+| Asset implementation | ✅ | ✅ |
 
 ## 📖 Resources
 This is a list of multiple resources use throughout the life-cycle of the project
@@ -263,10 +527,22 @@ This is a list of multiple resources use throughout the life-cycle of the projec
 
 ## 🤖 AI Usage
 
-**AI was NOT used to generate code.** All function implementations were written by Martin™ and
-Daniel™.
+**AI was not used to write full features.** The game's features and logic were designed and
+implemented by Martin™ and Daniel™. AI-suggested snippets were reviewed, tested and adapted before
+being used.
 
 **Where AI was used:**
+- **Formatting and structure:** organising this README and the project notes.
+- **Troubleshooting:** reading error messages and finding the cause of bugs and build problems
+  (packaging, Makefile, CI, virtual machine testing).
+- **Learning:** acting as a teacher to explain concepts (PyInstaller, GitHub Actions, packaging,
+  testing) so we could implement them ourselves.
+- **Project management:** writing issues, descriptions and sub-issues.
+- **Supporting material:** docstrings, test updates and small snippets or configuration for the
+  packaging setup, which we then reviewed and ran ourselves.
+- **Publishing:** the text and layout of the itch.io page.
 
-
-**What AI was not used for**
+**What AI was not used for:**
+- Writing complete features or game logic
+- Replacing our own understanding of the code. Everything in the project can be explained by
+  the person who submitted it.
