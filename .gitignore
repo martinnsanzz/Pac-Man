@@ -17,6 +17,7 @@ venv/
 
 # Packaging stuff
 build/
+builds/
 dist/
 *.zip
 

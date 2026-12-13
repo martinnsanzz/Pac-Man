@@ -237,6 +237,68 @@ gh pr merge <num> <strategy> --delete-branch --auto
 # --auto -> Merges automatically the moment the rules pass
 ```
 
+#### Actions from the CLI (trigger, check, download)
+
+Everything you do in the **Actions** tab can be done with `gh`.
+
+>Workflows are referenced by **file name** (`package.yml`) or by the `name:` inside the file
+>(`Build zips`). The file name is the safer choice.
+
+**1. Trigger a workflow**
+
+```sh
+gh workflow list                                   # all workflows and their state
+gh workflow run package.yml                        # run it on the default branch
+gh workflow run package.yml --ref task/237-Multi-Platform   # run it on a specific branch
+```
+
+>`gh workflow run` only works if the workflow has `workflow_dispatch:` under `on:`.
+>The file must also exist on the **default branch** (`main`) for the manual trigger to be
+>available. Before it is merged, a `push:` trigger limited to your branch starts it
+>on every `git push`.
+
+**2. Check the run**
+
+```sh
+gh run list --workflow package.yml --limit 5      # recent runs, with IDs and status
+gh run watch                                       # follow a run live (pick it from the list)
+gh run view <run-id>                               # jobs, status and artifacts of one run
+gh run view <run-id> --log                         # full log
+gh run view <run-id> --log-failed                  # only the logs of failed steps
+```
+
+- Green = passed, red = failed. `gh run view` lists the **artifacts** at the bottom.
+- To grab the ID of the latest run for scripts:
+
+```sh
+gh run list --workflow package.yml --limit 1 --json databaseId --jq '.[0].databaseId'
+```
+
+**3. Download the artifacts**
+
+```sh
+gh run download <run-id>                           # all artifacts, one folder per artifact
+gh run download <run-id> -n <artifact-name>        # just one artifact
+gh run download <run-id> -D ~/Downloads/pac-man    # choose the destination directory
+gh run download <run-id> -n <artifact-name> -D ~/Downloads/pac-man
+```
+
+- `-D` (`--dir`) sets the destination folder. It is created if it doesn't exist.
+- Without `-n`, each artifact lands in its own subfolder named after the artifact.
+- The CLI unwraps the outer artifact zip, so inside the folder you get the real
+  `pac-man-<version>-<os>.zip`.
+- Artifacts **expire** (90 days by default), so download what you need to keep.
+
+**Full flow in a terminal**
+
+```sh
+gh workflow run package.yml --ref <branch>   # 1. trigger
+gh run watch                                  # 2. wait for it to finish
+gh run download -D ./builds                   # 3. download (pick the run when asked)
+```
+
+>Use `gh run download --help` and `gh workflow run --help` for all the flags.
+
 ### Pygame
 
 #### 1. Mental model
