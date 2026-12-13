@@ -42,7 +42,8 @@ class Instructions(Screen):
                         ("ZOOMZOOM", "Pac-Man moves faster"),
                         ("FREEZEUP", "Freezes the ghosts"),
                         ("SUPERPAC", "Ghosts run away"),
-                        ("NOCHEATS", "Turn off all cheats"))
+                        ("NOCHEATS", "Turn off all cheats"),
+                        ("PACMINER", "``SPACE`` breaks walls"))
     }
 
     # ------------------------------------------------------------------
