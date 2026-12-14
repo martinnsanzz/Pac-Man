@@ -1,9 +1,35 @@
-*This project has been created as part of the 42 curriculum by masanz-s and danmorei*
+<p align="center">
+    <img src="assets/readme/Logo.png" width="60%" alt="A_Maze_Ing">
+</p>
+<h3 align="center">
+  <em>Ghosts! More ghosts!.</em>
+</h3>
 
-[Martin GitHub](https://github.com/martinnsanzz) \ [Daniel Github](https://github.com/Danitell0)
+---
 
-# Pac-Man
-*Ghosts! More ghosts!*
+<!-- <div align="center">
+  <img src="https://img.shields.io/badge/SCORE-125-%235CB338?style=for-the-badge&logo=42&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Bonus-100%25-green?style=for-the-badge&logo=starship&logoColor=white"/>
+  <img src="https://img.shields.io/badge/COMPLETED-02/11/2026-%23007ACC?style=for-the-badge&logo=calendar&logoColor=white"/>
+</div> -->
+
+## ⚠️ Disclaimer
+- **Full Portfolio:** This repository focuses on this specific project. You can find my entire
+42 curriculum 👉 [here](https://github.com/martinnsanzz/42-Curriculum).
+- **Subject Rules:** I strictly follow the rules regarding 42 subjects; I cannot share the PDFs,
+but I explain the concepts in this README.
+- **Archive State:** The code is preserved exactly as it was during evaluation (graded state).
+I do not update it, so you can see my progress and mistakes from that time.
+- **Academic Integrity:** I encourage you to try the project yourself first. Use this repo only
+as a reference, not for copy-pasting. Be patient, you will succeed.
+- **Group Project:** This project was composed in a team by [Daniel](https://github.com/Danitell0)
+
+<!-- *This project has been created as part of the 42 curriculum by masanz-s and danmorei*
+
+[Martin GitHub](https://github.com/martinnsanzz) \ [Daniel Github](https://github.com/Danitell0) -->
+
+<!-- # Pac-Man
+*Ghosts! More ghosts!* -->
 
 ## 📂 Description
 **Pac-Man** is a Python remake of the classic arcade game, built as part of the 42 curriculum at Codam. You guide Pac-Man through a maze, eat
@@ -32,12 +58,12 @@ without touching the code, and be distributable as a standalone app.
 >This is an unofficial, non-commercial fan project made for educational purposes. Pac-Man is a
 >trademark of Bandai Namco.
 
-## 🎮 How To Play
+### How To Play
 
 Guide Pac-Man through each maze, eat every pac-gum and fruit, and avoid the ghosts. Clear all the levels
 to win, and try to get your name on the highscores table.
 
-### Goal
+#### Game Goal
 - Eat all the **pac-gums** in the maze to complete the level.
 - Eat a **super pac-gum** to turn the tables for a short time and eat the ghosts.
 - Eat the **fruit** of each level for extra points.
@@ -45,7 +71,7 @@ to win, and try to get your name on the highscores table.
   you lose when none are left.
 - Your score is saved in the highscores table (see [Highscores](#highscores)).
 
-### Scoring
+#### Scoring
 | Item | Points (default) |
 |---|---|
 | Pac-gum | 10 |
@@ -56,18 +82,18 @@ to win, and try to get your name on the highscores table.
 The values, the number of lives and the number of levels can be changed in `config.json`
 (see [Parameters](#parameters)).
 
-### Controls
+#### Controls
 | Action | Keys |
 |---|---|
 | Move | Arrow keys / `WASD` |
 | Select / Go back | `Enter` |
 | Pause / Resume | `Esc` |
 
-### Cheat codes
+#### Cheat codes
 Cheats are for testing and for fun. On pause press `Ctrl + T` to activate the dev-log panel
 and type the cheats (see [Cheat Codes](#cheat-codes-1)).
 
-### Highscores
+#### Highscores
 - The highscores screen shows the best scores, and you can reset them with the **Reset** button.
 - Run from source, they are saved in `data/`. In the packaged app, they are saved in your
   user data folder (see [Packaging](#packaging)).
@@ -179,7 +205,7 @@ Run `make <command>` from the project root. Running plain `make` does the same a
 ## ➕ Additional requirements
 In this section additional requirements mentioned on the `subject.pdf` will be added:
 
-### ⚒️ Configuration 
+### ⚒️ Configuration
 The game is configured with a JSON file passed as the only command-line argument:
 
 ```bash
@@ -236,7 +262,7 @@ The validated values are stored in a single typed `GameConfig` object, with each
 
 #### Missing config
 If `config.json` is missing on the repository or file can't be read the program will print
-a *warning message* to the dev console, and it will use **default values** instead of 
+a *warning message* to the dev console, and it will use **default values** instead of
 finishing the program.
 
 ### 🏆 Highscores
@@ -283,39 +309,7 @@ Highscores are saved in a JSON file. Its name is set by `highscore_file_name` in
   (only the file name is shown, not the full path)
 - Editing the file while on game doesn't update the table
 
-### 🛠️ Dev Mode
-A log panel on the left side of the screen is always visible. It shows warnings
-(like a highscore file that can't be saved) and anything typed in dev mode.
-Older messages fade out at the top to make room for new ones.
-
-**Controls:**
-- `Esc` -> pause the game
-- `Ctrl + T` (in the pause menu) -> open dev mode, the game dims and the log lights up
-- `Enter` -> submit the typed line
-- `Esc` or `Ctrl + T` -> close dev mode and go back to the pause menu
-
-#### Cheat codes
-**Cheat codes:** type `/` followed by the code (case doesn't matter), then `Enter`.
-
-| Code | Effect | Type |
-|---|---|---|
-| `/IMMORTAL` | Ghosts can't hurt you | Toggle |
-| `/ZOOMZOOM` | Pac-Man moves faster | Toggle |
-| `/FREEZEUP` | Freezes the ghosts | Toggle |
-| `/PACMINER` | `SPACE` breaks walls | Toggle |
-| `/SKIPZONE` | Skip the current level | One-shot |
-| `/MORELIFE` | Extra life | One-shot |
-| `/SUPERPAC` | Ghosts run away | One-shot |
-| `/NOCHEATS` | Turn off every active cheat | One-shot |
-
-- **Toggle** cheats stay on until typed again or until
-`/NOCHEATS`
-- **One-shot** cheats apply once
-- Every code is confirmed in the log (`IMMORTAL ON`,`MORELIFE used`...), unknown codes show a warning
-- Text without `/` is shown as a plain message
-
 ### 🔋 Maze Generation
-> Work in progress: the maze is currently generated once, when the game is entered, with fixed parameters.
 
 #### Generation
 Mazes come from the `MazeGenerator` class of the `mazegen` package (the A-Maze-ing project), used by `MazeGen`:
@@ -393,14 +387,85 @@ If the `mazegen` library is not installed, the game stops with a clear error mes
     ------ERROR FOUND------
     Level can't be loaded. Missing mazegen library in 'venv'
 
+### 🧰 Implementation
+
 ### 📐 General Software Architecture
 
-### ▶️ Github Actions
+### 🏗️ Project Management
 
-Two workflows live in `.github/workflows/`. GitHub runs them on its own machines, not on yours.
+We managed the project with **GitHub Projects**.
+
+- **Weekly meetings:** we met every week to review progress and plan the next tasks.
+- **Communication:** day-to-day communication went through WhatsApp.
+- **Issues:** every task was written as an issue, split into sub-issues where needed.
+- **Branches:** each issue was developed on its own branch, never on `main`.
+- **Merging:** a branch was merged into `main` through a pull request, only once the issue was
+  finished and `flake8`, `mypy` and `pytest` passed in the CI.
+
+We use **GitHub Projects** to keep track of issues, write descriptions and visualize the
+progress of the project. When bugs were found or new tasks arose, we created a new issue and
+assigned someone to it. This workflow worked very well for us, since we worked long distance
+most of the time and were still able to make steady progress.
+
+#### Task division
+
+| Task | Martin | Daniel |
+|---|---|---|
+| GitHub repository and GitHub Project setup | ✅ | |
+| Config parsing | ✅ | |
+| Makefile setup | | ✅ |
+| Pygame setup (window, screen, buttons, canvas) | | ✅ |
+| Player (movement, sprite, collisions) | ✅ | |
+| Maze generation | ✅ | |
+| Collectibles (pac-gums, super pac-gums, fruit system) | ✅ | |
+| Ghosts (algorithm, player death sprites, afraid state) | | ✅ |
+| Dev mode screen | | ✅ |
+| Cheats | | ✅ |
+| Shader | | ✅ |
+| Project packaging | ✅ | |
+| GitHub workflows | ✅ | |
+| Game sprites | ✅ | ✅ |
+| UI and frontend design | ✅ | ✅ |
+| Fonts | ✅ | ✅ |
+| Asset implementation | ✅ | ✅ |
+
+## ℹ️ Additional Information of Project
+
+### 🛠️ Dev Mode
+A log panel on the left side of the screen is always visible. It shows warnings
+(like a highscore file that can't be saved) and anything typed in dev mode.
+Older messages fade out at the top to make room for new ones.
+
+**Controls:**
+- `Esc` -> pause the game
+- `Ctrl + T` (in the pause menu) -> open dev mode, the game dims and the log lights up
+- `Enter` -> submit the typed line
+- `Esc` or `Ctrl + T` -> close dev mode and go back to the pause menu
+
+#### Cheat codes
+**Cheat codes:** type `/` followed by the code (case doesn't matter), then `Enter`.
+
+| Code | Effect | Type |
+|---|---|---|
+| `/IMMORTAL` | Ghosts can't hurt you | Toggle |
+| `/ZOOMZOOM` | Pac-Man moves faster | Toggle |
+| `/FREEZEUP` | Freezes the ghosts | Toggle |
+| `/PACMINER` | `SPACE` breaks walls | Toggle |
+| `/SKIPZONE` | Skip the current level | One-shot |
+| `/MORELIFE` | Extra life | One-shot |
+| `/SUPERPAC` | Ghosts run away | One-shot |
+| `/NOCHEATS` | Turn off every active cheat | One-shot |
+
+- **Toggle** cheats stay on until typed again or until
+`/NOCHEATS`
+- **One-shot** cheats apply once
+- Every code is confirmed in the log (`IMMORTAL ON`,`MORELIFE used`...), unknown codes show a warning
+- Text without `/` is shown as a plain message
+
+### ▶️ Github Actions
+Two workflows live in `.github/workflows/`. GitHub runs them on its own virtual machines.
 
 #### CI
-
 File: `ci.yml` | Runs on: every **pull request** to `main`
 
 It installs the project with `uv sync --locked` and then runs the checks:
@@ -413,7 +478,6 @@ The pull request can only be merged when the check is green. A failing run shows
 error with `gh run view --log-failed`.
 
 #### Build Zips
-
 File: `package.yml` | Runs: **manually** (`workflow_dispatch`)
 
 PyInstaller can't cross-compile, so one job per operating system builds the app on a machine
@@ -452,41 +516,6 @@ gh run download <run-id> -D ./builds
 >Artifacts expire after 90 days (the GitHub default). Each download is a zip containing the real
 >zip, so extract the outer one once. A build only runs on the CPU type of its runner: the Linux
 >zip is x86_64, so it won't run on an ARM machine.
-
-### 🏗️ Project Management
-
-We managed the project with **GitHub Projects**.
-
-- **Weekly meetings:** we met every week to review progress and plan the next tasks.
-- **Communication:** day-to-day communication went through WhatsApp.
-- **Issues:** every task was written as an issue, split into sub-issues where needed.
-- **Branches:** each issue was developed on its own branch, never on `main`.
-- **Merging:** a branch was merged into `main` through a pull request, only once the issue was
-  finished and `flake8`, `mypy` and `pytest` passed in the CI.
-
-More details can be found on the project: [Project](https://github.com/users/martinnsanzz/projects/3).
-
-#### Task division
-
-| Task | Martin | Daniel |
-|---|---|---|
-| GitHub repository and GitHub Project setup | ✅ | |
-| Config parsing | ✅ | |
-| Makefile setup | | ✅ |
-| Pygame setup (window, screen, buttons, canvas) | | ✅ |
-| Player (movement, sprite) | ✅ | |
-| Maze generation | ✅ | |
-| Collectibles (pac-gums, super pac-gums, fruit system) | ✅ | |
-| Ghosts (algorithm, player death sprites, afraid state) | | ✅ |
-| Dev mode screen | | ✅ |
-| Cheats | | ✅ |
-| Shader | | ✅ |
-| Project packaging | ✅ | |
-| GitHub workflows | ✅ | |
-| Game sprites | ✅ | ✅ |
-| UI and frontend design | ✅ | ✅ |
-| Fonts | ✅ | ✅ |
-| Asset implementation | ✅ | ✅ |
 
 ## 📖 Resources
 This is a list of multiple resources use throughout the life-cycle of the project

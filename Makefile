@@ -88,7 +88,7 @@ zip:
 		ditto -c -k --keepParent dist/Pac-Man.app pac-man-${VERSION}-macos.zip; \
 		printf "${GREEN}\nDone! Created pac-man-${VERSION}-macos.zip${RESET}\n"; \
 	else \
-		cd dist && zip -r ../pac-man-${VERSION}-linux.zip pac-man -x "*.DS_Store"; \
+		cd dist && zip -q -r ../pac-man-${VERSION}-linux.zip pac-man -x "*.DS_Store"; \
 		printf "${GREEN}\nDone! Created pac-man-${VERSION}-linux.zip${RESET}\n"; \
 	fi
 
@@ -99,7 +99,7 @@ debug: install
 clean:
 	@printf "${RED}Removing '.mypy_cache' folders.${RESET}\n"
 	@find . -type d -name .mypy_cache -exec rm -rf {} +
-	
+
 	@printf "${RED}Removing '.ruff_cache' folders.${RESET}\n"
 	@find . -type d -name .ruff_cache -exec rm -rf {} +
 

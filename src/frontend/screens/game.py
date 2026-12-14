@@ -127,10 +127,6 @@ class Game(Screen):
             self._handle_player_input(event.key)
             if event.key == pygame.K_SPACE:
                 self._dig()
-
-            #  temp to be deleted
-            if event.key == pygame.K_8:
-                self.player.die()
         return ScreenAction.NONE
 
     def _handle_player_input(self, key: int) -> None:
