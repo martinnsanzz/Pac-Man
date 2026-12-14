@@ -112,8 +112,8 @@ class Highscores:
             raw = json.loads(self.path.read_text())
             entries = [HighscoreEntry.model_validate(item) for item in raw]
         except OSError:
-            raise HighScoreError(f"No '{self.path.name}' found. "
-                                 f"{DEFAULT_ERROR}")
+            raise HighScoreError(f"Error loading '{self.path.name}'."
+                                 f" {DEFAULT_ERROR}")
         except ValidationError as e:
             msgs = [
                 f"{'.'.join(map(str, err['loc'])) or 'config'}: "
