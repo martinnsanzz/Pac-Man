@@ -391,6 +391,7 @@ If the `mazegen` library is not installed, the game stops with a clear error mes
 
 ### 📐 General Software Architecture
 
+
 ### 🏗️ Project Management
 
 We managed the project with **GitHub Projects**.

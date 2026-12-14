@@ -9,7 +9,7 @@ jobs:
         strategy:
             matrix:
                 os:
-                    - ubuntu-latest
+                    - ubuntu-22.04
                     - macos-latest
                     - windows-latest
 
@@ -22,14 +22,14 @@ jobs:
             - name: Build (Mac and Linux)
               if: runner.os != 'Windows'
               run: make package
-            
+
             - name: Build (Windows)
               if: runner.os == 'Windows'
               shell: bash
               run: |
                 uv sync --group build
                 uv run --group build pyinstaller pac-man.spec --clean --noconfirm
-            
+
             - name: Get version
               id: version
               shell: bash
