@@ -1,0 +1,478 @@
+[
+  {
+    "column": "Done",
+    "issues": [
+      {
+        "number": 274,
+        "title": "[Gameplay] Tune game speeds",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/274",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 270,
+        "title": "[Frontend] CRT filter",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/270",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 236,
+        "title": "[Packaging] Build script and make package target",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/236",
+        "assignees": null
+      },
+      {
+        "number": 266,
+        "title": "[Bug] Console log printing error",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/266",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 234,
+        "title": "[Packaging] Writable highscore location",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/234",
+        "assignees": null
+      },
+      {
+        "number": 228,
+        "title": "[Bug] Fix path finder from ghosts",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/228",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 233,
+        "title": "[Packaging] Resolve asset paths in the frozen build",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/233",
+        "assignees": null
+      },
+      {
+        "number": 178,
+        "title": "[Super Pac-Gums] Frightened duration per level",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/178",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 231,
+        "title": "[Packaging] Research packaging tools (PyInstaller vs Nuitka vs pygbag)",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/231",
+        "assignees": null
+      },
+      {
+        "number": 249,
+        "title": "[Bug] Cheats remain between games",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/249",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 105,
+        "title": "Cheat mode",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/105",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 117,
+        "title": "Implement cheat: SKIPZONE",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/117",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 121,
+        "title": "Implement cheat: SUPERPAC",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/121",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 118,
+        "title": "Implement cheat: MORELIFE",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/118",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 119,
+        "title": "Implement cheat: ZOOMZOOM",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/119",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 120,
+        "title": "Implement cheat: FREEZEUP",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/120",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 250,
+        "title": "[Cheats] Implement cheat: NOCHEATS",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/250",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 116,
+        "title": "Implement cheat: IMMORTAL",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/116",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 226,
+        "title": "[Frontend] Update main menu",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/226",
+        "assignees": null
+      },
+      {
+        "number": 224,
+        "title": "Fix fonts in game",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/224",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 200,
+        "title": "Add cheat code panel to the right of window",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/200",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 207,
+        "title": "Create pacgum sprite",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/207",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 174,
+        "title": "[Super Pac-Gums] Place 4 super pac-gums in the maze corners",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/174",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 179,
+        "title": "Fruits",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/179",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 167,
+        "title": "Pac-Gums",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/167",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 157,
+        "title": "[Ghost] Chase behavior",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/157",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 180,
+        "title": "[Fruits] Fruit type and points per level",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/180",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 160,
+        "title": "[Ghost] Frightened mode, eating and respawn",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/160",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 159,
+        "title": "[Ghost] Collision with the player",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/159",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 211,
+        "title": "Clean up sound related code",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/211",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 204,
+        "title": "Update config",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/204",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 171,
+        "title": "[Pac-Gums] Advance level when all pac-gums are eaten",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/171",
+        "assignees": null
+      },
+      {
+        "number": 137,
+        "title": "Player",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/137",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 46,
+        "title": "Game assets",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/46",
+        "assignees": null
+      },
+      {
+        "number": 156,
+        "title": "[Ghost] Backend: spawn and autonomous movement",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/156",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 170,
+        "title": "[Pac-Gums] Eat pac-gums and award points",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/170",
+        "assignees": null
+      },
+      {
+        "number": 169,
+        "title": "[Pac-Gums] Render pac-gums",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/169",
+        "assignees": null
+      },
+      {
+        "number": 168,
+        "title": "[Pac-Gums] Spawn pac-gums on random free cells",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/168",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 186,
+        "title": "Player speeds up",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/186",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 195,
+        "title": "Discuss ghost and superpacgum spawnpoint",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/195",
+        "assignees": [
+          "martinnsanzz",
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 145,
+        "title": "[Player] Death and respawn",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/145",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 199,
+        "title": "Fix score displaying to the left",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/199",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 202,
+        "title": "Fix fps / dt functionality",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/202",
+        "assignees": null
+      },
+      {
+        "number": 49,
+        "title": "Create all assets",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/49",
+        "assignees": null
+      },
+      {
+        "number": 154,
+        "title": "Ghosts",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/154",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 173,
+        "title": "Super Pac-Gums",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/173",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 230,
+        "title": "Project Packaging",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/230",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 158,
+        "title": "[Ghost] Renderer and sprites",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/158",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 175,
+        "title": "[Super Pac-Gums] Render blinking super pac-gums",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/175",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 176,
+        "title": "[Super Pac-Gums] Eat super pac-gums and award points",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/176",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 177,
+        "title": "[Super Pac-Gums] Frightened mode state and timer",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/177",
+        "assignees": [
+          "Danitell0"
+        ]
+      },
+      {
+        "number": 181,
+        "title": "[Fruits] Fruit spawn and despawn timing",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/181",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 182,
+        "title": "[Fruits] Render the bonus fruit",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/182",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 183,
+        "title": "[Fruits] Eat fruit and award points",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/183",
+        "assignees": [
+          "martinnsanzz"
+        ]
+      },
+      {
+        "number": 229,
+        "title": "[Frontend] Polish overlay screen buttons",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/229",
+        "assignees": null
+      },
+      {
+        "number": 244,
+        "title": "[Cheats] Panel height should fit its content",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/244",
+        "assignees": null
+      },
+      {
+        "number": 232,
+        "title": "[Packaging] Default built-in config for the packaged build",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/232",
+        "assignees": null
+      },
+      {
+        "number": 235,
+        "title": "[Packaging] PyInstaller spec file at repo root",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/235",
+        "assignees": null
+      },
+      {
+        "number": 237,
+        "title": "[Packaging] Multi-platform builds (macOS, Linux, Windows)",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/237",
+        "assignees": null
+      },
+      {
+        "number": 239,
+        "title": "[Packaging] itch.io unlisted page and upload",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/239",
+        "assignees": null
+      },
+      {
+        "number": 252,
+        "title": "[Frontend] Make game full screen",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/252",
+        "assignees": null
+      },
+      {
+        "number": 256,
+        "title": "[Bug] Window crashes if consele log can't load",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/256",
+        "assignees": null
+      },
+      {
+        "number": 265,
+        "title": "[Docs] Finish Readme file",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/265",
+        "assignees": null
+      },
+      {
+        "number": 277,
+        "title": "Fixed makefile",
+        "url": "https://github.com/martinnsanzz/Pac-Man/issues/277",
+        "assignees": null
+      }
+    ]
+  }
+]
