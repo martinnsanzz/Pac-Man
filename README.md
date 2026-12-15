@@ -8,9 +8,8 @@
 ---
 
 <div align="center">
-  <img src="https://img.shields.io/badge/SCORE-125-%235CB338?style=for-the-badge&logo=42&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Bonus-100%25-green?style=for-the-badge&logo=starship&logoColor=white"/>
-  <img src="https://img.shields.io/badge/COMPLETED-02/11/2026-%23007ACC?style=for-the-badge&logo=calendar&logoColor=white"/>
+  <img src="https://img.shields.io/badge/SCORE-100-%235CB338?style=for-the-badge&logo=42&logoColor=white"/>
+  <img src="https://img.shields.io/badge/COMPLETED-15/12/2026-%23007ACC?style=for-the-badge&logo=calendar&logoColor=white"/>
 </div>
 
 ## ⚠️ Disclaimer
