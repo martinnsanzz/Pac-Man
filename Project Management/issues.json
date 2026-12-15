@@ -1,0 +1,1216 @@
+[
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "## Description\nThe ghosts and the eaten eyes feel too fast. Adjust the speed constants until the game feels right. No new code, only values.",
+      "number": 274,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Gameplay] Tune game speeds",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/274"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhREYtI",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/275"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Gameplay] Tune game speeds"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "## Description\nMake the arcade look like an old CRT screen. Only the arcade area is affected, the log and cheats panels stay as they are. No new dependencies.\n\n## Tasks\n- [ ] Scanlines: new `CrtFilter` class in `src/frontend/crt_filter.py`, applied in `App._draw_arcade`\n- [ ] Dark corners\n- [ ] Turn it on/off with the existing `retro_shader` setting in the config file\n\n## Definition of Done\n- [ ] The filter covers the arcade on every screen (menu, game, pause, highscores)\n- [ ] The game still runs at 60 FPS\n- [ ] `\"retro_shader\": \"off\"` shows the game without the filter\n- [ ] `make lint` and the tests pass",
+      "number": 270,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Frontend] CRT filter",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/270"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhQlhss",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/272"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Frontend] CRT filter"
+  },
+  {
+    "content": {
+      "body": "## Description\nAdd one command that regenerates the package from a clean checkout, so we can rebuild quickly if a reviewer asks during peer review. It should install the build dependencies through `uv`, clean old output, run PyInstaller with the spec, and zip the result with a name that includes the OS and version.\n\n**Parent issue:** Project packaging\n\n## Tasks\n- [x] Add `pyinstaller` to a `build` dependency group in `pyproject.toml`\n- [x] Add a `package` target to the Makefile: `uv sync --group build`, then remove `build/` and `dist/`, then run `uv run pyinstaller pac-man.spec`\n- [x] Zip the output as `pac-man-<version>-<os>.zip` (read the version from `pyproject.toml`)\n- [x] Add `package` to `make help`, and add `build/` and `dist/` to `make fclean`\n- [ ] Document the command in the README\n\n## Definition of Done\n- [x] `make package` on a fresh clone produces a working zipped build in `dist/`\n- [x] Running `make package` a second time works without manual cleanup\n- [ ] The README explains how to regenerate the package\n\n## Dependencies\n- Depends on: [Packaging] PyInstaller spec file at repo root",
+      "number": 236,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Packaging] Build script and make package target",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/236"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPzbZc",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/271"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Packaging] Build script and make package target"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "When multiple errors occor on launch of game (Highscore file wrong json format) It print the json error + the creating a new highscore message. But it doesn't slide the console log up so the letters stack on top of each other",
+      "number": 266,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Bug] Console log printing error",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/266"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhQjcw0",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/268"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Bug] Console log printing error"
+  },
+  {
+    "content": {
+      "body": "## Description\nLook into where the packaged game can save `highscore.json`. The app folder can be read-only: a macOS `.app` bundle, the PyInstaller temp folder, or `Program Files` on Windows. Saving there would fail or get wiped. Investigate the standard per-user data folders and decide where highscores (and any other runtime files, such as the dev log) should be written in the packaged build.\n\n**Parent issue:** Project packaging\n\n## Tasks\n- [x] Look into: per-OS user data folders (`~/Library/Application Support`, `%APPDATA%`, `~/.local/share`) and whether to use `platformdirs` or hand-written paths\n- [x] Find every place the game writes files (highscores, dev log, the `data` folder)\n- [x] Create the folder if missing and write there when frozen\n- [x] Decide whether source runs keep writing to the repo or also use the user folder\n\n## Definition of Done\n- [x] A highscore set in the packaged build is still there after closing and reopening the game\n- [x] The packaged build shows no permission errors on any target OS\n- [x] The chosen location is written down in the README\n\n## Dependencies\n- Depends on: [Packaging] Default built-in config for the packaged build",
+      "number": 234,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Packaging] Writable highscore location",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/234"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPza6k",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/267"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Packaging] Writable highscore location"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "- Ghosts get blocked finding their way back to ``home``, getting stuck on 2x2 cells or loops",
+      "number": 228,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Bug] Fix path finder from ghosts",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/228"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPkuLU",
+    "labels": [
+      "bug"
+    ],
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/260"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Bug] Fix path finder from ghosts"
+  },
+  {
+    "content": {
+      "body": "## Description\nFrozen builds don't run from the repo root. PyInstaller one-file builds unpack to a temporary folder (`sys._MEIPASS`), so relative paths like `assets/fonts/...` break. Add one helper that resolves asset paths correctly both from source and from the package, and route all asset loading through it.\n\n**Parent issue:** Project packaging\n\n## Tasks\n- [x] Add a `resource_path(relative)` helper that uses `sys._MEIPASS` when frozen and the project root otherwise\n- [x] Replace every hard-coded asset path (sprites, tilemap, fonts, HUD, sounds) with the helper\n- [x] Check that any data files `mazegen` needs at runtime are also found\n- [x] Look into: whether the helper also needs to work for Nuitka/pygbag if one of them is chosen\n\n## Definition of Done\n- [x] All sprites, fonts and tiles appear correctly in the packaged build\n- [x] The packaged build shows no file-not-found errors at startup or during play\n- [x] Running from source is unaffected\n\n## Dependencies\n- Depends on: [Packaging] Research packaging tools (PyInstaller vs Nuitka vs pygbag)",
+      "number": 233,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Packaging] Resolve asset paths in the frozen build",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/233"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPzapQ",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/264"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Packaging] Resolve asset paths in the frozen build"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "## Description\nFrightened mode length is not configurable. It follows the arcade Pac-Man table, where the time generally decreases as levels increase (with a few easier levels in between), and from level 10 onward it is 0, meaning ghosts are no longer frightened. Each entry also stores how many times ghosts flash white before frightened mode ends, for the ghost renderer to use later. Levels past the end of the table use the last entry.\n\n| Level | Seconds | Flashes |\n|---|---|---|\n| 1 | 6 | 5 |\n| 2 | 5 | 5 |\n| 3 | 4 | 5 |\n| 4 | 3 | 5 |\n| 5 | 2 | 5 |\n| 6 | 5 | 5 |\n| 7 | 2 | 5 |\n| 8 | 2 | 5 |\n| 9 | 1 | 3 |\n| 10+ | 0 | 0 |\n\n**Parent issue:** Super Pac-Gums\n\n## Tasks\n- [ ] Add a `FRIGHTENED_TABLE` constant in `constants.py`: a tuple of `(seconds, flashes)` indexed by level − 1\n- [ ] Add a helper `frightened_settings(level: int) -> tuple[float, int]` that clamps levels beyond the table to the last entry\n- [ ] Remove any `frightened_duration` field from `GameConfig` / `config.json` if it was added\n\n## Definition of Done\n- [ ] The helper returns the values in the table for levels 1–19\n- [ ] Any level above 19 (up to `total_levels` max of 100) returns 0 seconds and 0 flashes\n- [ ] There is no frightened setting in `config.json`\n- [ ] Tests pass in CI",
+      "number": 178,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Super Pac-Gums] Frightened duration per level",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/178"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNVbOY",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/263"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Super Pac-Gums] Frightened duration per level"
+  },
+  {
+    "content": {
+      "body": "## Description\nPyInstaller is the default choice, but we want to compare it with the alternatives before committing. Compare PyInstaller, Nuitka and pygbag (a web/WASM build that itch.io can run in the browser) for this project. Judge each on: multi-platform support, whether it can cross-compile, how well it handles `pygame-ce`, `pydantic` and the local `mazegen` wheel, build time, output size, and how easy it is to regenerate during peer review.\n\n**Parent issue:** Project packaging\n\n## Tasks\n- [ ] Make a minimal test build with PyInstaller (`--onefile` and `--onedir`)\n- [ ] Make a minimal test build with Nuitka\n- [ ] Check whether pygbag can run the game, including asyncio main-loop requirements and `pydantic` compatibility in WASM\n- [ ] Note for each tool: supported OSes, need to build on each OS, size, build time, known pygame issues\n- [ ] Write the comparison and final decision in `Markdown/` (or in this issue)\n\n## Definition of Done\n- [ ] A short comparison table exists in the repo or in this issue\n- [ ] A tool is chosen, with a stated reason\n- [ ] At least one tool produced a test build that opens the game window\n\n## Dependencies\n- Depends on: None",
+      "number": 231,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Packaging] Research packaging tools (PyInstaller vs Nuitka vs pygbag)",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/231"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPzaG0",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/258"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Packaging] Research packaging tools (PyInstaller vs Nuitka vs pygbag)"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "When a new game starts after victory or game over cheats dont reset",
+      "number": 249,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Bug] Cheats remain between games",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/249"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhQKLWk",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/255"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Bug] Cheats remain between games"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "## Goal\nReviewers can activate cheats with typed codes to test every feature easily (subject VI.5).\n\n## Tasks\n- [x] Cheat codes list and input logic\n- [ ] Chatlog for cheats (111)\n- [ ] Apply cheats in the game (invincibility, level skip, ghost freeze, extra life, speed, power mode, clear)\n- [ ] Stretch: fireballs, wall breaking, portals\n\n## Done when\n- Every mandatory cheat works and is listed on the right of the screen\n- Chat log scrolls up messages, codes and shows warning messages",
+      "number": 105,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Cheat mode",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/105"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhIxYAs",
+    "labels": [
+      "feature"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Cheat mode"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "- Skip the current level of the game",
+      "number": 117,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Implement cheat: SKIPZONE",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/117"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhJM0VY",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/248"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Implement cheat: SKIPZONE"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "- All ghosts became \"edible\" for Pac-man",
+      "number": 121,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Implement cheat: SUPERPAC",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/121"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhJM3mk",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/247"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Implement cheat: SUPERPAC"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "- Add 1 extra life for Pac-Man",
+      "number": 118,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Implement cheat: MORELIFE",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/118"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhJM1S4",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/246"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Implement cheat: MORELIFE"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "- Increase the moving speed of Pac-Man",
+      "number": 119,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Implement cheat: ZOOMZOOM",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/119"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhJM2IM",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/245"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Implement cheat: ZOOMZOOM"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "- Every ghost stop moving",
+      "number": 120,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Implement cheat: FREEZEUP",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/120"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhJM20I",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/243"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Implement cheat: FREEZEUP"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "",
+      "number": 250,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Cheats] Implement cheat: NOCHEATS",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/250"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhQKQCA",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Cheats] Implement cheat: NOCHEATS"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "- Pac-Man becomes invincible to ghosts touch",
+      "number": 116,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Implement cheat: IMMORTAL",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/116"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhJMy9g",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/242"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Implement cheat: IMMORTAL"
+  },
+  {
+    "content": {
+      "body": "Make main menu look cooler with title in ASCII ART",
+      "number": 226,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Frontend] Update main menu",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/226"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPjutE",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/257"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Frontend] Update main menu"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "Make all fonts of game look nice, download neew fonts or delete ones not being used, make sure sizes display properly and buttons have consistency across menus",
+      "number": 224,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Fix fonts in game",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/224"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPiSro",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/227"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Fix fonts in game"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "",
+      "number": 200,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Add cheat code panel to the right of window",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/200"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhOF1NQ",
+    "labels": [
+      "enhancement"
+    ],
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/225"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Add cheat code panel to the right of window"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "Create th sprite and update the draw.circle",
+      "number": 207,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Create pacgum sprite",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/207"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhOH-yc",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/213"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Create pacgum sprite"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Description\nWhen a `Level` is created, place one super pac-gum in each maze corner: `(0, 0)`, `(MAZE_COLS - 1, 0)`, `(0, MAZE_ROWS - 1)`, `(MAZE_COLS - 1, MAZE_ROWS - 1)`. If a corner cell is fully walled (`WALL_ALL`), use the nearest free cell instead. These cells are added to the reserved set so normal pac-gums never spawn on them.\n\n**Parent issue:** Super Pac-Gums\n\n## Tasks\n- [x] Store super pac-gums in `Level` as a `set[tuple[int, int]]`\n- [x] Add a `SUPER_PACGUM_COUNT = 4` constant and the corner positions in `constants.py`\n- [ ] Fall back to the nearest free cell (search outward from the corner) when a corner is `WALL_ALL`\n- [ ] Place super pac-gums before normal pac-gums and add their cells to the `reserved` set\n- [ ] Unit tests: always 4 super pac-gums, none on a walled cell, none sharing a cell with a normal pac-gum\n\n## Definition of Done\n- [ ] Every new level has exactly 4 super pac-gums, one near each corner\n- [ ] No normal pac-gum is ever on a super pac-gum cell\n- [ ] Clamping normal pac-gums accounts for the 4 reserved cells\n- [ ] Tests pass in CI\n\n## Dependencies\n- Depends on: [Pac-Gums] Spawn pac-gums on random free cells",
+      "number": 174,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Super Pac-Gums] Place 4 super pac-gums in the maze corners",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/174"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNVUjE",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/208"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Super Pac-Gums] Place 4 super pac-gums in the maze corners"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Overview\nBonus fruits appear once per level on a fixed spot (below the player spawn cell) for a limited time. Eating one awards points based on the level, and higher levels give rarer, more valuable fruit. Fruit type and points follow the arcade table, and when each fruit appears is set per level in seconds since the level started. Built in Python with Pygame, reusing the existing `Fruit` enum, fruit sprites and HUD fruit display.\n\n## Sub-issues\n- [x] [Fruits] Fruit type and points per level\n- [x] [Fruits] Fruit spawn and despawn timing\n- [x] [Fruits] Render the bonus fruit\n- [x] [Fruits] Eat fruit and award points\n\n## Definition of Done\n- [x] All sub-issues are closed\n- [x] Every level shows its fruit once on the spawn cell, at the times set for that level\n- [x] Eating a fruit adds that level's points and adds the fruit to the HUD counter\n- [x] An uneaten fruit disappears on its own after 9–10 seconds",
+      "number": 179,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Fruits",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/179"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNV_qs",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Fruits"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Overview\nPac-gums are the small dots spread around the maze that the player eats for points. The amount comes from `total_pacgum` in `config.json`, and they are placed randomly on free maze cells each level. Since the maze is a fixed 12×13 grid but some cells are fully walled off, the real capacity is computed per maze and the configured amount is clamped to it. Built in Python with Pygame, using the existing `Level`, `TileMap` and `GameConfig`.\n\n## Sub-issues\n- [x] [Pac-Gums] Spawn pac-gums on random free cells\n- [x] [Pac-Gums] Render pac-gums\n- [x] [Pac-Gums] Eat pac-gums and award points\n- [x] [Pac-Gums] Advance level when all pac-gums are eaten\n- [ ] [Pac-Gums] Eat sound\n\n## Definition of Done\n- [ ] All sub-issues are closed\n- [ ] A level starts with `total_pacgum` dots (or the clamped maximum) in random reachable cells\n- [ ] Eating every dot adds `total_pacgum × pacgum_points` to the score and moves to the next level",
+      "number": 167,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Pac-Gums",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/167"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhMpn_Q",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Pac-Gums"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "## Goal\nGhosts chase the player when they are not edible.\n\n## Tasks\n- [ ] At each intersection pick the direction that gets closest to the player\n- [ ] Optional: a different style per ghost (direct, ahead of the player, random)\n- [ ] Tests for the target choice\n\n## Done when\n- Ghosts visibly follow the player through the maze",
+      "number": 157,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Ghost] Chase behavior",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/157"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhLyvxw",
+    "labels": [
+      "feature"
+    ],
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/215"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Ghost] Chase behavior"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Description\nEach level has one fruit type and point value, following the arcade table. Levels past 8 always use the key. The `Fruit` enum currently lives in `frontend/assets.py`, but the backend needs it too, so it moves to `backend/enums.py` and the frontend imports it from there.\n\n| Levels | Fruit | Points |\n|---|---|---|\n| 1 | Cherry | 100 |\n| 2 | Strawberry | 300 |\n| 3 | Orange | 500 |\n| 4 | Apple | 700 |\n| 5 | Melon | 1000 |\n| 6 | Ship | 2000 |\n| 7 | Bell | 3000 |\n| 8+ | Key | 5000 |\n\n**Parent issue:** Fruits\n\n## Tasks\n- [x] Move `Fruit` from `frontend/assets.py` to `backend/enums.py` and update imports (`assets.py`, `hud_renderer.py`, `game.py`)\n- [x] Add a `FRUIT_TABLE` constant in `constants.py`: `(Fruit, points)` indexed by level − 1, up to level 8\n- [x] Add a helper `fruit_for_level(level: int) -> tuple[Fruit, int]` that clamps levels beyond 8 to the key\n- [x] Unit tests: level 1 → cherry/100, level 4 → Apple/700, level 8 and level 100 → key/5000\n\n## Definition of Done\n- [x] The game still starts and the HUD still shows fruit icons after the enum move\n- [x] The helper returns the values in the table for every level from 1 to 100\n- [x] Tests pass in CI\n\n## Dependencies\n- Depends on: None",
+      "number": 180,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Fruits] Fruit type and points per level",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/180"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNWBsM",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/222"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Fruits] Fruit type and points per level"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "## Goal\nAfter a super-pacgum ghosts become edible, flee, and can be eaten.\n\n## Tasks\n- [x] To discuss: depends on super-pacgums (not implemented yet)\n- [x] Frightened timer: ghosts flee (pick the direction farthest from the player)\n- [x] Eating a frightened ghost gives ghost_points from the config\n- [x] Eaten ghost returns to its corner and respawns after a few seconds\n- [x] Hook the SUPERPAC (#121) and FREEZEUP (#120) cheats\n\n## Done when\n- Super-pacgum makes ghosts flee, eating one scores and sends it home\n",
+      "number": 160,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Ghost] Frightened mode, eating and respawn",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/160"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhLy0f8",
+    "labels": [
+      "feature"
+    ],
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/221"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Ghost] Frightened mode, eating and respawn"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "## Goal\nTouching a ghost costs the player a life.\n\n## Tasks\n- [x] Detect player-ghost overlap (same cell or distance check)\n- [x] Lose a life and trigger death/respawn (#145)\n\n## Done when\n- Touching a normal ghost removes one life, game over at 0",
+      "number": 159,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Ghost] Collision with the player",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/159"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhLyx-k",
+    "labels": [
+      "feature"
+    ],
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/218"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Ghost] Collision with the player"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "",
+      "number": 211,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Clean up sound related code",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/211"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhOcs4Y",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/212"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Clean up sound related code"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "Config should not include ``level_time_limit`` should be fixed to 120",
+      "number": 204,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Update config",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/204"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhOGoF0",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/209"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Update config"
+  },
+  {
+    "content": {
+      "body": "## Description\nWhen the last pac-gum is eaten, the level is cleared and the game moves to the next level via the existing `GameScreen._advance_level()`. The new level gets a fresh maze and a fresh set of gums. This replaces the temporary `K_9` debug shortcut.\n\n**Parent issue:** Pac-Gums\n\n## Tasks\n- [x] Add `Level.is_cleared()` returning `True` when the gum set is empty\n- [x] Check it in `GameScreen.update` after handling eating, and call `_advance_level()`\n- [x] Make sure the last level still ends the game (reuses existing `total_levels` handling)\n- [x] Remove the temporary `K_9` debug key\n\n## Definition of Done\n- [ ] Eating the last dot loads the next level with a new maze and new dots\n- [ ] Score carries over between levels\n- [ ] Clearing the final level shows the end menu\n- [ ] Setting `\"total_pacgum\": 1` lets you clear a level by eating one dot (handy for testing)\n\n## Dependencies\n- Depends on: [Pac-Gums] Eat pac-gums and award points",
+      "number": 171,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Pac-Gums] Advance level when all pac-gums are eaten",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/171"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNVHH4",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/205"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Pac-Gums] Advance level when all pac-gums are eaten"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Overview\nBuild the Pac-Man player character for our Python + Pygame recreation. The level is a 2D list of integers (a tile map) drawn on a 16×16-pixel grid. The player moves continuously through the maze with arrow keys or WASD, stops at walls, takes corners with an input buffer, animates and rotates to face its direction, plays a movement sound, and respawns at the map center when it dies. Lives are tracked by the Level, not the Player.\n\nOut of scope for this issue: eating dots/power pellets and score, ghost interaction, and tunnels.\n\n## Sub-issues\n- [x] Tile ↔ pixel conversion\n- [x] Player setup and settings\n- [x] Continuous movement\n- [x] Wall collision\n- [x] Cornering, turning around and input buffer\n- [x] Facing direction\n- [x] Movement animation\n- [x] Movement sound\n- [x] Death and respawn\n\n## Definition of Done\n- [x] All sub-issues are closed\n- [x] In a test level, the player can be steered through the whole maze with arrow keys and WASD without passing through walls or getting stuck at corners\n- [x] The player animates, faces its direction, plays sound while moving, and respawns at the map center when `die()` is called",
+      "number": 137,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Player",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/137"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhKdopA",
+    "labels": [
+      "feature"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Player"
+  },
+  {
+    "content": {
+      "body": "## Goal\nCreate all required game assets\n\n## Tasks\n- [x] Make a list of all the required assets for the game\n- [x] Create all game assets\n\n## Done when\n- All sub-issues closed\n- All assets are present on the repo assets/ folder",
+      "number": 46,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Game assets",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/46"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhFyJMg",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Game assets"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "## Goal\nGhosts exist in the level and move through corridors on their own.\n\n## Tasks\n- [ ] Ghost class with its own grid movement (position, direction, speed, home corner)\n- [ ] Level creates 4 ghosts, one in each corner\n- [ ] At each intersection pick a new direction (no walls, no instant U-turn)\n- [ ] Tests for the direction choice\n- [ ] Tests for the movement (stops at centers, never enter walls)\n\n## Done when\n- 4 ghosts start in the corners and keep moving without getting stuck",
+      "number": 156,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Ghost] Backend: spawn and autonomous movement",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/156"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhLyqfE",
+    "labels": [
+      "feature"
+    ],
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/201"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Ghost] Backend: spawn and autonomous movement"
+  },
+  {
+    "content": {
+      "body": "## Description\nWhen the player enters a cell holding a pac-gum, the gum is removed and `config.pacgum_points` is added to the score. A gum counts as eaten when the player's center reaches the cell, so dots don't vanish while the player is still a tile away.\n\n**Parent issue:** Pac-Gums\n\n## Tasks\n- [ ] Each update, convert the player's center to a cell with `TileMap.pixel_to_tile`\n- [ ] If that cell is in the level's gum set, remove it and return/emit an \"eaten\" result\n- [ ] In `GameScreen`, add `config.pacgum_points` to `self.score` when a gum is eaten\n- [ ] Remove the temporary `K_1` \"+100 score\" debug key\n\n## Definition of Done\n- [ ] Moving over a dot makes it disappear immediately\n- [ ] The HUD score goes up by `pacgum_points` per dot (10 with the current config)\n- [ ] Staying in or re-entering an emptied cell gives no more points\n- [ ] Changing `pacgum_points` in `config.json` changes the points awarded\n\n## Dependencies\n- Depends on: [Pac-Gums] Spawn pac-gums on random free cells",
+      "number": 170,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Pac-Gums] Eat pac-gums and award points",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/170"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNVGoA",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/196"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Pac-Gums] Eat pac-gums and award points"
+  },
+  {
+    "content": {
+      "body": "## Description\nDraw every remaining pac-gum as a small dot in the center of its cell. Rendering lives in the frontend, in a new `PacGumRenderer` next to `maze_renderer.py` and `player_renderer.py`, and only reads the gum set from `Level`.\n\n**Parent issue:** Pac-Gums\n\n## Tasks\n- [x] Create `src/frontend/renderers/pacgum_renderer.py`\n- [x] For each gum, get the pixel center with `TileMap.tile_center(col, row)` and draw it (`pygame.draw.circle` or a sprite from the tilemap)\n- [x] Scale the dot size from `TILE_PX` so it fits the cell\n- [x] Call the renderer in `GameScreen`'s draw step after the maze and before the player\n\n## Definition of Done\n- [x] Starting a game shows the dots centered in their cells\n- [x] Dots are drawn under the player, not over it\n- [x] Dots stay correctly placed with the retro shader on and off\n\n## Dependencies\n- Depends on: [Pac-Gums] Spawn pac-gums on random free cells",
+      "number": 169,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Pac-Gums] Render pac-gums",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/169"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNVFnw",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/194"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Pac-Gums] Render pac-gums"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Description\nWhen a `Level` is created, place `config.total_pacgum` pac-gums on random free cells, at most one per cell. A free cell is any cell that is not fully walled (`tile != WALL_ALL`) and is not reserved (the player spawn for now; super pac-gums and the fruit spot will be added to the reserved set later). If the config asks for more gums than there are free cells, clamp to the number of free cells and write a warning to the dev log instead of crashing.\n\n**Parent issue:** Pac-Gums\n\n## Tasks\n- [ ] Store pac-gums in `Level` as a `set[tuple[int, int]]` of `(col, row)` cells\n- [ ] Add a helper that returns all free cells, skipping `WALL_ALL` cells and a `reserved` set (start with `spawn_point`)\n- [ ] Clamp: `count = min(config.total_pacgum, len(free_cells))`; log a warning through `devlog` when clamping happens\n- [ ] Pick cells with `random.sample(free_cells, count)`\n- [ ] Regenerate the gums whenever a new level is built\n- [ ] Unit tests: count matches config, no gum on a walled/spawn cell, clamping when config exceeds capacity\n\n## Definition of Done\n- [ ] With `\"total_pacgum\": 42`, a new level holds exactly 42 gums\n- [ ] With `\"total_pacgum\": 100` and fewer free cells, the level holds one gum per free cell and the dev log shows a clamp warning\n- [ ] No gum is ever on the player spawn or on a fully closed cell\n- [ ] Two runs of the same level give different gum layouts\n- [ ] Tests pass in CI\n\n## Dependencies\n- Depends on: None",
+      "number": 168,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Pac-Gums] Spawn pac-gums on random free cells",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/168"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhMpo-w",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/193",
+      "https://github.com/martinnsanzz/Pac-Man/pull/194"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Pac-Gums] Spawn pac-gums on random free cells"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "If user press the movement repeteadly on the same direction player is already moving pacman speeds up\n",
+      "number": 186,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Player speeds up",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/186"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNY6Z8",
+    "labels": [
+      "bug"
+    ],
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/187"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Player speeds up"
+  },
+  {
+    "assignees": [
+      "martinnsanzz",
+      "Danitell0"
+    ],
+    "content": {
+      "body": "Discuss about the subject requirement of where the ghosts and superpacgum must spawn.\n\nShould they be on the same tile or next to each other ?",
+      "number": 195,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Discuss ghost and superpacgum spawnpoint",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/195"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNsf4A",
+    "labels": [
+      "question"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Discuss ghost and superpacgum spawnpoint"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Description\nWhen the player dies, it resets to the center tile of the map. The Player handles `die()` and `respawn()`. The Level owns the lives count and decides whether to respawn the player or end the game. Ghosts aren't built yet, so for now death is triggered by a debug key.\n\n**Parent issue:** Player\n\n## Tasks\n- [ ] Add `Player.die()` that stops movement and sound and notifies the Level\n- [ ] Add `Player.respawn()` that resets position to the center tile, clears direction and buffered input, and resets the animation\n- [ ] In the Level, keep a `lives` counter (e.g. starts at 3). On player death, subtract one life, then respawn if lives > 0, otherwise trigger game over\n- [ ] Add a temporary debug key (e.g. `K`) that calls `die()` for testing\n\n## Definition of Done\n- [ ] Pressing the debug key sends the player back to the center tile, stopped and with no buffered input\n- [ ] With 3 lives, the player respawns after the 1st and 2nd deaths; the 3rd death triggers game over (a message or print is enough for now)\n- [ ] The Player class has no lives counter\n\n## Dependencies\n- Depends on Player setup and settings\n- Depends on Movement sound (so sound stops on death)",
+      "number": 145,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Player] Death and respawn",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/145"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhKdulI",
+    "labels": [
+      "feature"
+    ],
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/185"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Player] Death and respawn"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "When score is high enough it goes outside of the screen.\n\nCenter it or go the the right \n",
+      "number": 199,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Fix score displaying to the left",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/199"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhOFr5g",
+    "labels": [
+      "bug"
+    ],
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/206"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Fix score displaying to the left"
+  },
+  {
+    "content": {
+      "body": "We are no longer able to use pygame.clock() so we need to use python time module.",
+      "number": 202,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Fix fps / dt functionality",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/202"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhOGZFE",
+    "labels": [
+      "bug"
+    ],
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/203"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Fix fps / dt functionality"
+  },
+  {
+    "content": {
+      "body": "## Goal\nCreate all assets.\n\n## Status\n- [x] Pacman animation\n- [x] Tileset\n- [x] Live icon\n- [x] Fruits\n- [ ] Super pac-gums\n- [ ] Ghosts spritesheets\n- [ ] Ghost running away spritesheet\n- [ ] Ghost eaten spritesheet\n\n## Done when\n- All assets are present at the repo",
+      "number": 49,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Create all assets",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/49"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhFyNUU",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/68",
+      "https://github.com/martinnsanzz/Pac-Man/pull/197"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Create all assets"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "## Goal\nFour ghosts that roam the maze, chase the player, flee when edible and respawn after being eaten (subject VI.3).\n\n## Tasks\n- [x] Ghost backend: spawn in corners, autonomous movement\n- [x] Chase behavior\n- [x] Ghost renderer and sprites\n- [x] Ghost-player collision\n- [x] Frightened mode, eating ghosts and respawn\n\n## Done when\n- 4 ghosts start in the 4 corners and move through corridors on their own\n- Touching a ghost costs a life; eating an edible one gives ghost_points\n- Eaten ghosts respawn in their corner after a few seconds\n",
+      "number": 154,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Ghosts",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/154"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhLymnY",
+    "labels": [
+      "feature"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Ghosts"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Overview\nSuper pac-gums are 4 large dots placed in the maze corners. Eating one awards `super_pacgum_points` from `config.json` and starts frightened mode, a timed state in which ghosts will run away from the player and can be eaten. As in the arcade game, the frightened time shrinks as levels go up, and from a certain level ghosts no longer get frightened at all. Ghosts don't exist yet, so this feature builds the frightened state and timer that the ghost logic will read later. Built in Python with Pygame, on top of the Pac-Gums feature.\n\n## Sub-issues\n- [x] [Super Pac-Gums] Place 4 super pac-gums in the maze corners\n- [x] [Super Pac-Gums] Render blinking super pac-gums\n- [x] [Super Pac-Gums] Eat super pac-gums and award points\n- [ ] [Super Pac-Gums] Frightened duration per level\n- [ ] [Super Pac-Gums] Frightened mode state and timer\n\n## Definition of Done\n- [ ] All sub-issues are closed\n- [ ] Every level starts with 4 blinking super pac-gums that never overlap normal pac-gums\n- [ ] Eating one adds `super_pacgum_points` and starts frightened mode for that level's duration\n- [ ] Frightened time gets shorter on higher levels, and from level 19 eating a super pac-gum gives points but no frightened mode\n- [ ] The level only counts as cleared once both normal and super pac-gums are gone",
+      "number": 173,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Super Pac-Gums",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/173"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNVT_c",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Super Pac-Gums"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Overview\nPackage Pac-Man as a complete, installable game on itch.io as a free, unlisted (restricted) build. The game is written in Python 3.10+ with `pygame-ce`, `pydantic` and a local `mazegen` wheel, and is managed with `uv`. PyInstaller is the starting choice for packaging, but other tools will also be researched. The repository must contain the full source plus the packaging script/spec at the root. Reviewers may ask us to regenerate the package during peer review, so building has to be quick and repeatable.\n\n## Sub-issues\n- [x] [Packaging] Research packaging tools (PyInstaller vs Nuitka vs pygbag)\n- [x] [Packaging] Default built-in config for the packaged build\n- [x] [Packaging] Resolve asset paths in the frozen build\n- [x] [Packaging] Writable highscore location\n- [x] [Packaging] PyInstaller spec file at repo root\n- [x] [Packaging] Build script and make package target\n- [x] [Packaging] Multi-platform builds (macOS, Linux, Windows)\n- [x] [Packaging] itch.io unlisted page and upload\n\n## Definition of Done\n- [x] All sub-issues are closed\n- [x] The game can be downloaded from the unlisted itch.io page and launched on each target OS without Python or `uv` installed\n- [x] The packaged game is fully playable: menus, gameplay, highscores and the in-game instructions window all work\n- [x] Running one command from the repo root regenerates the package",
+      "number": 230,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Project Packaging",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/230"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPzZnU",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Project Packaging"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "## Goal\nGhosts are drawn in the maze with their own sprites.\n\n## Tasks\n- [x] Ghost sprites: 4 colors, frightened version, eyes only (eaten)\n- [x] Add the sprite paths and load them in AssetsLoader\n- [ ] GhostRenderer in frontend/renderers, drawn by the game screen\n\n## Done when\n- Each ghost has its own color and the frightened look is clearly different",
+      "number": 158,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Ghost] Renderer and sprites",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/158"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhLyxDA",
+    "labels": [
+      "feature"
+    ],
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/221"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Ghost] Renderer and sprites"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Description\nDraw each remaining super pac-gum as a large dot centered in its cell, clearly bigger than a normal pac-gum. Like in the arcade, they blink on and off at a steady rate so the player notices them.\n\n**Parent issue:** Super Pac-Gums\n\n## Tasks\n- [ ] Add super pac-gum drawing to `PacGumRenderer` (or a small `SuperPacGumRenderer`)\n- [ ] Use `TileMap.tile_center` for position and a radius scaled from `TILE_PX`, about 3× a normal dot\n- [ ] Toggle visibility with a timer (e.g. every 0.2 s) driven by `dt`, not by frame count\n- [ ] Draw after the maze and before the player\n\n## Definition of Done\n- [ ] 4 large dots are visible at the corners when a level starts\n- [ ] They blink at the same rate no matter the frame rate\n- [ ] They are drawn under the player\n\n## Dependencies\n- Depends on: [Super Pac-Gums] Place 4 super pac-gums in the maze corners, [Pac-Gums] Render pac-gums",
+      "number": 175,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Super Pac-Gums] Render blinking super pac-gums",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/175"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNVVNA",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Super Pac-Gums] Render blinking super pac-gums"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Description\nWhen the player's center enters a cell with a super pac-gum, remove it and add `config.super_pacgum_points` to the score. Eating it also reports a \"super eaten\" event that frightened mode will listen to. Super pac-gums count toward clearing the level, so the level only ends when both sets are empty.\n\n**Parent issue:** Super Pac-Gums\n\n## Tasks\n- [ ] Reuse the cell check from pac-gum eating (`TileMap.pixel_to_tile` on the player center)\n- [ ] Remove the super pac-gum and return a distinct result (e.g. an enum `EatResult.SUPER`)\n- [ ] In `GameScreen`, add `config.super_pacgum_points` to `self.score`\n- [ ] Update `Level.is_cleared()` to require both pac-gums and super pac-gums to be empty\n- [ ] Unit test: eating a super pac-gum removes it and adds points once\n\n## Definition of Done\n- [ ] Moving over a super pac-gum makes it disappear immediately\n- [ ] Score goes up by `super_pacgum_points` (50 with the current config)\n- [ ] Eating every normal dot but leaving a super pac-gum does **not** clear the level\n- [ ] Changing `super_pacgum_points` in `config.json` changes the points awarded\n\n## Dependencies\n- Depends on: [Super Pac-Gums] Place 4 super pac-gums in the maze corners, [Pac-Gums] Eat pac-gums and award points",
+      "number": 176,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Super Pac-Gums] Eat super pac-gums and award points",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/176"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNVVsw",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Super Pac-Gums] Eat super pac-gums and award points"
+  },
+  {
+    "assignees": [
+      "Danitell0"
+    ],
+    "content": {
+      "body": "## Description\nEating a super pac-gum puts the game into frightened mode for the current level's duration from the frightened table. If that duration is 0, frightened mode does not start: the super pac-gum still gives its points, but ghosts stay normal (in the arcade they only reverse direction, which the ghosts feature will handle). This issue builds only the state and its timer. Ghost behavior plugs into it later. Eating another super pac-gum while frightened mode is active restarts the timer instead of stacking it.\n\n**Parent issue:** Super Pac-Gums\n\n## Tasks\n- [ ] Add frightened state to the game (e.g. `frightened_time_left: float` on `Level` or `GameScreen`) with an `is_frightened` property\n- [ ] On super pac-gum eaten, look up `frightened_settings(level)`; if seconds > 0, start/reset the timer to that value\n- [ ] Expose the flash count and a `is_flashing` helper (true during the last flashes' worth of time) for the ghost renderer\n- [ ] Count down with `dt` in `update`, ending at 0\n- [ ] Pause the countdown while the pause overlay is open\n- [ ] Reset frightened mode when a level ends or the player dies\n- [ ] Log start/end of frightened mode (with the duration used) to the dev log for testing\n- [ ] Unit tests: level 1 lasts 6 s, level 4 lasts 3 s, level 19 never starts, re-eating resets the timer\n\n## Definition of Done\n- [ ] On level 1, eating a super pac-gum logs \"frightened start (6s)\" and 6 seconds later \"frightened end\"\n- [ ] On a later level the logged duration matches the table (e.g. level 4 → 3s)\n- [ ] On level 19+, eating a super pac-gum adds points but logs no frightened start\n- [ ] Eating a second one during frightened mode restarts the full duration for that level\n- [ ] Pausing the game freezes the remaining frightened time\n- [ ] A new level always starts with frightened mode off\n\n## Dependencies\n- Depends on: [Super Pac-Gums] Eat super pac-gums and award points, [Super Pac-Gums] Frightened duration per level",
+      "number": 177,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Super Pac-Gums] Frightened mode state and timer",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/177"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNVWU0",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Super Pac-Gums] Frightened mode state and timer"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Description\nA fruit appears once per level on the fruit spawn cell, the same spot on every level, as soon as half of the pac-gum have been eaten. It stays on screen for a random 9–10 seconds, then disappears if it wasn't eaten.\n\n**Parent issue:** Fruits\n\n## Tasks\n- [x] Add `FRUIT_LIFETIME = (9.0, 10.0)` to `constants.py`\n- [x] Add fruit state to `Level`: active fruit (`Fruit | None`), its time left, and whether the level's fruit has already spawned\n- [x] When `pacgum_eaten * 2 >= total_pacgum` and the fruit has not spawned yet, spawn the level's fruit on the fruit spawn cell with a lifetime of `random.uniform(*FRUIT_LIFETIME)`\n- [x] Count the lifetime down with `dt` and remove the fruit at 0\n- [x] Spawn only once per level: eating the fruit or letting it expire must not allow a second one\n- [x] Log spawn/despawn to the dev log\n- [x] Freeze the fruit's remaining time while the pause overlay is open\n- [x] Unit tests: no spawn before half the pac-gum are eaten, spawns once at half, despawns after 9–10 s, never respawns in the same level, state resets on a new level\n\n## Definition of Done\n- [x] On every level, the dev log shows the fruit spawning once, when half of the pac-gum have been eaten\n- [x] An uneaten fruit disappears between 9 and 10 seconds after it appeared\n- [x] After the fruit is eaten or has disappeared, no second fruit appears in that level\n- [x] Pausing freezes the fruit's remaining time\n- [x] A new level resets the fruit state, and the fruit appears again on the same spawn cell\n\n## Dependencies\n- Depends on: [Fruits] Fruit type and points per level",
+      "number": 181,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Fruits] Fruit spawn and despawn timing",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/181"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNWC7s",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/223"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Fruits] Fruit spawn and despawn timing"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Description\nWhile a fruit is active, draw its sprite centered on the spawn cell using the existing `AssetsLoader.fruit_sprites`. Nothing is drawn when no fruit is active.\n\n**Parent issue:** Fruits\n\n## Tasks\n- [ ] Create `src/frontend/renderers/fruit_renderer.py`\n- [ ] Blit `assets.fruit_sprites[level.active_fruit]` centered on `TileMap.tile_center(*level.spawn_point)`\n- [ ] Draw after the maze and pac-gums, before the player\n- [ ] Hook the renderer into `GameScreen`'s draw step\n\n## Definition of Done\n- [ ] On level 1 a cherry appears on the spawn cell at the first appear time\n- [ ] The sprite matches the level's fruit (e.g. orange on level 3)\n- [ ] The fruit is drawn under the player and disappears from the screen when it despawns\n\n## Dependencies\n- Depends on: [Fruits] Fruit spawn and despawn timing",
+      "number": 182,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Fruits] Render the bonus fruit",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/182"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNWDRU",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Fruits] Render the bonus fruit"
+  },
+  {
+    "assignees": [
+      "martinnsanzz"
+    ],
+    "content": {
+      "body": "## Description\nWhen the player's center enters the spawn cell while a fruit is active, the fruit is eaten: it disappears, the level's fruit points are added to the score, and the fruit is added to `fruits_collected` so it shows in the HUD. This replaces the temporary list of 7 apples in `GameScreen`.\n\n**Parent issue:** Fruits\n\n## Tasks\n- [ ] Reuse the player-cell check from pac-gum eating (`TileMap.pixel_to_tile` on the player center)\n- [ ] If the cell is the spawn cell and a fruit is active, clear it and return an eat result with the fruit and points\n- [ ] In `GameScreen`, add the points to `self.score` and append the fruit to `self.fruits_collected`\n- [ ] Remove the temporary `[Fruit.APPLE] * 7` initial value\n- [ ] Unit test: eating an active fruit gives points once; walking over the spot with no fruit gives nothing\n\n## Definition of Done\n- [ ] Eating the level 1 cherry adds 100 points and a cherry icon appears in the HUD\n- [ ] Eating both fruits on a level adds two icons\n- [ ] Walking over the spawn cell when no fruit is shown changes nothing\n- [ ] A new game starts with an empty fruit counter\n\n## Dependencies\n- Depends on: [Fruits] Render the bonus fruit, [Pac-Gums] Eat pac-gums and award points",
+      "number": 183,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Fruits] Eat fruit and award points",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/183"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhNWDik",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Fruits] Eat fruit and award points"
+  },
+  {
+    "content": {
+      "body": "Current fonts on button for pause, game over and win overlay menu aren't very pretty. Find a new font or make it look nicer with the current available fonts",
+      "number": 229,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Frontend] Polish overlay screen buttons",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/229"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPzPRc",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/253"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Frontend] Polish overlay screen buttons"
+  },
+  {
+    "content": {
+      "body": "## Goal\nThe cheats panel grows with the number of cheats instead of cutting rows off.\n\n## Problem\n- The box height is the fixed `CHEAT_INFO_HEIGHT = 410` (constants.py), so rows beyond that are cut\n- `CheatsPanel.CONTENT` lists 6 codes; **SUPERPAC** is missing\n\n## Tasks\n- [ ] Add SUPERPAC to `CheatsPanel.CONTENT`\n- [ ] Compute the box height from its content: top padding + title + tip + one row per cheat (+ ROW_GAP) + bottom padding\n- [ ] Keep the existing cap so it never grows past the side area (`side_rect.height - 2 * MARGIN_Y`)\n- [ ] Remove `CHEAT_INFO_HEIGHT` if nothing else uses it\n\n## Done when\n- All 7 cheats are visible, and adding an 8th row makes the box taller without changing any constant",
+      "number": 244,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Cheats] Panel height should fit its content",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/244"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhP3H1k",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/251"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Cheats] Panel height should fit its content"
+  },
+  {
+    "content": {
+      "body": "## Description\nThe packaged game must launch without a command-line argument and must use fixed default values that players can't edit. Today `pac-man.py` requires `config.json` as its only argument. Add a path where the defaults are built in (or bundled read-only) and are used automatically when the game runs from the package. Running from source with `uv run python pac-man.py config.json` must keep working.\n\n**Parent issue:** Project packaging\n\n## Tasks\n- [ ] Define the default config values in code (e.g. a `pydantic` model instance or a constant in `src/constants.py`)\n- [ ] Detect the packaged build (e.g. `getattr(sys, \"frozen\", False)`) or a missing argument, and use the defaults\n- [ ] Make sure the CLI parsing in `src/cli.py` doesn't error when there is no argument in packaged mode\n- [ ] Add tests for the default-config path\n\n## Definition of Done\n- [ ] The packaged executable starts the game when double-clicked, with no arguments\n- [ ] The packaged game uses the default values (lives, points, time limit, etc.)\n- [ ] `make run` with `config.json` still behaves exactly as before\n- [ ] Tests pass\n\n## Dependencies\n- Depends on: None",
+      "number": 232,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Packaging] Default built-in config for the packaged build",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/232"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPzaZI",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/259"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Packaging] Default built-in config for the packaged build"
+  },
+  {
+    "content": {
+      "body": "## Description\nCreate a `pac-man.spec` at the repository root that describes the whole build. The subject requires the packaging script/spec to be at the root. The spec should bundle the `assets/` folder, include `pygame-ce`, `pydantic` and `mazegen`, set the window/app name and icon, and hide the console window.\n\n**Parent issue:** Project packaging\n\n## Tasks\n- [x] Generate a starting spec with `pyinstaller pac-man.py` and move or rename it to the root as `pac-man.spec`\n- [x] Add `assets/` to `datas`\n- [x] Add `hiddenimports` for any modules PyInstaller misses (check `pydantic` and `mazegen`)\n- [x] Set `name`, `icon` (`.ico` for Windows, `.icns` for macOS) and `console=False`\n- [x] Choose one-file or one-dir output, and for macOS add a `BUNDLE` step to produce a `.app`\n- [x] Add `build/` and `dist/` to `.gitignore`\n\n## Definition of Done\n- [x] `pyinstaller pac-man.spec` builds without errors from the repo root\n- [x] The output launches the game with assets and no console window\n- [x] `pac-man.spec` is committed at the root, and build output is not committed\n\n## Dependencies\n- Depends on: [Packaging] Resolve asset paths in the frozen build, [Packaging] Default built-in config for the packaged build",
+      "number": 235,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Packaging] PyInstaller spec file at repo root",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/235"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPzbKA",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Packaging] PyInstaller spec file at repo root"
+  },
+  {
+    "content": {
+      "body": "## Description\nPyInstaller can't cross-compile, so each OS build has to be made on that OS. Produce working builds for macOS, Linux and Windows. Look into automating this with a GitHub Actions matrix (in the existing `.github/` folder) so every build comes from the same commit and can be regenerated without access to all three machines.\n\n**Parent issue:** Project packaging\n\n## Tasks\n- [x] Build and run on macOS (look into: Apple Silicon vs Intel, or a universal2 build)\n- [x] Build and run on Linux, as on the Codam machines (look into: glibc version compatibility and SDL dependencies)\n- [x] Build and run on Windows\n- [x] Look into: a GitHub Actions workflow with a `matrix` of `ubuntu-latest`, `macos-latest` and `windows-latest` that runs the build and uploads the zips as artifacts\n- [x] Fix any OS-specific issues (paths, icons, fonts)\n\n## Definition of Done\n- [x] There is a zipped build for each target OS, and each one launches and plays a full level on its OS\n- [x] Either a CI workflow produces all builds, or the manual steps for each OS are documented\n\n## Dependencies\n- Depends on: [Packaging] Build script and make package target",
+      "number": 237,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Packaging] Multi-platform builds (macOS, Linux, Windows)",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/237"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPzbpY",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/276"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Packaging] Multi-platform builds (macOS, Linux, Windows)"
+  },
+  {
+    "content": {
+      "body": "## Description\nCreate the itch.io project page as a free game that is restricted or unlisted, so only people with the link (or a download key) can reach it. Upload the build for each OS with the correct platform tags. The upload method is still open. The options are:\n- **butler**: itch's command-line tool. It supports scripted, incremental uploads and can be added to the Makefile or CI.\n- **Web upload**: drag-and-drop zip uploads in the itch.io dashboard.\n\n**Parent issue:** Project packaging\n\n## Tasks\n- [x] Create the itch.io project: set the kind to Downloadable, set the price to free, and set visibility to Restricted/Draft with a secret URL\n- [x] Decide on butler or web upload, and write down the choice and its steps in the README\n- [x] Upload each OS zip and tag it as Windows, macOS or Linux\n- [x] Add a page description with controls, the first-launch steps and a link to the GitHub repo\n- [x] Look into: whether to also publish a browser build, if pygbag was chosen in the tool research\n- [x] (If butler) Look into: a `make upload` target or CI step that runs `butler push dist/<zip> <user>/<game>:<channel>`\n\n## Definition of Done\n- [x] The secret/unlisted link opens the page, and the game doesn't appear in public itch.io search\n- [x] Each OS download button gets the correct build\n- [x] The upload steps are documented, so anyone on the team can re-upload a regenerated build\n\n## Dependencies\n- Depends on: [Packaging] Multi-platform builds (macOS, Linux, Windows), [Packaging] Unsigned build warnings (macOS Gatekeeper / Windows SmartScreen)",
+      "number": 239,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Packaging] itch.io unlisted page and upload",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/239"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhPzcLA",
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Packaging] itch.io unlisted page and upload"
+  },
+  {
+    "content": {
+      "body": "During devleopment screen was resizesable, but for deployment it needs to be full screen",
+      "number": 252,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Frontend] Make game full screen",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/252"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhQLTpM",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/269"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Frontend] Make game full screen"
+  },
+  {
+    "content": {
+      "body": "When window gets to small the game crashes because it doesnt fit the console log",
+      "number": 256,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Bug] Window crashes if consele log can't load",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/256"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhQNlbM",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/269"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Bug] Window crashes if consele log can't load"
+  },
+  {
+    "content": {
+      "body": "",
+      "number": 265,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "[Docs] Finish Readme file",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/265"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhQiM-s",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/281"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "[Docs] Finish Readme file"
+  },
+  {
+    "content": {
+      "body": "",
+      "number": 277,
+      "repository": "martinnsanzz/Pac-Man",
+      "title": "Fixed makefile",
+      "type": "Issue",
+      "url": "https://github.com/martinnsanzz/Pac-Man/issues/277"
+    },
+    "id": "PVTI_lAHOArFWAM4Bp1IFzhRIIBI",
+    "linked pull requests": [
+      "https://github.com/martinnsanzz/Pac-Man/pull/278"
+    ],
+    "repository": "https://github.com/martinnsanzz/Pac-Man",
+    "status": "Done",
+    "title": "Fixed makefile"
+  }
+]
