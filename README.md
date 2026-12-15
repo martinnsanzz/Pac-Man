@@ -7,11 +7,11 @@
 
 ---
 
-<!-- <div align="center">
+<div align="center">
   <img src="https://img.shields.io/badge/SCORE-125-%235CB338?style=for-the-badge&logo=42&logoColor=white"/>
   <img src="https://img.shields.io/badge/Bonus-100%25-green?style=for-the-badge&logo=starship&logoColor=white"/>
   <img src="https://img.shields.io/badge/COMPLETED-02/11/2026-%23007ACC?style=for-the-badge&logo=calendar&logoColor=white"/>
-</div> -->
+</div>
 
 ## ⚠️ Disclaimer
 - **Full Portfolio:** This repository focuses on this specific project. You can find my entire
@@ -23,13 +23,6 @@ I do not update it, so you can see my progress and mistakes from that time.
 - **Academic Integrity:** I encourage you to try the project yourself first. Use this repo only
 as a reference, not for copy-pasting. Be patient, you will succeed.
 - **Group Project:** This project was composed in a team by [Daniel](https://github.com/Danitell0)
-
-<!-- *This project has been created as part of the 42 curriculum by masanz-s and danmorei*
-
-[Martin GitHub](https://github.com/martinnsanzz) \ [Daniel Github](https://github.com/Danitell0) -->
-
-<!-- # Pac-Man
-*Ghosts! More ghosts!* -->
 
 ## 📂 Description
 **Pac-Man** is a Python remake of the classic arcade game, built as part of the 42 curriculum at Codam. You guide Pac-Man through a maze, eat
@@ -175,7 +168,7 @@ make lint-strict    # flake8 + mypy --strict
 uv run pytest       # run the tests
 ```
 
-#### Make commands
+### Make commands
 Run `make <command>` from the project root. Running plain `make` does the same as `make run`.
 
 | Command | What it does |
@@ -249,21 +242,36 @@ uv run python pac-man.py config.json
 - Unknown keys are ignored.
 
 #### Validation and errors
-The file is parsed and then validated against the `GameConfig` model (Pydantic). The program stops with a `PacManError` if:
+The file is parsed and then validated against the `GameConfig` model (Pydantic). Invalid
+configuration **never stops the program**. Each problem is written to the [dev log](#️-dev-mode)
+as a warning, and the game falls back to the **default values**.
+
+A problem is reported when:
 
 - the file cannot be opened or read, is empty, is not UTF-8, or is not valid JSON;
 - a `/* */` comment is left open;
-- a value is outside its accepted range or has the wrong type, or `retro_shader` is not `"on"`/`"off"`, or `highscore_filename` is invalid.
+- a value is outside its accepted range or has the wrong type, `retro_shader` is not
+  `"on"`/`"off"`, or `highscore_file_name` is invalid.
 
-Only the first invalid field is reported, with the reason.
+Every key is validated on its own, so **all** the invalid values are reported, one warning per
+key, naming the key and the reason:
+
+```text
+Invalid value on 'lives':
+    Input should be less than or equal to 100
+```
+
+If at least one value is invalid, the **whole configuration** is replaced by the defaults (the
+valid keys are not kept), and the log shows `Loading default config values`. Fix every reported
+key to use your own settings.
 
 #### Storage
-The validated values are stored in a single typed `GameConfig` object, with each key as an attribute. It is built once at startup, after validation and after defaults are filled in.
+The validated values are stored in a single typed `GameConfig` object, with each key as an
+attribute. It is built once at startup, after validation, and after defaults are filled in.
 
 #### Missing config
-If `config.json` is missing on the repository or file can't be read the program will print
-a *warning message* to the dev console, and it will use **default values** instead of
-finishing the program.
+If `config.json` is missing, empty or can't be read, the game prints a *warning* in the dev log
+and starts with the **default values** instead of exiting.
 
 ### 🏆 Highscores
 Highscores are saved in a JSON file. Its name is set by `highscore_file_name` in the config file
@@ -389,8 +397,265 @@ If the `mazegen` library is not installed, the game stops with a clear error mes
 
 ### 🧰 Implementation
 
+#### Game loop & Timing
+- The Python `time` module drives the main loop: `time.perf_counter()` measures the time between
+  frames (`dt`) and `time.sleep()` waits for what is left of each frame to hold **60 FPS**.
+- Every frame follows the same order: handle events, update the current screen with `dt`, switch
+  screen if one was requested, then draw.
+- `dt` is clamped to **0.05 s**. After a long stall, such as dragging the window, the game
+  doesn't jump ahead.
+- Each game update runs in this order: cheats, player, ghosts, collisions, collectibles and
+  finally the level, which can end the game or start the next level.
+- Each level has a fixed time of **120 s**. The game ends if the time runs out or the lives reach 0.
+- When paused, the pause menu replaces the game as the current screen, so the game isn't updated.
+  The level timer and everything else stay frozen. Resuming goes back to the same game.
+
+#### Player
+
+The player is split into two parts: the **logic** (`backend`) and the **drawing** (`frontend`).
+The logic never touches the screen, and the renderer never changes the player's state.
+
+| Part | Class | Responsibility |
+|---|---|---|
+| Backend | `Player` | Position, movement, wall collisions, turn buffering and death |
+| Frontend | `PlayerRenderer` | Choosing the right sprite frame and drawing it on the maze |
+
+The player is updated every frame with the **delta time** (`dt`) of the game loop, which is capped
+at 60 FPS. Movement is based on time instead of frames, so the speed is the same on slow and fast
+machines.
+
+##### **Player states**
+The player is always in one of three states (`PlayerState`), and the renderer picks the animation
+from it:
+
+| State | Meaning | Animation |
+|---|---|---|
+| `MOVING` | The player is travelling in a direction | Frames loop at 10 FPS, following the clock |
+| `IDLE` | The player is stopped (at start, against a wall or after respawning) | Freezes on the last frame shown |
+| `DEAD` | A ghost touched the player | Plays once from the first to the last frame over 1 second |
+
+##### **Movement (backend)**
+- **Position:** the player is stored in pixels, relative to the maze, not in tiles.
+- **Speed:** 5 tiles per second by default (1.5 times faster with the `/ZOOMZOOM` cheat). Each
+  update converts `speed * dt` into the distance to travel.
+- **Tile-by-tile steps:** the distance is travelled in small steps that never cross a **tile
+  center**. At every center the game can check walls and turns, so the player can't skip past a
+  junction when the frame rate drops.
+- **Walls:** when the player reaches the center of a tile with a wall ahead, it snaps to the
+  center and stops (`IDLE`). It never enters the wall.
+- **Facing:** the player keeps the direction it last faced when it stops, so the idle sprite
+  doesn't change.
+
+##### **Input buffering and turns**
+Pressing a direction doesn't turn the player immediately, because a turn is only valid at a tile
+center whose cell has no wall that way. The requested direction is saved in a **buffer** and
+applied at the first opportunity:
+
+1. The buffered turn is tried when the player is within **10 px** of a tile center (so it can be
+   pressed a little early) and again when it reaches the center.
+2. If the cell allows it, the player snaps to the center, turns and the buffer is cleared.
+   Snapping keeps the player aligned with the grid.
+3. If the cell has a wall that way, the buffer is kept and the player goes on in its current
+   direction until the next center.
+
+The buffer makes the controls feel responsive: you can press a turn slightly before the junction
+and the game takes it for you.
+
+##### **Cells reached**
+Each time the player snaps to a tile center, that cell is stored in `cells_reached`. The list is
+cleared at the start of every update and doesn't repeat the same cell twice in a row. It gives
+the rest of the game the exact cells crossed in each frame, so it can react to each one.
+
+##### **Death and respawn**
+- `die()` starts the death: the state changes to `DEAD` and a timer starts. While dead, the update
+  only advances that timer.
+- The renderer spreads the death frames evenly over the **1 second** duration, based on the timer.
+- `finish_dead()` returns `True` once the animation is over, and resets the directions and the
+  state to `IDLE`.
+- `respawn()` places the player at the center of a spawn cell and stops its movement.
+
+##### **Drawing (frontend)**
+`PlayerRenderer` draws the current frame centered on the player's position, offset by the origin
+of the maze (which is centered on the screen). It picks the frame from the state and the
+orientation from the facing direction:
+
+- All source sprites face **right**. `UP` and `DOWN` rotate the sprite by 90° and -90°, `LEFT`
+  mirrors it horizontally, and `RIGHT` leaves it as it is.
+- Moving and idle share the same sprite set, and idle just freezes it. The death animation has
+  its own sprites.
+
+#### Ghosts
+
+Like the player, ghosts are split into **logic** (`backend`) and **drawing** (`frontend`).
+The logic never touches the screen, and the renderer never changes a ghost's state.
+
+| Part | Class | Responsibility |
+|---|---|---|
+| Backend | `Ghost` | Position, movement, target choice, pathfinding, states and collisions |
+| Frontend | `GhostRenderer` | Choosing the right sprite for the ghost's state and drawing it on the maze |
+
+There are four ghosts, one per corner of the maze, each with its own **style**. They share one
+random generator, which is passed in at creation so tests can make their choices repeatable.
+Like the player, they are updated every frame with the **delta time** (`dt`).
+
+##### **Ghost states**
+A ghost is always in one of three states (`GhostState`):
+
+| State | Meaning | Behaviour |
+|---|---|---|
+| `CHASING` | Default state | Heads for the target cell given by its style; touching the player kills it |
+| `FRIGHTENED` | A super-pacgum was eaten | Flees from the player; touching the player gets it eaten |
+| `EATEN` | The player ate it while frightened | Only the eyes remain, harmless, going back to the home corner |
+
+##### **Movement (backend)**
+- **Position:** stored in pixels, relative to the maze, like the player.
+- **Speed:** 3.75 tiles per second (slower than the player's 5), and 6 tiles per second when
+  `EATEN`, so the eyes get home quickly.
+- **Center to center:** a ghost always walks towards the center of the next tile. Only when it
+  reaches that center does it choose a new direction, so it never stops and never walks into a wall.
+- **No U-turns:** the direction it came from is excluded, unless it is the only way out (dead
+  end). This keeps ghosts from jittering back and forth.
+- **Paused movement:** ghosts don't move during the player's death animation, or while the
+  `/FREEZEUP` cheat is active.
+
+##### **Target selection (styles)**
+At each tile center, a ghost first picks the cell it wants to reach, based on its style:
+
+| Ghost | Style | Target cell |
+|---|---|---|
+| Blinky | `HUNTER` | The player's cell |
+| Pinky | `AMBUSHER` | 4 cells ahead of the player, in the direction it is moving (clamped to the maze) |
+| Inky | `WANDERER` | A random cell of the maze |
+| Clyde | `SHY` | The player's cell when farther than 4 cells, its home corner when closer |
+
+An `EATEN` ghost ignores its style and always targets its home corner.
+
+##### **Pathfinding**
+To choose a direction towards the target, the ghost runs a **BFS** from the target cell through
+the open sides of the maze. That gives the real number of steps from every cell to the target.
+The ghost then compares the next cell in each allowed direction:
+
+1. `CHASING` / `EATEN`: take the direction with the **fewest** steps to the target.
+2. `FRIGHTENED`: take the direction with the **most** steps, so it runs away, but only when it is
+   within **6 steps**. Farther away, it picks a random allowed direction.
+3. Ties are broken randomly.
+
+##### **Fear and respawn**
+- `frighten(seconds)` switches the ghost to `FRIGHTENED` and starts a timer. Eating another
+  super-pacgum restarts it. `EATEN` ghosts are not affected.
+- The duration and the number of warning flashes depend on the level (`FRIGHTENED_TABLE`).
+  Levels past the end of the table use its last entry, and a duration of `0` means ghosts are no
+  longer frightened at all.
+- The timer keeps counting down even while ghosts are frozen, so they can't stay frightened forever.
+- `eat()` switches the ghost to `EATEN` and clears the fear. Once the eyes reach the home corner,
+  the ghost goes back to `CHASING`.
+- When the player loses a life or a level starts, all ghosts are recreated in their corners.
+
+##### **Collisions**
+`touches()` checks whether the player's position is within **half a tile** of the ghost's
+center. What happens next depends on the state and is handled by the game screen.
+
+##### **Drawing (frontend)**
+`GhostRenderer` draws each ghost centered on its position, offset by the origin of the maze.
+
+#### Collisions & Game State
+- Each frame runs in this order: pending one-shot cheats -> player movement (collecting what it
+  reached) -> ghost movement -> collisions -> collectibles -> level timer. Collisions are
+  checked after the player and the ghosts have moved, so they are resolved against their final
+  positions for that frame.
+- A hit is a circle check between the player's position and the ghost's center (radius = half a
+  tile).
+- Collectibles are tile-based, not pixel-based. The player reports every cell it crossed during
+  the frame, and each one is eaten in turn. This means no collectible is skipped, even if the
+  frame rate drops.
+
+**Ghost collisions** depend on the ghost's state:
+
+| Ghost state | Result |
+|---|---|
+| Chasing | The player dies, unless `/IMMORTAL` is on |
+| Frightened | The ghost is eaten and gives `ghost_points`. Several ghosts can be eaten in the same frame |
+| Eaten | Nothing happens, the eyes are harmless |
+
+No collision is checked while the player is dead, so a ghost standing on Pac-Man doesn't kill
+it twice.
+
+**Lives and levels**
+- After the death animation, the player loses one life. If lives remain, the player respawns and
+  the ghosts are created again. If none remain, the game is over.
+- Eating a super pac-gum frightens every ghost (except the eaten ones) for a duration that depends
+  on the level. Eating a fruit adds it to the fruits shown in the HUD.
+- When all the pac-gums are eaten, the next level is loaded: a new maze, new collectibles, new
+  ghosts and a respawn. Clearing the last level wins the game.
+- Game over and win lead to an end menu, which checks whether the score enters the highscores.
+
 ### 📐 General Software Architecture
 
+#### Dependencies and tooling
+Dependencies are declared in `pyproject.toml` and locked in `uv.lock`, so every machine installs
+the same versions. `uv` syncs them into a local `.venv` and splits them into three groups:
+
+| Group | Packages | Purpose |
+|---|---|---|
+| **Runtime** | `pydantic`, `pygame-ce`, `mazegen` (`.whl` at the project root) | Needed to run the game |
+| **Developer** | `mypy`, `pytest`, `flake8` | Type checking, tests and style checks |
+| **Build** | `pyinstaller`, `pillow` | Packaging the game. Pillow is only used to convert the `.ico` icon into `.icns` for the macOS `.app` |
+
+#### Automation
+- **`Makefile`:** one entry point for every common task: running, debugging, packaging, zipping,
+  linting and cleaning (see [Make commands](#make-commands)).
+- **`.github/workflows/`:** the CI and the multi-OS build workflows
+  (see [GitHub Actions](#️-github-actions)).
+
+#### Packaging (`pac-man.spec`)
+`pac-man.spec` is the PyInstaller configuration file. Instead of passing a long list of options on
+the command line, the build is described once in this file, and both `make package` and the
+GitHub Actions workflow run it with `pyinstaller pac-man.spec`. It defines:
+
+- **Entry point:** the script PyInstaller starts from (`pac-man.py`).
+- **Bundled data:** the `assets/` folder (sprites, tilemaps and fonts), copied into the build so
+  the game finds them without the source tree.
+- **Icon:** the app icon for each OS (`.ico` for Windows, `.icns` for macOS).
+- **Build layout:** a folder build (`dist/pac-man/`, with the libraries in `_internal/`) on Linux
+  and Windows, and a `Pac-Man.app` bundle on macOS.
+
+Because everything is in one file, all three operating systems produce the same package from the
+same commit. PyInstaller can't cross-compile, so each build has to run on its own OS
+(see [Packaging](#packaging)).
+
+#### Assets
+All sprites, tilemaps and fonts live in `assets/`. The code loads them directly from there, and
+PyInstaller bundles the folder into the packaged builds, so the game finds its assets both from
+source and from the packaged app.
+
+#### Source code
+The entry point is `pac-man.py` at the project root. It only imports and calls the main function
+of `src/cli.py`, which contains all the game code:
+
+```text
+src/
+├── backend/     # Game logic, with no drawing
+├── frontend/    # Everything the player sees and interacts with
+├── parsing/     # Reads command line arguments and cleans the configuration file
+├── validation/  # Checks the configuration values and highscore entries
+├── cli.py
+├── constants.py
+└── exceptions.py
+```
+
+| Path | Responsibility |
+|---|---|
+| `backend/` | The rules of the game: levels, maze generation through `mazegen`, Pac-Man's movement, collectibles (pac-gums, super pac-gums, fruit), ghosts, scoring, highscores and cheat effects |
+| `frontend/` | The Pygame side: window and screens, menus and buttons, asset loading, maze rendering, sprites and animations, the dev-log panel and the retro shader |
+| `parsing/` | Opens `config.json`, strips comments and blank lines, and turns the text into data |
+| `validation/` | Defines the `GameConfig` model (Pydantic) with the accepted ranges and types, and fills in default values for missing keys |
+| `cli.py` | Handles the command-line argument (the path to the config file) |
+| `constants.py` | Shared fixed values (sizes, colors, default settings) kept in one place instead of scattered across the code |
+| `exceptions.py` | Custom errors such as `PacManError`, so failures are reported with a clear message instead of a traceback |
+
+Keeping the logic (`backend`) apart from the display (`frontend`) means the rules can be tested
+with `pytest` without opening a window, and the visuals can change without touching the game
+rules.
 
 ### 🏗️ Project Management
 
@@ -416,16 +681,17 @@ most of the time and were still able to make steady progress.
 | Config parsing | ✅ | |
 | Makefile setup | | ✅ |
 | Pygame setup (window, screen, buttons, canvas) | | ✅ |
-| Player (movement, sprite, collisions) | ✅ | |
+| Player (movement, collisions) | ✅ | |
 | Maze generation | ✅ | |
 | Collectibles (pac-gums, super pac-gums, fruit system) | ✅ | |
-| Ghosts (algorithm, player death sprites, afraid state) | | ✅ |
+| Ghosts (algorithm, player death, afraid state) | | ✅ |
 | Dev mode screen | | ✅ |
 | Cheats | | ✅ |
 | Shader | | ✅ |
+| Highscore system | ✅ | ✅ |
 | Project packaging | ✅ | |
 | GitHub workflows | ✅ | |
-| Game sprites | ✅ | ✅ |
+| Game sprites | ✅ | |
 | UI and frontend design | ✅ | ✅ |
 | Fonts | ✅ | ✅ |
 | Asset implementation | ✅ | ✅ |
@@ -486,9 +752,13 @@ running that system. All three are built from the same commit:
 
 | Runner | Result |
 |---|---|
-| `ubuntu-latest` | `pac-man-<version>-linux.zip` (x86_64) |
-| `windows-latest` | `pac-man-<version>-windows.zip` (x64) |
-| `macos-latest` | `pac-man-<version>-macos.zip` (Apple Silicon) |
+| `ubuntu-22.04` | `pac-man-<version>-linux-22.04.zip` (x86_64) |
+| `ubuntu-latest` | `pac-man-<version>-linux-latest.zip` (x86_64) |
+| `windows-latest` | `pac-man-<version>-windows-latest.zip` (x64) |
+| `macos-latest` | `pac-man-<version>-macos-lates.zip` (Apple Silicon) |
+
+> ubuntu-22.04 was done as an specific version for Codam computers compatibility which dont
+> run on the latest ubuntu. This zip is not uploaded to itch.io
 
 **How it works:** for each OS the job checks out the code, installs `uv`, builds the app
 (`make package` on macOS and Linux, the equivalent `uv` and PyInstaller commands on Windows),
@@ -517,6 +787,27 @@ gh run download <run-id> -D ./builds
 >Artifacts expire after 90 days (the GitHub default). Each download is a zip containing the real
 >zip, so extract the outer one once. A build only runs on the CPU type of its runner: the Linux
 >zip is x86_64, so it won't run on an ARM machine.
+
+### 🕹️ itch.io Page
+
+As an additional deliverable, we published the game on **itch.io** as private, so anyone could download and
+play it without installing Python or `uv`. The page is the main place to get the packaged builds:
+it hosts the zips for **Linux**, **macOS** and **Windows**, built with the GitHub Actions workflow
+(see [Build Zips](#build-zips)).
+
+**What the page includes**
+- **Downloads:** one zip per operating system.
+- **Screenshots:** a preview of the menus, the maze and the gameplay.
+- **Description and How To Play:** what the game is, the goal, the scoring and the controls.
+- **Download and run instructions:** step-by-step guides for each operating system.
+- **Troubleshooting:** operating systems often block or warn about executables downloaded from
+  the internet that aren't signed by a known developer. The page explains why this happens and
+  how to open the game safely on each system.
+
+<p align="center">
+  <img src="assets/readme/Itchio1.png" width="48%" alt="itch.io page of the game, top">
+  <img src="assets/readme/Itchio2.png" width="48%" alt="itch.io page of the game, downloads and instructions">
+</p>
 
 ## 📖 Resources
 This is a list of multiple resources use throughout the life-cycle of the project

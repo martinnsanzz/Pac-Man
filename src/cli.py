@@ -15,6 +15,7 @@ RESET = "\033[0m"
 
 
 def main() -> None:
+    """Run the program."""
     try:
         run_program()
     except (PacManError, ArgumentError) as e:
@@ -37,6 +38,6 @@ def run_program() -> None:
         config = parse_game_config(None)
     else:
         args = load_arguments()
-        config = parse_game_config(load_json(args.file, devlog))
+        config = parse_game_config(load_json(args.file, devlog), devlog)
 
     App(config, devlog).run()

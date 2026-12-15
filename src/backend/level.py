@@ -68,7 +68,7 @@ class Level():
         Raises:
             MazegenError: If the ``mazegen`` library is not available.
         """
-        self.time_left = 999
+        self.time_left = 120
         self.grid = self.gen_maze(level)
         self.start_time = 0.0
 
